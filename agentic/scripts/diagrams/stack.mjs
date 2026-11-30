@@ -65,7 +65,8 @@ function drawBox(b, x, y, width) {
   }
   if (b.href) {
     const label = [b.title, ...(b.lines || [])].join(', ');
-    return { h, svg: `<a href="${b.href}" class="x-d-link" aria-label="${esc(label)}${b.current ? ' (this agent)' : ''}"${b.current ? ' aria-current="page"' : ''}>${inner}</a>` };
+    const tip = b.tip ? ` data-bs-toggle="tooltip" data-bs-title="${esc(b.tip)}"` : '';
+    return { h, svg: `<a href="${b.href}" class="x-d-link" aria-label="${esc(label)}${b.current ? ' (this agent)' : ''}"${b.current ? ' aria-current="page"' : ''}${tip}>${inner}</a>` };
   }
   return { h, svg: `<g>${inner}</g>` };
 }

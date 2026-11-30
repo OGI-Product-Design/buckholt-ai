@@ -72,11 +72,19 @@
         modalTitle.textContent = svg.querySelector('title').textContent;
         modalBody.innerHTML = '';
         modalBody.appendChild(copy);
+        // The agents in the copy get the same Tooltips as the page's.
+        Array.prototype.forEach.call(copy.querySelectorAll('[data-bs-toggle="tooltip"]'), function (el) {
+          new window.bootstrap.Tooltip(el, { offset: [0, 4], delay: { show: 800, hide: 100 } });
+        });
         opener = button;
         modal.show();
       });
     });
     modalEl.addEventListener('hidden.bs.modal', function () {
+      Array.prototype.forEach.call(modalBody.querySelectorAll('[data-bs-toggle="tooltip"]'), function (el) {
+        var tip = window.bootstrap.Tooltip.getInstance(el);
+        if (tip) tip.dispose();
+      });
       modalBody.innerHTML = '';
       if (opener) opener.focus();
     });
