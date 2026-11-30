@@ -65,7 +65,8 @@ export function workflowDiagram(ctx, { highlight = null } = {}) {
     if (sub) inner += `<text class="x-d-sub" x="${cx}" y="${yy + h / 2 + 20}" text-anchor="middle">${esc(sub)}</text>`;
     if (agentId) {
       const label = `${title}${current ? ' (this agent)' : ''}`;
-      return `<a href="${href(agentId)}" class="x-d-link" aria-label="${esc(label)}: ${esc(sub || '')}"${current ? ' aria-current="page"' : ''}>${inner}</a>`;
+      const tip = ` data-bs-toggle="tooltip" data-bs-title="${esc(A[agentId].job)}"`;
+      return `<a href="${href(agentId)}" class="x-d-link" aria-label="${esc(label)}: ${esc(sub || '')}"${current ? ' aria-current="page"' : ''}${tip}>${inner}</a>`;
     }
     return `<g>${inner}</g>`;
   }
@@ -176,7 +177,7 @@ export function workflowDiagram(ctx, { highlight = null } = {}) {
   </ul>`;
 
   // One-column version for phones.
-  const agentBox = (id, sub) => ({ title: A[id].name, lines: [sub], stage: A[id].stage, agent: true, href: href(id), current: id === highlight });
+  const agentBox = (id, sub) => ({ title: A[id].name, lines: [sub], stage: A[id].stage, agent: true, href: href(id), current: id === highlight, tip: A[id].job });
   const groupNode = g => ({ group: { title: `${g.label} · ${g.tools}`, stage: g.id, items: g.items.map(([id, sub]) => agentBox(id, sub)) } });
   const narrow = [
     { group: { title: 'Foundations', items: [

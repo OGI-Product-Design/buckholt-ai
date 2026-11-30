@@ -181,3 +181,15 @@ test('every diagram shows whole on a phone', async ({ page }) => {
     }
   }
 });
+
+test('agents in the workflow diagram show what they do on hover and focus', async ({ page }) => {
+  await blockExternal(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const brief = page.locator('.x-diagram-wide a[href*="agents/brief"]');
+  await brief.hover();
+  await expect(page.locator('.tooltip-inner')).toHaveText('Turns a product feature into a UX problem and chooses the route.');
+  await page.mouse.move(0, 0);
+  await page.locator('.x-diagram-wide a[href*="agents/critic"]').focus();
+  await expect(page.locator('.tooltip-inner')).toHaveText('Stress-tests the explorations before the shortlist gate.');
+});
