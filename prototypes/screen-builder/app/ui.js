@@ -266,13 +266,13 @@ function toast(message, o = {}) {
 }
 
 /* ---------- Illustrations (assets/illustrations) ----------
-   Laurence's experimental set (2 December 2026): nine hand-drawn PNGs,
+   Laurence's experimental set (2 December 2026): hand-drawn PNGs,
    1000px square. Each place in the app names its spot; ILLUS says which
    drawing fills it until more are drawn. On Home each drawing is used once.
    Decorative: the text beside each says what matters, so alt="" and hidden. */
 const ILLUS = {
   "home-home-banner": "screen-builder",
-  "home-new-project": "thinking", "home-open-from-computer": "laptop-hands", "home-open-from-git": "search", "home-clone-project": "puzzle",
+  "home-new-project": "thinking", "home-open-from-computer": "documents", "home-open-from-git": "search", "home-clone-project": "puzzle",
   "home-stage-1-design": "process", "home-stage-2-validate": "empty-shelf", "home-stage-3-build": "lost", "home-stage-4-launch": "form",
   "screen-builder-no-screens-yet": "empty-shelf", "screen-builder-no-list-tables": "empty-shelf",
   "screen-builder-build-succeeded": "form", "screen-builder-committed-to-git": "process", "screen-builder-start-new-version": "thinking",

@@ -18,7 +18,7 @@ Laurence replaced the illustration set ("those were terrible") with nine hand-dr
 | Spot | Drawing |
 | --- | --- |
 | Home banner (larger, 28rem, filling the card's height) | screen-builder |
-| New project · Open from this computer · Open from Git · Clone a project | thinking · laptop-hands · search · puzzle |
+| New project · Open from this computer · Open from Git · Clone a project | thinking · documents (added later the same day) · search · puzzle |
 | Steps 1 to 4: Design the domain · Add list tables · Try the journey · Build and commit | process · empty-shelf · lost (the signposts) · form (sent off) |
 | No screens yet, No list tables | empty-shelf |
 | Build succeeded · Committed to Git · Start a new version · Scan a document | form · process · thinking · search |
