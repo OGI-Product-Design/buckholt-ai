@@ -964,6 +964,9 @@ banner) and nothing moves.
 - **The default** (Laurence, 12 October 2026): the prototype opens in the Mobius look; the
   Buckholt look is the alternative. Since 20 October 2026 every fresh visit opens in Mobius,
   whatever was chosen before.
+- **Switching (theming copy):** the floating Switch has been removed. The look is chosen in
+  `brand-lab.html` (Base look), or by `?skin=buckholt` in the address. Older text below describes
+  the Switch as it was in `Mobius-navigation`.
 - **Switching:** a floating Switch at the bottom centre (moved from the right, Laurence, 21 October 2026, so it is clear of the side panels), "Current Mobius look" (a review aid,
   not part of either design), or `?skin=mobius` / `?skin=buckholt` in the address. The browser
   does not remember the choice: flipping the Switch writes `?skin=buckholt` into the address
