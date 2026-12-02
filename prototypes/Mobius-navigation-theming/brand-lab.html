@@ -114,6 +114,15 @@
     <textarea id="raw" spellcheck="false"></textarea>
   </div></details>
 
+  <details open><summary>Logo</summary><div class="grp">
+    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="custom">Uploaded logo</option></select></div>
+    <div class="ctl"><label>Upload SVG or PNG</label><input type="file" id="logoFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"><span class="note" id="logoName"></span></div>
+    <div class="ctl"><label>Wordmark (blank for logo only)</label><input type="text" id="logoWord" style="padding:4px 6px;border:1px solid var(--line);border-radius:4px"></div>
+    <div class="ctl"><label>Logo colour</label><select id="logoMode"><option value="original">Original colours</option><option value="white">White</option><option value="dark">Dark</option></select></div>
+    <div class="ctl"><label>Logo height <output id="o_logoH"></output></label><input type="range" id="logoH" min="24" max="56" step="1"></div>
+    <p class="note">Replaces the OGI mark in the top bar with CSS only. A trademarked logo is for internal mock-ups.</p>
+  </div></details>
+
   <details><summary>Beyond tokens: extra CSS</summary><div class="grp">
     <p class="note">Rules that tokens cannot express (for example a clip-path or a layout tweak). Applied after the tokens, and listed separately in View CSS.</p>
     <textarea id="extra" spellcheck="false"></textarea>
@@ -194,7 +203,7 @@
     skin: 'buckholt', preset: 'Buckholt (default)',
     primary: '#1748d0', secondary: '#5731d6', tertiary: '#db1256', quaternary: '#0e80a4', danger: '#d7050c',
     nh: 0, ns: 0, font: '', root: 16, ts: 1, bw: 300, lh: 1.5,
-    rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: '', extra: ''
+    rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: '', extra: '', logoSrc: 'ogi', logoData: '', logoName: '', logoRatio: 1, logoWord: 'Mobius', logoMode: 'original', logoH: 40
   };
 
   var FONTS = [
@@ -224,7 +233,7 @@
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
        hairline #e6e6e6, square buttons, 3-6px small corners. Not token-reachable:
        the 15px chamfered corner on buttons, the crest, the line icon set, photography. */
-    'Canaries (canaries.co.uk)': { skin: 'buckholt', primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
+    'Canaries (canaries.co.uk)': { skin: 'buckholt', logoSrc: 'canaries', logoWord: 'Mobius', logoH: 40, primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
       nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.35, sh: 1, pg: 0.6,
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
    blue and black) and to Button variables declared in buckholt.css. Canaries' green bar, white type and icons. */
@@ -457,9 +466,34 @@
       return g.media ? g.media + ' { ' + body + ' }' : body;
     }).join('\n');
   }
+
+  /* ---------- logo: replaces the OGI mark in the top bar, CSS only ---------- */
+  var LOGOS = { canaries: { url: 'brand-assets/canaries-crest.svg', ratio: 50 / 56, name: 'Canaries crest' } };
+  function logoCss(s) {
+    if (s.logoSrc === 'ogi') return '';
+    var url, ratio;
+    if (s.logoSrc === 'custom') { if (!s.logoData) return ''; url = s.logoData; ratio = s.logoRatio || 1; }
+    else { var L = LOGOS[s.logoSrc]; if (!L) return ''; url = L.url; ratio = L.ratio; }
+    var h = +s.logoH || 40, w = Math.round(h * ratio * 100) / 100;
+    var filter = s.logoMode === 'white' ? 'brightness(0) invert(1)' : s.logoMode === 'dark' ? 'brightness(0)' : 'none';
+    var word = (s.logoWord || '').split('"').join('').split(String.fromCharCode(92)).join('').trim();
+    var out = [];
+    out.push('/* Overrides to rules in prototypes/Mobius-navigation-theming/mobius-navigation.css (.mob-logo, .mob-logo-mark) and prototypes/shared/app-shell.css (.app-bar-logo).');
+    out.push('   The OGI mark (an inline SVG in index.html) is hidden and a brand logo is drawn in its place; nothing in the HTML changes. */');
+    out.push('.app-bar-logo { align-items: center; gap: 0.625rem; }');
+    out.push('.app-bar-logo .mob-logo-mark { display: none; }');
+    out.push('.app-bar-logo::before { content: ""; flex: none; width: ' + w + 'px; height: ' + h + 'px; background: url("' + url + '") center / contain no-repeat; filter: ' + filter + '; }');
+    if (word === 'Mobius') { /* the existing wordmark text is kept */ }
+    else if (word) {
+      out.push('.app-bar-logo .mob-logo-name { display: none; }');
+      out.push('.app-bar-logo::after { content: "' + word + '"; font-size: 1.375rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1; }');
+    } else out.push('.app-bar-logo .mob-logo-name { display: none; }');
+    return out.join('\n');
+  }
   function extraCss(s) {
-    var plain = literalRules(s, false), x = (s.extra || '').trim(), out = '';
+    var plain = literalRules(s, false), x = (s.extra || '').trim(), out = '', logo = logoCss(s);
     if (plain) out += '/* Overrides to rules in buckholt.css that hard-code Buckholt blue/red outside any token (focus rings, nested-input rule, tooltip underline) */\n' + plain + '\n';
+    if (logo) out += (out ? '\n' : '') + logo + '\n';
     if (x) out += (out ? '\n' : '') + x + '\n';
     return out;
   }
@@ -475,7 +509,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var frame = $('f');
   var COLOURS = ['primary', 'secondary', 'tertiary', 'quaternary', 'danger'];
-  var RANGES = { nh: ['', 0], ns: ['%', 0], root: ['px', 1], ts: ['×', 2], bw: ['', 0], lh: ['', 2], rad: ['×', 2], bd: ['px', 1], sh: ['×', 1], sp: ['×', 2], pg: ['×', 2] };
+  var RANGES = { logoH: ['px', 0], nh: ['', 0], ns: ['%', 0], root: ['px', 1], ts: ['×', 2], bw: ['', 0], lh: ['', 2], rad: ['×', 2], bd: ['px', 1], sh: ['×', 1], sp: ['×', 2], pg: ['×', 2] };
 
   FONTS.forEach(function (f, i) { var o = document.createElement('option'); o.value = i; o.textContent = f[1]; $('font').appendChild(o); });
   Object.keys(PRESETS).forEach(function (k) { var o = document.createElement('option'); o.textContent = k; $('preset').appendChild(o); });
@@ -483,7 +517,7 @@
   function sync() {
     COLOURS.forEach(function (c) { $(c).value = S[c]; $(c + '_t').value = S[c]; });
     Object.keys(RANGES).forEach(function (r) { $(r).value = S[r]; $('o_' + (r === 'nh' ? 'nh' : r === 'ns' ? 'ns' : r === 'root' ? 'root' : r)).textContent = (+S[r]).toFixed(RANGES[r][1]) + RANGES[r][0]; });
-    $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw; $('extra').value = S.extra;
+    $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw; $('extra').value = S.extra; $('logoSrc').value = S.logoSrc; $('logoWord').value = S.logoWord; $('logoMode').value = S.logoMode; $('logoName').textContent = S.logoSrc === 'custom' ? (S.logoName || 'No file chosen') : '';
     var fi = FONTS.findIndex(function (f) { return f[0] === S.font; }); $('font').value = fi < 0 ? 0 : fi;
     var p = ramp(S.primary), n = neutrals(S.nh, S.ns);
     $('sw_primary').innerHTML = Object.keys(p).map(function (k) { return '<i style="background:' + p[k] + '" title="primary-' + k + ' ' + p[k] + '"></i>'; }).join('');
@@ -518,6 +552,25 @@
   Object.keys(RANGES).forEach(function (r) { $(r).addEventListener('input', function () { set(r, +this.value); }); });
   $('pill').addEventListener('change', function () { set('pill', this.checked); });
   $('font').addEventListener('change', function () { set('font', FONTS[this.value][0]); });
+  $('logoSrc').addEventListener('change', function () { set('logoSrc', this.value); });
+  $('logoWord').addEventListener('input', function () { S.logoWord = this.value; apply(); });
+  $('logoMode').addEventListener('change', function () { set('logoMode', this.value); });
+  $('logoFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 1500000) { alert('Choose a logo under 1.5 MB.'); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        S.logoData = fr.result; S.logoName = f.name; S.logoSrc = 'custom';
+        S.logoRatio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+        sync(); apply();
+      };
+      img.onerror = function () { alert('That file could not be read as an image.'); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
   $('extra').addEventListener('input', function () { S.extra = this.value; apply(); });
   $('raw').addEventListener('input', function () { S.raw = this.value; apply(); });
   $('preset').addEventListener('change', function () { S = Object.assign({}, DEFAULTS, PRESETS[this.value], { preset: this.value }); sync(); apply(); });
@@ -530,7 +583,7 @@
     $('ntok').textContent = '(' + n + ' ' + (n === 1 ? 'token' : 'tokens') + ')';
     $('nextra').textContent = x ? '(' + countRules(x) + ' ' + (countRules(x) === 1 ? 'rule' : 'rules') + ')' : '(none)';
     $('tokcss').textContent = t || '/* no token overrides: plain Buckholt */';
-    $('extracss').textContent = x || '/* none */';
+    $('extracss').textContent = x ? x.replace(/url\("data:[^"]{40,}"/g, function (m) { return 'url("data:... (' + m.length + ' characters, uploaded logo)"'; }) : '/* none */';
     $('cssdlg').showModal();
   }
   $('view').addEventListener('click', openCss);
