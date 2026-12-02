@@ -4,7 +4,7 @@
    a Buckholt token; no component is restyled here.
 
    Gaps built here:
-     1. Application chrome: navigation rail and top bar (Buckholt documents neither)
+     1. Application chrome: the top bar (the sidebar navigation is Buckholt Page navigation)
      2. Outline list for objects, list tables and journey steps (no tree/nav list)
      3. Selectable question rows (no selectable list row)
      4. Read-only drawing of a generated legacy .tst screen
@@ -15,26 +15,22 @@
 .sb-app { height: 100vh; min-height: 0; grid-template-rows: auto 1fr; grid-template-columns: auto minmax(0, 1fr); }
 .sb-main { overflow: auto; min-width: 0; background: var(--ui-background-02); }
 .sb-main:focus { outline: none; }
-.sb-sidebar { display: flex; min-height: 0; overflow: hidden; background: var(--ui-background-01); }
-.sb-panel { width: 18.5rem; display: flex; flex-direction: column; min-height: 0; border-right: var(--border-width) solid var(--ui-border-02); }
+.sb-sidebar { width: 18.5rem; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--ui-background-01); border-right: var(--border-width) solid var(--ui-border-02); }
+.sb-panel { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .sb-panel[hidden] { display: none; }
 .sb-skip { position: absolute; z-index: 1100; left: 1rem; top: 0.5rem; }
 .sb-toasts { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1090; }
 
-/* Gap 1a: navigation rail. Dark, in the expressive rich token. */
-.sb-rail { width: 5.5rem; flex: none; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 1rem 0.5rem; background: var(--expressive-rich); color: var(--text-light); }
-.sb-rail-logo { display: block; border-radius: var(--border-radius-md); }
-.sb-rail-logo .icon-block { --icon-block-background: var(--expressive-deep); }
-.sb-rail-logo:focus-visible, .sb-rail-btn:focus-visible { outline: 2px solid var(--text-light); outline-offset: 2px; }
-.sb-rail-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
-.sb-rail-btn { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.625rem 0.25rem; border: 0; border-radius: var(--border-radius-md); background: transparent; color: rgba(255, 255, 255, 0.72); font-size: 0.75rem; line-height: 1rem; font-weight: 500; letter-spacing: 0.25px; }
-.sb-rail-btn i { font-size: 1.25rem; }
-.sb-rail-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: var(--text-light); }
-.sb-rail-btn.is-current { background: rgba(255, 255, 255, 0.14); color: var(--text-light); box-shadow: inset 3px 0 0 var(--text-light); }
-.sb-rail-btn:disabled { opacity: 0.4; cursor: default; }
-.sb-rail-badge { position: absolute; top: 0.25rem; right: 0.75rem; min-width: 1.125rem; height: 1.125rem; padding: 0 0.25rem; border-radius: var(--border-radius-full); background: var(--error-01); color: var(--text-light); font-size: 0.6875rem; line-height: 1.125rem; }
-.sb-rail-foot { margin-top: auto; }
-.sb-rail-proto { display: block; padding: 0.125rem 0.5rem; border-radius: var(--border-radius-full); background: rgba(255, 255, 255, 0.14); font-size: 0.6875rem; line-height: 1rem; font-weight: 500; }
+/* Navigation: Buckholt Page navigation stacked in the sidebar (see main.js).
+   Only its layout is set here; every state is Page navigation's own. */
+.sb-side-nav { flex: none; padding: 1.25rem 1rem 1rem; border-bottom: var(--border-width) solid var(--ui-border-02); display: flex; flex-direction: column; gap: 1rem; }
+.sb-side-brand { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 1rem; }
+.sb-lockup { color: var(--text-primary); text-decoration: none; }
+.sb-lockup:focus-visible { outline: 2px solid var(--focus-01); outline-offset: 2px; border-radius: var(--border-radius-xs); }
+.sb-nav { flex-wrap: nowrap; }
+.sb-nav .nav-link { width: 100%; }
+.sb-nav .nav-link > i { width: 1.25rem; flex: 0 0 auto; text-align: center; }
+.sb-nav .nav-link > .tag { margin-left: auto; }
 
 /* Gap 1b: top bar */
 .sb-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 2rem; min-height: 4.5rem; background: var(--ui-background-01); border-bottom: var(--border-width) solid var(--ui-border-02); flex-wrap: wrap; }
@@ -142,16 +138,6 @@
 .sb-wf-yn, .sb-wf-btn { background: transparent; border-style: dashed; text-align: center; }
 .sb-wf-list { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 500; }
 
-@media (max-width: 991.98px) {
-  .layout.sb-app[data-layout] { height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-areas: "sidebar" "header" "main"; grid-template-rows: auto auto 1fr; }
-  .sb-sidebar { flex-direction: column; max-height: none; }
-  .sb-rail { width: 100%; flex-direction: row; padding: 0.5rem 1rem; }
-  .sb-rail-nav { flex-direction: row; }
-  .sb-rail-foot { margin: 0 0 0 auto; }
-  .sb-panel { width: auto; max-height: 40vh; border-right: 0; border-bottom: var(--border-width) solid var(--ui-border-02); }
-  .sb-main { overflow: visible; }
-  .sb-project { border-left: 0; padding-left: 0; }
-}
 
 /* A scrollable Modal body is a flex column; children with overflow:hidden
    (Key-value grid, Table container) shrink to nothing in it. Keep their height. */
@@ -178,3 +164,20 @@
   .sb-too-small .card { max-width: 32rem; }
   .sb-app, .sb-skip, .sb-toasts, .modal, .modal-backdrop { display: none !important; }
 }
+
+/* Gap 12: focus rings cut off by scrolling containers.
+   Buckholt's Modal body (scrollable), Tabs scroller and Table container all
+   scroll with no inner padding, so the focus ring of anything at their edge
+   is clipped. Each gets 4px of room inside, taken back by the same negative
+   margin so nothing moves (the fix the Mobius navigation prototype used).
+   Scroll padding keeps a field the browser scrolls to on Tab clear of the
+   edge, so its ring isn't cut there either. test/screen-builder.js focuses
+   every control in every view and dialog and fails on any clipped ring. */
+.modal-dialog-scrollable .modal-body { padding: 4px; margin: -4px; }
+.tab-items-scroll { padding: 4px 0 0 4px; margin: -4px -4px 0; }
+/* Room at the scrolled end must be content to count: a 4px spacer after the last tab. */
+.tab-items-scroll > .nav::after { content: ""; flex: 0 0 4px; }
+.table-content { padding: 4px; margin: -4px; }
+.sb-main, .sb-side-body, .modal-dialog-scrollable .modal-body, .sb-pre, .sb-wf-scroll { scroll-padding: 1.5rem; }
+.tab-items-scroll, .table-content { scroll-padding: 4px; }
+.sb-side-body { padding-bottom: 1.5rem; }

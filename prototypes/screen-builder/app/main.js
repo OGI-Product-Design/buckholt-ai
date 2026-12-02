@@ -15,18 +15,22 @@ function formGroup(title, fields, o = {}) {
     h("div", { class: "form-body" }, ...fields.flat().filter(Boolean)));
 }
 
-/* ---------- navigation rail (Gap 1) ---------- */
+/* ---------- navigation: Buckholt Page navigation, stacked ---------- */
+/* As in the Mobius navigation prototype: `ul.nav.flex-column > li.nav-item >
+   a.nav-link`, the icon directly inside the link, the current view marked
+   with Page navigation's own `.active` and aria-current. Light, in the
+   sidebar, above the view's own panel. */
 const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-regular fa-pen-ruler"], ["lists", "Lists", "fa-regular fa-list"], ["journey", "Journey", "fa-regular fa-route"]];
 function renderRail() {
   const errs = S.D ? projectErrors().length : 0;
   $("#sb-rail").replaceChildren(
-    h("a", { class: "sb-rail-logo", href: "./", "aria-label": "Screen Builder home" }, h("span", { class: "icon-block icon-block-sm expressive-dark" }, h("i", { class: "fa-solid fa-layer-group", "aria-hidden": "true" }))),
-    h("ul", { class: "sb-rail-nav", role: "list" }, RAIL.map(([k, t, ic]) => {
+    h("div", { class: "sb-side-brand" }, h("a", { class: "sb-lockup title-01", href: "./" }, "Screen Builder"), tag("Prototype", { sm: true })),
+    h("nav", { "aria-label": "Views" }, h("ul", { class: "nav flex-column sb-nav" }, RAIL.map(([k, t, ic]) => {
       const off = k !== "home" && !S.D, on = S.view === k || (k === "home" && !S.D);
-      return h("li", null, h("button", { type: "button", class: "sb-rail-btn" + (on ? " is-current" : ""), "aria-current": on ? "page" : null, disabled: off, "data-fk": "rail-" + k, onclick: () => enterView(k) },
-        h("i", { class: ic, "aria-hidden": "true" }), h("span", null, t), k === "domain" && errs ? h("span", { class: "sb-rail-badge", "aria-label": plural(errs, "error") }, String(errs)) : null));
-    })),
-    h("div", { class: "sb-rail-foot" }, h("span", { class: "sb-rail-proto" }, "Prototype")));
+      return h("li", { class: "nav-item" }, h("a", { class: "nav-link" + (on ? " active" : "") + (off ? " disabled" : ""), href: "#" + k, "aria-current": on ? "page" : null, "aria-disabled": off ? "true" : null, tabindex: off ? "-1" : null, "data-fk": "rail-" + k,
+        onclick: e => { e.preventDefault(); if (!off) enterView(k); } },
+        h("i", { class: ic }), t, k === "domain" && errs ? tag(String(errs), { sm: true, status: "error", title: plural(errs, "error") }) : null));
+    }))));
 }
 
 /* ---------- top bar ---------- */
