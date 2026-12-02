@@ -265,9 +265,21 @@ function toast(message, o = {}) {
   inst.show();
 }
 
-/* ---------- Illustrations (assets/illustrations, from the Buckholt illustration brief) ----------
+/* ---------- Illustrations (assets/illustrations) ----------
+   Laurence's experimental set (2 December 2026): nine hand-drawn PNGs,
+   1000px square. Each place in the app names its spot; ILLUS says which
+   drawing fills it until more are drawn. On Home each drawing is used once.
    Decorative: the text beside each says what matters, so alt="" and hidden. */
-const illus = (name, size, o = {}) => h("img", { class: "sb-illus" + (o.extra ? " " + o.extra : ""), src: `assets/illustrations/illus-${name}.svg`, alt: "", "aria-hidden": "true", width: size, height: size, loading: o.eager ? null : "lazy", decoding: "async" });
+const ILLUS = {
+  "home-home-banner": "screen-builder",
+  "home-new-project": "thinking", "home-open-from-computer": "laptop-hands", "home-open-from-git": "search", "home-clone-project": "puzzle",
+  "home-stage-1-design": "process", "home-stage-2-validate": "empty-shelf", "home-stage-3-build": "lost", "home-stage-4-launch": "form",
+  "screen-builder-no-screens-yet": "empty-shelf", "screen-builder-no-list-tables": "empty-shelf",
+  "screen-builder-build-succeeded": "form", "screen-builder-committed-to-git": "process", "screen-builder-start-new-version": "thinking",
+  "screen-builder-scan-document": "search", "screen-builder-make-window-wider": "laptop-hands",
+  "screen-builder-page-not-found": "lost", "screen-builder-something-went-wrong": "lost",
+};
+const illus = (name, size, o = {}) => h("img", { class: "sb-illus" + (o.extra ? " " + o.extra : ""), src: `assets/illustrations/${ILLUS[name] || name}.png`, alt: "", "aria-hidden": "true", width: size, height: size, loading: o.eager ? null : "lazy", decoding: "async" });
 
 /* ---------- Files ---------- */
 function offer(name, data) {

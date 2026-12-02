@@ -8,6 +8,26 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 12: new illustrations (2 December 2026)
+
+Laurence replaced the illustration set ("those were terrible") with nine hand-drawn PNGs, as an experiment, with more to come: `empty-shelf`, `form`, `laptop-hands`, `lost`, `process`, `puzzle`, `screen-builder`, `search` and `thinking`, in `assets/illustrations/`.
+
+- **Files.** 1000px square and quantised to 256 colours with no visible change: 264KB for the set. `thinking` was 2000px. The 18 SVGs of Revision 6 and their `dark/` copies are removed.
+- **Mapping.** Each place in the app names its spot, and `ILLUS` in `app/ui.js` says which drawing fills it, so a new drawing is a one-line change. On Home each drawing is used once, nine spots for nine drawings:
+
+| Spot | Drawing |
+| --- | --- |
+| Home banner (larger, 28rem, filling the card's height) | screen-builder |
+| New project · Open from this computer · Open from Git · Clone a project | thinking · laptop-hands · search · puzzle |
+| Steps 1 to 4: Design the domain · Add list tables · Try the journey · Build and commit | process · empty-shelf · lost (the signposts) · form (sent off) |
+| No screens yet, No list tables | empty-shelf |
+| Build succeeded · Committed to Git · Start a new version · Scan a document | form · process · thinking · search |
+| Make your window wider · page not found and something went wrong (not used yet) | laptop-hands · lost |
+
+- **"From idea to Mobius" takes the full width, as the Start cards do.** Buckholt List's 864px reading width held it to three quarters of the page; the timeline is not a List, so the class is gone. The dotted path now runs from the first step's centre to the last, with no trail before or after.
+
+The Cloudflare deployment's `.assetsignore` excludes `**/*.png` as well as SVGs; this prototype is served from GitHub Pages, where they load.
+
 ## Revision 11: work laptops (2 December 2026)
 
 > **Follow-up, same day.** The toggle's icon did not show (Laurence). Mobius used `fa-sidebar`, a Font Awesome Pro icon added in 6.5, and Open GI's kit most likely predates it: the kit could not be loaded from the build environment to confirm. The toggle now uses `fa-table-columns` (in Font Awesome since 6.0), a panel beside content. Arrows were avoided because Mobius's user study read them as "back". The Mobius navigation may have the same missing icon.
@@ -58,7 +78,7 @@ Build in the top bar stays Primary on every page: it is an application-shell act
 
 | Feedback | Change |
 | --- | --- |
-| The Buckholt illustration set ("fill your boots") | The 18 product illustrations from the brief are in `assets/illustrations/` (light SVGs used; dark SVGs kept in `dark/` for a dark surface), exact Buckholt colours, all decorative (`alt=""`, hidden from assistive technology). Placed: Home banner, the four Start cards, the four stages, the empty Design and Lists views, Build succeeded, Committed to Git, Scan a document, Start a new version, and Make your window wider. Not yet used: page not found, something went wrong |
+| The Buckholt illustration set ("fill your boots") | *Replaced in Revision 12.* The 18 product illustrations from the brief are in `assets/illustrations/` (light SVGs used; dark SVGs kept in `dark/` for a dark surface), exact Buckholt colours, all decorative (`alt=""`, hidden from assistive technology). Placed: Home banner, the four Start cards, the four stages, the empty Design and Lists views, Build succeeded, Committed to Git, Scan a document, Start a new version, and Make your window wider. Not yet used: page not found, something went wrong |
 | Add illustrations to "From idea to Mobius"; be creative, a timeline across the page | The four stages are now a **timeline**: no boxes, the four stage illustrations standing on one hand-drawn dotted path that runs across the page (the illustrations' own dotted line, `--expressive-rich`), each on a disc of the page colour so the path breaks at it, with the step, title, text and files centred below. One row of four at every width the app allows |
 | Use the Open GI logo, just for now | The white Open GI logo (`assets/open-gi-logo.svg`) heads the dark sidebar, on its own: the "Screen Builder" text beside it is gone; the breadcrumb and page titles still name the tool |
 | Remove mentions of prototype | The "Prototype" Tag and the scan dialog's "In this prototype" are gone. This departs from the repository's rule to label prototypes as prototypes, at Laurence's request; simulated parts still say "mock-up" or "simulated" where they appear |

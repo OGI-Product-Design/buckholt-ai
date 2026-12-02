@@ -48,8 +48,10 @@
 .sb-hero { overflow: hidden; border: 0; background: linear-gradient(120deg, var(--expressive-pale) 0%, var(--expressive-secondary-pale) 55%, var(--expressive-quaternary-pale) 100%); }
 .sb-hero .card-body { flex-direction: row; align-items: center; gap: 2rem; padding: 3rem; }
 .sb-hero-text { flex: 1 1 28rem; display: flex; flex-direction: column; gap: 2rem; max-width: 40rem; }
-.sb-hero-art { flex: 0 0 20rem; display: flex; justify-content: center; }
-.sb-hero-art .sb-illus { width: 20rem; height: auto; }
+/* The banner's drawing fills the card's height (Laurence, 2 December 2026:
+   "make it bigger in the card"): 28rem, bleeding into the card's padding. */
+.sb-hero-art { flex: 0 1 28rem; display: flex; justify-content: center; align-self: stretch; align-items: center; margin-block: -2.5rem; }
+.sb-hero-art .sb-illus { width: 28rem; height: auto; }
 @media (max-width: 991.98px) { .sb-hero-art { display: none; } .sb-hero .card-body { padding: 2rem; } }
 .sb-action { width: 100%; text-align: left; }
 .sb-action .card-body { gap: 1.5rem; }
@@ -208,8 +210,8 @@
    minimum). The dotted path runs behind the stops; each illustration sits on
    a disc of the page background so the path stops at its edge. */
 .sb-timeline { position: relative; padding-top: 0.5rem; }
-.sb-tl-path { position: absolute; left: 0; right: 0; top: 0.5rem; width: 100%; height: 10rem; color: var(--expressive-rich); opacity: 0.55; pointer-events: none; }
-.sb-tl-stops { position: relative; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+.sb-tl-path { position: absolute; left: calc((100% - 4.5rem) / 8); top: 0.5rem; width: calc(100% - (100% - 4.5rem) / 4); height: 10rem; color: var(--expressive-rich); opacity: 0.55; pointer-events: none; }
+.sb-tl-stops { position: relative; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
 .sb-tl-stop { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
 .sb-tl-art { width: 10rem; height: 10rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle, var(--ui-background-02) 62%, transparent 63%); }
 .sb-tl-art .sb-illus { width: 9.5rem; }
@@ -244,7 +246,7 @@
   .sb-side-nav { padding-top: 1rem; gap: 0.75rem; }
   .sb-side-head { padding-top: 1rem; }
   .sb-hero .card-body { padding: 2rem 2.5rem; }
-  .sb-hero-art .sb-illus { width: 15rem; }
+  .sb-hero-art .sb-illus { width: 22rem; }
   /* The panel scrolls as one, its footer after the list, so the objects get
      the height rather than a pinned footer. */
   .sb-panel { overflow: auto; }

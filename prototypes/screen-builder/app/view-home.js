@@ -18,7 +18,9 @@ function renderHome() {
   /* How it works: the four stages, with the files each one writes. */
   /* "From idea to Mobius": a timeline across the page. The four stage
      illustrations sit on one hand-drawn dotted path (the same dotted line the
-     illustrations use), ending in a flag; each stage's text sits below its stop. */
+     illustrations use), from the first stop to the last, with no trail
+     beyond either; each stage's text sits below its stop. Full width, as the
+     Start cards are (Laurence, 2 December 2026). */
   const stage = (n, title, text, ic, tone, files) => h("li", { class: "sb-tl-stop" },
     h("div", { class: "sb-tl-art" }, illus(ic, 152)),
     h("div", { class: "text-block" }, h("span", { class: "eyebrow" }, `Step ${n}`), h("h3", { class: "title-02" }, title), h("p", { class: "body-01" }, text)),
@@ -26,7 +28,7 @@ function renderHome() {
   const NS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
   const path = svgEl("svg", { class: "sb-tl-path", viewBox: "0 0 1000 160", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" });
-  path.append(svgEl("path", { d: "M-10 104 C 60 60, 120 128, 190 92 S 300 40, 380 84 S 520 136, 610 88 S 760 34, 840 82 S 950 120, 1010 70", fill: "none", stroke: "currentColor", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-dasharray": "2 11", "vector-effect": "non-scaling-stroke" }));
+  path.append(svgEl("path", { d: "M0 80 C 80 30, 250 30, 333 80 S 583 130, 667 80 S 920 30, 1000 80", fill: "none", stroke: "currentColor", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-dasharray": "2 11", "vector-effect": "non-scaling-stroke" }));
 
   const resumeRow = r => {
     const isOpen = open && open.project.name === r.name, isLast = s && s.D.project.name === r.name, isSample = r.kind === "sample";
@@ -54,7 +56,7 @@ function renderHome() {
                 : s ? btn(`Resume ${s.D.project.name}`, { variant: "primary", icon: "fa-regular fa-clock-rotate-left", onclick: resumeLast })
                   : btn("New project", { variant: "primary", icon: "fa-regular fa-plus", onclick: newProjectDialog }),
               btn("Open the HFISLAND sample", { icon: "fa-regular fa-box-open", onclick: loadSample, id: "sb-start-sample" }))),
-          h("div", { class: "sb-hero-art" }, illus("home-home-banner", 320, { eager: true })))),
+          h("div", { class: "sb-hero-art" }, illus("home-home-banner", 448, { eager: true })))),
         s && !open && s.unsaved ? alertBox("warning", `${s.D.project.name} has changes you haven't downloaded`, "They're kept in this browser. Resume to download the project or save the domain.", [btn(`Resume ${s.D.project.name}`, { size: "sm", onclick: resumeLast })]) : null),
 
       h("div", { class: "page-panel" },
@@ -72,7 +74,7 @@ function renderHome() {
 
       h("div", { class: "page-panel" },
         h("h2", { class: "headline-01" }, "From idea to Mobius"),
-        h("div", { class: "sb-timeline" }, path, h("ol", { class: "list list-unstyled sb-tl-stops" },
+        h("div", { class: "sb-timeline" }, path, h("ol", { class: "list-unstyled sb-tl-stops" },
           stage(1, "Design the domain", "Objects, sections and questions. Rules show questions when an answer needs them.", "home-stage-1-design", "", [".tst", ".tpj"]),
           stage(2, "Add list tables", "Drop-down answers and where they're available.", "home-stage-2-validate", "", ["LIST_ SQL"]),
           stage(3, "Try the journey", "Answer it as a broker would, between Client details and the quote.", "home-stage-3-build", "", ["Journey JSON"]),
