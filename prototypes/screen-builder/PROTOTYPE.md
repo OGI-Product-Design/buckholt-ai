@@ -8,6 +8,26 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 11: work laptops (2 December 2026)
+
+Laurence: "it does not work well on smaller screens… something that works on my work laptop without a huge monitor", and to reuse the Mobius navigation's work. Measured at 1280 × 720, 1366 × 768 and 1536 × 864 before the change: at 1366 the Design view's question list had about 530px, about 140px of chrome sat above every heading, the object outline had about 250px of height, and the Journey showed its steps twice (the sidebar checklist and the Stepper).
+
+- **Collapsible sidebar, as in the Mobius navigation** (`prototypes/Mobius-navigation/PROTOTYPE.md`, "How the columns open and collapse"; Mark Feltwell and Laurence, 7 to 29 October 2026):
+  - One icon-only ghost Button with the Sidebar icon, at the right of the sidebar's head: "Collapse sidebar" or "Open sidebar", with `aria-expanded`, `aria-controls` and a Tooltip.
+  - Collapsed, the sidebar is a 64px strip. Each view is an icon-only Page navigation link, named, with a Tooltip to the right. Design's objects and Lists' list tables become one icon each, which opens the sidebar with focus on the current item.
+  - Left to itself, the sidebar collapses on Home and in the Journey below 1440px, because those views have no panel of their own. Opened or collapsed by hand, the choice stays from view to view and visit to visit, in this browser's storage. The sidebar does not slide.
+  - At 1366px a collapsed sidebar gives the page 1294px instead of 1062px.
+- **Journey: one list of steps.** The step checklist left the sidebar:
+  - **Choose steps** (a ghost Button above the Stepper, so it is in view on a 768px screen) opens a Modal with a Buckholt Checkbox group, and each tick applies at once, as before.
+  - **Go to step** (a ghost Menu button beside it) jumps to any step, including Quote summary and the after-the-quote screens, as the sidebar list did.
+  - The Stepper stays Buckholt's and is not clickable.
+- **Short screens (900px tall or less):**
+  - The top bar is 56px instead of 72px.
+  - The Frame's top and bottom padding is 32px instead of Buckholt's 64px, a deviation kept to short screens.
+  - The sidebar's panel scrolls as one, its footer after the list, so the objects get the height.
+  - The home hero is tighter.
+- Not changed: the "make your window wider" message stays below 1024px, and the grid uses this repository's local breakpoints (see `discrepancies/build-provenance.md`). The 1440px figure is a viewport width, not a Bootstrap breakpoint.
+
 ## Revision 10
 
 Build in the top bar stays Primary on every page: it is an application-shell action, so it sits outside the one-Primary-per-page count (agreed 2 December 2026). The page content still has at most one Primary.

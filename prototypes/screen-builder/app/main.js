@@ -21,16 +21,56 @@ function formGroup(title, fields, o = {}) {
    with Page navigation's own `.active` and aria-current. Light, in the
    sidebar, above the view's own panel. */
 const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-regular fa-pen-ruler"], ["lists", "Lists", "fa-regular fa-list"], ["journey", "Journey", "fa-regular fa-route"]];
+
+/* Collapsing the sidebar, as the Mobius navigation does it (Mark Feltwell and
+   Laurence, 7 to 29 October 2026), so a laptop screen leaves the page room:
+   - one icon-only ghost Button with the Sidebar icon, at the right of the
+     sidebar's head: "Collapse sidebar" / "Open sidebar", aria-expanded, a
+     Tooltip. It is both the collapse and the open button;
+   - collapsed, the sidebar is a 64px strip: each view is an icon-only Page
+     navigation link, and the view's own panel (objects, list tables) is one
+     icon that opens the sidebar at it, with focus on the current item;
+   - where there is not room, it collapses by itself: on Home and in the
+     Journey, which have no panel of their own, below 1440px. Once it has been
+     opened or collapsed by hand, that choice stays, from view to view and
+     visit to visit;
+   - it does not slide when it changes width. */
+const SIDE_KEY = "screenBuilder.sidebar";
+function sidePref() { try { return localStorage.getItem(SIDE_KEY); } catch (e) { return null; } }
+function sideCollapsed() {
+  const p = sidePref(); if (p === "open" || p === "collapsed") return p === "collapsed";
+  return (!S.D || S.view === "home" || S.view === "journey") && window.innerWidth < 1440;
+}
+function setSideCollapsed(c, focus) {
+  try { localStorage.setItem(SIDE_KEY, c ? "collapsed" : "open"); } catch (e) { /* kept for this visit only */ }
+  render();
+  const f = focus ? document.querySelector(focus) : null;
+  (f || $("#sb-side-toggle")).focus();
+}
+/* An icon-only control in the strip: its name, and a Tooltip to the right. */
+function stripTip(el, name) { el.setAttribute("aria-label", name); tip(el, name); el.setAttribute("data-bs-placement", "right"); return el; }
+const SIDE_PANEL = { domain: ["Objects", "fa-regular fa-layer-group", ".sb-outline-btn.is-current, .sb-outline-btn"], lists: ["List tables", "fa-regular fa-table-list", ".sb-outline-btn.is-current, .sb-outline-btn"] };
+
 function renderRail() {
-  const errs = S.D ? projectErrors().length : 0;
-  $("#sb-rail").replaceChildren(
-    h("div", { class: "sb-side-brand" }, h("a", { class: "sb-lockup", href: "./", "aria-label": "Open GI Screen Builder, home" }, h("img", { class: "sb-logo", src: "assets/open-gi-logo.svg", alt: "", width: 120, height: 36 }))),
+  const errs = S.D ? projectErrors().length : 0, c = sideCollapsed();
+  $("#sidebar").classList.toggle("is-collapsed", c);
+  const name = c ? "Open sidebar" : "Collapse sidebar";
+  const toggle = btn("", { variant: "ghost", icon: "fa-regular fa-sidebar", ariaLabel: name, id: "sb-side-toggle", extra: "sb-side-toggle", onclick: () => setSideCollapsed(!c) });
+  toggle.setAttribute("aria-expanded", String(!c)); toggle.setAttribute("aria-controls", "sidebar"); toggle.setAttribute("data-bs-placement", "right");
+  const panel = S.D && SIDE_PANEL[S.view];
+  $("#sb-rail").replaceChildren(...[
+    h("div", { class: "sb-side-brand" }, c ? null : h("a", { class: "sb-lockup", href: "./", "aria-label": "Open GI Screen Builder, home" }, h("img", { class: "sb-logo", src: "assets/open-gi-logo.svg", alt: "", width: 120, height: 36 })), toggle),
     h("nav", { "aria-label": "Views" }, h("ul", { class: "nav flex-column sb-nav" }, RAIL.map(([k, t, ic]) => {
       const off = k !== "home" && !S.D, on = S.view === k || (k === "home" && !S.D);
-      return h("li", { class: "nav-item" }, h("a", { class: "nav-link" + (on ? " active" : "") + (off ? " disabled" : ""), href: "#" + k, "aria-current": on ? "page" : null, "aria-disabled": off ? "true" : null, tabindex: off ? "-1" : null, "data-fk": "rail-" + k,
+      const flag = k === "domain" && errs;
+      const a = h("a", { class: "nav-link" + (on ? " active" : "") + (off ? " disabled" : ""), href: "#" + k, "aria-current": on ? "page" : null, "aria-disabled": off ? "true" : null, tabindex: off ? "-1" : null, "data-fk": "rail-" + k,
         onclick: e => { e.preventDefault(); if (!off) enterView(k); } },
-        h("i", { class: ic }), t, k === "domain" && errs ? tag(String(errs), { sm: true, status: "error", title: plural(errs, "error") }) : null));
-    }))));
+        h("i", { class: ic }), c ? null : t, !c && flag ? tag(String(errs), { sm: true, status: "error", title: plural(errs, "error") }) : null);
+      if (c) stripTip(a, flag ? `${t}, ${plural(errs, "error")}` : t);
+      return h("li", { class: "nav-item" }, a);
+    }))),
+    c && panel ? h("ul", { class: "nav flex-column sb-nav sb-strip" }, h("li", { class: "nav-item" },
+      stripTip(h("button", { type: "button", class: "nav-link", "data-fk": "strip-panel", onclick: () => setSideCollapsed(false, panel[2]) }, h("i", { class: panel[1] })), panel[0]))) : null].filter(Boolean));
 }
 
 /* ---------- top bar ---------- */
@@ -92,7 +132,8 @@ function render(o = {}) {
   const st = { main: main.scrollTop, side: side.scrollTop };
   renderHeader();
   const home = !S.D || S.view === "home";
-  $("#sb-panel").hidden = home; side.classList.toggle("is-home", home);
+  /* Home and the Journey have no panel of their own; collapsed, nor does any view. */
+  $("#sb-panel").hidden = home || S.view === "journey" || sideCollapsed(); side.classList.toggle("is-home", home);
   if (home) renderHome();
   else if (S.view === "lists") renderLists();
   else if (S.view === "journey") renderJourney();
@@ -125,6 +166,8 @@ function boot() {
   $("#sb-folder").addEventListener("change", e => { if (e.target.files.length) readFolder(e.target.files); e.target.value = ""; });
   $("#sb-files").addEventListener("change", e => { if (e.target.files.length) openDomainFiles(e.target.files); e.target.value = ""; });
   $("#sb-xlsx").addEventListener("change", e => { if (e.target.files[0]) importExcel(e.target.files[0]); e.target.value = ""; });
+  /* Left to itself, the sidebar follows the window's width. */
+  window.addEventListener("resize", () => { if (!sidePref() && sideCollapsed() !== $("#sidebar").classList.contains("is-collapsed")) render(); });
   window.addEventListener("beforeunload", e => { if (S.D && S.unsaved) { e.preventDefault(); e.returnValue = ""; } });
   const q = new URLSearchParams(location.search);
   if (q.get("sample") === "hfisland") { S.lastSession = null; const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); const D = Domain.importProject(SEED.project, sc); D.project.source = { kind: "sample" }; activate(D, null, null, q.get("ask") !== "1"); if (q.get("view")) enterView(q.get("view")); return; }
