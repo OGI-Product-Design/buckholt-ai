@@ -62,11 +62,6 @@
     <div class="row"><button id="reset">Reset</button><button id="copy">Copy CSS</button><button id="dl">Download</button></div>
   </header>
 
-  <details open><summary>Base look</summary><div class="grp">
-    <div class="ctl"><select id="skin" aria-label="Base look"><option value="mobius">Current Mobius look</option><option value="buckholt">Plain Buckholt</option></select></div>
-    <p class="note">The base the tokens below are layered on. "Current Mobius look" is mobius-skin.css: it re-points Buckholt tokens, and also adds a few direct rules (uppercase page title, card header strip, navy menu cards) that tokens cannot reproduce.</p>
-  </div></details>
-
   <details open><summary>Colour: brand</summary><div class="grp">
     <div class="ctl"><label>Primary (actions, links, focus)</label><div class="colour"><input type="color" id="primary"><input type="text" id="primary_t"></div><div class="swatches" id="sw_primary"></div></div>
     <div class="ctl"><label>Secondary expressive</label><div class="colour"><input type="color" id="secondary"><input type="text" id="secondary_t"></div></div>
@@ -168,7 +163,7 @@
 
   /* ---------- defaults ---------- */
   var DEFAULTS = {
-    skin: 'mobius',
+    skin: 'buckholt', preset: 'Buckholt (default)',
     primary: '#1748d0', secondary: '#5731d6', tertiary: '#db1256', quaternary: '#0e80a4', danger: '#d7050c',
     nh: 0, ns: 0, font: '', root: 16, ts: 1, bw: 300, lh: 1.5,
     rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: ''
@@ -190,8 +185,8 @@
   ];
 
   var PRESETS = {
-    'Current Mobius look': { skin: 'mobius' },
     'Buckholt (default)': { skin: 'buckholt' },
+    'Mobius web ui': { skin: 'mobius' },
     'Ink and ember': { skin: 'buckholt', primary: '#d4501e', secondary: '#7a3b1d', tertiary: '#b8860b', quaternary: '#2b6f77', nh: 30, ns: 6, font: '"DM Sans", sans-serif', rad: 0.5, bw: 400 },
     'Forest and saffron': { skin: 'buckholt', primary: '#1f6b4a', secondary: '#c98a00', tertiary: '#b04a2f', quaternary: '#2a6f8f', nh: 120, ns: 5, font: '"Nunito", sans-serif', rad: 1.4, pill: true, bw: 400 },
     'Sharp corporate': { skin: 'buckholt', primary: '#0b3d91', secondary: '#555f6e', tertiary: '#a3262a', quaternary: '#0b7a75', nh: 215, ns: 8, font: '"IBM Plex Sans", sans-serif', rad: 0, bd: 1, sh: 0.4, sp: 0.9, bw: 400 },
@@ -314,7 +309,7 @@
   function sync() {
     COLOURS.forEach(function (c) { $(c).value = S[c]; $(c + '_t').value = S[c]; });
     Object.keys(RANGES).forEach(function (r) { $(r).value = S[r]; $('o_' + (r === 'nh' ? 'nh' : r === 'ns' ? 'ns' : r === 'root' ? 'root' : r)).textContent = (+S[r]).toFixed(RANGES[r][1]) + RANGES[r][0]; });
-    $('pill').checked = S.pill; $('skin').value = S.skin; $('raw').value = S.raw;
+    $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw;
     var fi = FONTS.findIndex(function (f) { return f[0] === S.font; }); $('font').value = fi < 0 ? 0 : fi;
     var p = ramp(S.primary), n = neutrals(S.nh, S.ns);
     $('sw_primary').innerHTML = Object.keys(p).map(function (k) { return '<i style="background:' + p[k] + '" title="primary-' + k + ' ' + p[k] + '"></i>'; }).join('');
@@ -347,12 +342,11 @@
     $(c + '_t').addEventListener('change', function () { if (/^#[0-9a-f]{6}$/i.test(this.value)) set(c, this.value.toLowerCase()); else sync(); });
   });
   Object.keys(RANGES).forEach(function (r) { $(r).addEventListener('input', function () { set(r, +this.value); }); });
-  $('skin').addEventListener('change', function () { set('skin', this.value); });
   $('pill').addEventListener('change', function () { set('pill', this.checked); });
   $('font').addEventListener('change', function () { set('font', FONTS[this.value][0]); });
   $('raw').addEventListener('input', function () { S.raw = this.value; apply(); });
-  $('preset').addEventListener('change', function () { S = Object.assign({}, DEFAULTS, PRESETS[this.value]); sync(); apply(); });
-  $('reset').addEventListener('click', function () { S = Object.assign({}, DEFAULTS); $('preset').selectedIndex = 0; sync(); apply(); });
+  $('preset').addEventListener('change', function () { S = Object.assign({}, DEFAULTS, PRESETS[this.value], { preset: this.value }); sync(); apply(); });
+  $('reset').addEventListener('click', function () { S = Object.assign({}, DEFAULTS); sync(); apply(); });
   $('copy').addEventListener('click', function () { navigator.clipboard.writeText(css(S)); this.textContent = 'Copied'; var b = this; setTimeout(function () { b.textContent = 'Copy CSS'; }, 1200); });
   $('dl').addEventListener('click', function () {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([css(S)], { type: 'text/css' })); a.download = 'brand-tokens.css'; a.click();
