@@ -302,8 +302,11 @@ function openBuild() {
   };
   const built = () => {
     const s = out.stats;
+    /* The build form needs the wide dialog; the result does not. Back to the
+       standard width so the drawing and message read as one, not lost in space. */
+    m.setSize(null);
     m.setTitle(`Build succeeded: ${S.D.project.name} v${S.gen.version}`);
-    m.setBody(h("div", { class: "sb-dialog-illus" }, illus("screen-builder-build-succeeded", 200, { eager: true })), alertBox("success", `${s.tables} USER_ tables, ${s.columns} columns, ${s.procs} procedures and ${out.files.length} files`, opt.ratings ? "Ratings domain: required. Recorded in build-manifest.json for the Ratings team." : "Ratings domain: not required."),
+    m.setBody(h("div", { class: "sb-dialog-illus" }, illus("screen-builder-build-succeeded", 240, { eager: true })), alertBox("success", `${s.tables} USER_ tables, ${s.columns} columns, ${s.procs} procedures and ${out.files.length} files`, opt.ratings ? "Ratings domain: required. Recorded in build-manifest.json for the Ratings team." : "Ratings domain: not required."),
       s.skipped.length ? h("p", { class: "body-01" }, `Left out (no database column): ${s.skipped.join(", ")}.`) : null,
       buttonSet(btn("Download build", { icon: "fa-regular fa-arrow-down-to-bracket", onclick: () => { S.unsaved = false; save(); offer(out.zipName, out.zip); render(); } }), btn("View script", { icon: "fa-regular fa-file-lines", onclick: () => viewText(`${S.lastBuild.lob}_Build.sql`, out.text) })),
       h("div", { class: "card card-secondary" }, h("div", { class: "card-body" }, textBlock({ level: "h3", size: "title-01", title: "Commit this build to Git?", body: ["Committing puts the files where the release pipeline picks them up and brings them into Mobius."] }))));
@@ -367,7 +370,7 @@ function scanDialog() {
   const step1 = (busy, error) => {
     m.setTitle("Scan a document for questions");
     const drop = h("div", { class: "card card-secondary sb-drop", ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { const dt = new DataTransfer(); dt.items.add(f); pickFile.files = dt.files; pickFile.dispatchEvent(new Event("change")); } } },
-      h("div", { class: "card-body" }, busy ? progress(busy, 50) : [illus("screen-builder-scan-document", 160, { eager: true }), textBlock({ level: "h3", size: "title-01", title: "Choose a proposal form or statement of fact", body: ["Word (.docx), PDF or text. You can also drop the file here."] }), buttonSet(btn("Choose file", { variant: "primary", icon: "fa-regular fa-arrow-up-from-bracket", onclick: () => pickFile.click() }))]));
+      h("div", { class: busy ? "card-body" : "card-body sb-empty sb-empty-md" }, busy ? progress(busy, 50) : [illus("screen-builder-scan-document", 160, { eager: true }), textBlock({ level: "h3", size: "title-01", title: "Choose a proposal form or statement of fact", body: ["Word (.docx), PDF or text. You can also drop the file here."] }), buttonSet(btn("Choose file", { variant: "primary", icon: "fa-regular fa-arrow-up-from-bracket", onclick: () => pickFile.click() }))]));
     m.setBody(h("p", { class: "body-01" }, "Questions are found and suggested for you to review before anything is added."), error ? alertBox("error", error) : null, drop,
       h("p", { class: "body-01 sb-muted" }, "Files are read in your browser. Only Scan with Claude sends the text to Claude."), pickFile);
     m.setFooter(btn("Cancel", { variant: "ghost", onclick: () => m.close() }));

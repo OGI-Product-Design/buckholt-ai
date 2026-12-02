@@ -207,9 +207,20 @@ function menuButton(label, items, o = {}) {
 }
 
 /* ---------- Tabs (components/tabs), driven by the app rather than Bootstrap pills ---------- */
+/* A count beside a label: Mark's count badge as the Mobius navigation built it
+   (prototypes/Mobius-navigation, `.mob-count-inline`; Laurence, 9 and 27
+   October 2026), on Buckholt's runtime `.badge`, grey, in secondary text,
+   the number trimmed to its cap height so it sits optically centred. A Tag
+   (used before, 2 December 2026) sat low beside the label: it is a label,
+   not a count. The number is hidden from assistive technology and what it
+   counts is read out instead. */
+function countBadge(n, noun = ["item", "items"]) {
+  return [h("span", { class: "badge sb-count support-01", "aria-hidden": "true" }, n > 999 ? "999+" : String(n)),
+    h("span", { class: "visually-hidden" }, `, ${n} ${noun[n === 1 ? 0 : 1]}`)];
+}
 function tabs(items, current, onpick, o = {}) {
   const ul = h("ul", { class: "nav nav-underline", role: "tablist", "aria-label": o.label }, items.map(([k, t, badge]) => h("li", { class: "nav-item", role: "presentation" },
-    h("button", { class: "nav-link" + (k === current ? " active" : ""), id: `${o.prefix || "tab"}-${k}-tab`, type: "button", role: "tab", "aria-selected": String(k === current), "aria-controls": o.controls || null, tabindex: k === current ? null : "-1", onclick: () => onpick(k) }, t, badge != null ? [" ", tag(String(badge), { sm: true })] : null))));
+    h("button", { class: "nav-link" + (k === current ? " active" : ""), id: `${o.prefix || "tab"}-${k}-tab`, type: "button", role: "tab", "aria-selected": String(k === current), "aria-controls": o.controls || null, tabindex: k === current ? null : "-1", onclick: () => onpick(k) }, t, badge != null ? countBadge(badge, o.countNoun) : null))));
   ul.addEventListener("keydown", e => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     const bs = $$("button.nav-link", ul), i = bs.indexOf(document.activeElement); if (i < 0) return;
@@ -235,6 +246,7 @@ function modal(o) {
   const api = {
     el,
     setTitle(t) { title.textContent = t; },
+    setSize(sz) { dialog.className = "modal-dialog modal-dialog-scrollable modal-dialog-centered" + (sz ? " modal-" + sz : ""); },
     setBody(...nodes) { body.replaceChildren(...nodes.flat().filter(Boolean)); },
     setFooter(...nodes) { const n = nodes.flat().filter(Boolean); footer.replaceChildren(...(n.length ? [h("div", { class: "button-set" }, ...n)] : [])); footer.hidden = !n.length; },
     lock(on) { close.disabled = on; inst._config.keyboard = !on; inst._config.backdrop = on ? "static" : true; },
@@ -244,7 +256,10 @@ function modal(o) {
   document.body.append(el);
   const inst = new bootstrap.Modal(el, { backdrop: o.static ? "static" : true, keyboard: !o.static });
   el.addEventListener("hidden.bs.modal", () => { inst.dispose(); el.remove(); if (o.onclose) o.onclose(); });
-  el.addEventListener("shown.bs.modal", () => { const f = el.querySelector("[data-autofocus]") || el.querySelector(".modal-body input:not([type=hidden]):not([disabled]), .modal-body select, .modal-body textarea, .modal-body button"); if (f) f.focus(); });
+  /* Focus goes to the first field to type in. A dialog that asks for a choice
+     (radios, checkboxes) keeps Bootstrap's focus on the dialog itself, so no
+     option looks picked before the person has read them. */
+  el.addEventListener("shown.bs.modal", () => { const f = el.querySelector("[data-autofocus]") || el.querySelector(".modal-body input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]):not([disabled]), .modal-body select:not([disabled]), .modal-body textarea:not([disabled])"); if (f) f.focus(); });
   inst.show();
   return api;
 }

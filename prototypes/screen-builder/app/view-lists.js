@@ -26,9 +26,9 @@ function renderLists() {
       return btn(`${o ? o.title : u.screen} › ${p ? p.label : u.ctl}`, { variant: "ghost", size: "sm", icon: "fa-regular fa-arrow-right", onclick: () => { if (o) { S.dsel = { obj: o.id, prop: p ? p.id : null }; S.dtab = "props"; } enterView("domain"); } }); }))
       : h("p", { class: "body-01 sb-muted" }, "Pick this list on a Choice question in Design."));
   const head = h("div", { class: "page-panel" },
+    lockedList(n) ? alertBox("warning", `${n} is live`, "Existing list tables are locked for this version; create a new one for new questions.") : null,
     headingAttach(n, [l ? buttonSet(btn("Rename", { size: "sm", icon: "fa-regular fa-pencil", onclick: () => renameList(l), disabled: lockedList(n) }), l.isNew ? btn("Delete", { size: "sm", danger: true, icon: "fa-regular fa-trash-can", onclick: () => deleteList(l) }) : null) : null],
-      { level: "h1", size: "headline-03 sb-break", eyebrow: l && l.isNew ? "New list table" : "List table" }),
-    lockedList(n) ? alertBox("warning", `${n} is live`, "Existing list tables are locked for this version; create a new one for new questions.") : null);
+      { level: "h1", size: "headline-03 sb-break", eyebrow: l && l.isNew ? "New list table" : "List table" }));
   let left;
   if (!l) {
     /* The list's empty state: one message with its drawing and its next step,

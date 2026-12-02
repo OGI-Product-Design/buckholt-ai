@@ -234,6 +234,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('build: zip name', (await bdl).suggestedFilename(), 'HFISLAND_v9_build.zip');
     is('build: one primary in the succeeded dialog', await p.$$eval('.modal.show .btn-primary', b => b.map(x => x.innerText.trim()).join()), 'Commit to Git');
     is('illustrations: not cut off in Build succeeded', await illusCut(p), '');
+    ok('build: the result uses the standard dialog width, not the wide one', await p.evaluate(() => !document.querySelector('.modal.show .modal-dialog').classList.contains('modal-lg')));
     ok('build: illustration shown, decorative', await p.$eval('.modal.show img.sb-illus', i => i.complete && i.naturalWidth > 0 && i.alt === '' && i.getAttribute('aria-hidden') === 'true'));
     await p.locator('.modal').getByRole('button', { name: 'Commit to Git' }).click();
     ok('build: commit is marked a mock-up', (await txt(p, '.modal')).includes('Mock-up only'));
@@ -414,6 +415,35 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     }
     is(`focus rings at ${w}px: none cut off`, cuts.join(' | '), '');
     is(`focus rings at ${w}px: no page errors`, p.errors.join(' | '), '');
+    await p.close();
+  }
+
+  /* ---- A tab's count: the count badge, centred on the label ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    await p.evaluate(() => { S.dsel = { obj: S.D.objects.find(o => o.file === 'frmProperty.tst').id, prop: null }; render(); });
+    const m = await p.evaluate(() => { const b = document.querySelector('.sb-inspector .nav-link .sb-count'); if (!b) return null; const t = b.closest('.nav-link'); const tn = [...t.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); const rg = document.createRange(); rg.selectNodeContents(tn); const tr = rg.getBoundingClientRect(), r = b.getBoundingClientRect();
+      return { tag: !!t.querySelector('.tag'), off: Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2), said: t.textContent.replace(/\s+/g, ' ').trim(), hidden: b.getAttribute('aria-hidden') }; });
+    ok('tab count: a count badge, not a Tag', m && !m.tag);
+    ok('tab count: centred on the label (within 1px)', m && m.off <= 1);
+    ok('tab count: read out with what it counts', m && m.hidden === 'true' && /^Checks\d+, \d+ to fix or review$/.test(m.said));
+    await p.close();
+  }
+
+  /* ---- Page-level alerts come first, above the page heading ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    const first = () => p.evaluate(() => { const a = document.querySelector('#main .alert'); if (!a) return null; const h1 = document.querySelector('#main h1'); return !!h1 && !!(a.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING); });
+    await p.evaluate(() => { setLock(true); S.dsel = { obj: S.D.objects[0].id, prop: null }; enterView('domain'); });
+    ok('alerts first: Design version alert above the object heading', await first());
+    await p.evaluate(() => { enterView('lists'); S.D.lock.lists = [S.lcur]; render(); });
+    ok('alerts first: Lists live alert above the list heading', await first());
+    await p.evaluate(() => enterView('journey'));
+    await p.locator('#main form .form-actions .btn-primary').click();
+    ok('alerts first: Journey error above the step heading', await first());
+    await p.evaluate(() => { setLock(false); askVersionMode(); });
+    await p.waitForSelector('.modal.show');
+    ok('choice dialog: no option takes focus on opening', await p.evaluate(() => !document.activeElement.matches('input[type=radio]')));
     await p.close();
   }
 

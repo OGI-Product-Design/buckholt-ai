@@ -35,6 +35,13 @@ Laurence replaced the illustration set ("those were terrible") with nine hand-dr
   - **A section with no questions** (empty-shelf).
   - Not applied to the Journey's "Nothing added yet" and "Nothing answered yet": those preview Mobius's own screens, so they keep Mobius's wording.
 
+- **The count in a tab** (Checks) sat low beside its label (Laurence). It was a small Tag, which is a label, not a count. It is now Mark's count badge as the Mobius navigation built it: Buckholt's runtime `.badge`, grey with secondary text, the number trimmed to its cap height (`text-box`), centred on the label's line. The CSS is copied as `.sb-count`, not borrowed from the other prototype. Screen readers hear "Checks, 2 to fix or review", not the bare number.
+
+- **Alerts go at the top** (Laurence: "Alerts should always be at the top remember"). A page-level Alert now comes before the page heading, not after it: Home's "changes you haven't downloaded" (above the banner, in its own Panel, and without its own Resume button, which repeated the banner's Primary), Design's "New version 9" lock, a live list table's lock on Lists, and the Journey's "Answer the highlighted questions". Alerts inside a dialog or the inspector were already first in their area.
+- **Scan a document: the drop zone is centred**, using the same empty-state composition, so the drawing, text and Choose file read as one target.
+- **A choice dialog doesn't focus an option on opening.** Dialogs focused their first control, so "Is this a new version?" opened with a focus ring round "Yes" while "No" was selected. Focus now goes only to a field to type in; a dialog of radios or checkboxes keeps Bootstrap's focus on the dialog itself.
+- **Build succeeded uses the standard dialog width.** The build form needs the wide dialog; its result doesn't, and the drawing looked small in it. The dialog narrows once the build finishes.
+
 The Cloudflare deployment's `.assetsignore` excludes `**/*.png` as well as SVGs; this prototype is served from GitHub Pages, where they load.
 
 ## Revision 11: work laptops (2 December 2026)

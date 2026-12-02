@@ -52,6 +52,7 @@ function renderDomain() {
   }
   const checks = domainChecks(o), errs = checks.filter(c => c.sev === "error").length;
   const head = h("div", { class: "page-panel" },
+    isLocked() ? alertBox("warning", `New version ${S.D.lock.base + 1}`, `Everything from version ${S.D.lock.base} is locked. You can add new questions, and new list tables for them.`, [btn("Change", { size: "sm", onclick: askVersionMode })]) : null,
     headingAttach(o.title || o.name, [tagSet(
       o.isNew ? tag("New object", { sm: true, status: "info" }) : null,
       o.instance === "M" ? tag("Repeats", { sm: true }) : null, o.risk ? tag("Risk", { sm: true }) : null,
@@ -62,7 +63,6 @@ function renderDomain() {
       ["Questions", o.props.filter(p => !p.deletedIn && p.type !== "info").length], ["Sections", o.sections.length],
       ["Repeating lists", o.lists.length], ["Database changes", o.props.filter(p => (!p.created && !p.deletedIn && p.type !== "info") || p.deletedIn === "next").length]]
       .map(([k, v]) => h("div", { class: "key-value-item" }, h("div", { class: "key-value key-value-stacked" }, h("span", { class: "key" }, k), h("span", { class: "value headline-01" }, String(v)))))),
-    isLocked() ? alertBox("warning", `New version ${S.D.lock.base + 1}`, `Everything from version ${S.D.lock.base} is locked. You can add new questions, and new list tables for them.`, [btn("Change", { size: "sm", onclick: askVersionMode })]) : null,
     tabs([["questions", "Questions"], ["screen", "Generated screen"]], S.dview, v => { S.dview = v; render(); }, { label: "Object view", prefix: "dview" }));
   const content = S.dview === "screen" ? generatedScreen(o) : questionsPane(o);
   mainFrame(h("div", { class: "row" },
@@ -174,7 +174,7 @@ function inspector(o, checks) {
   if (which === "checks") body = checksPanel(o, checks);
   else if (which === "question") body = lockedProp(p) ? [alertBox("warning", `Live in version ${S.D.lock.base}`, "Locked for this version."), ...freeze(questionEditor(o, p))] : questionEditor(o, p);
   else body = lockedObj(o) ? [alertBox("warning", `Live in version ${S.D.lock.base}`, "Settings are locked. You can still add questions."), ...freeze(objectEditor(o))] : objectEditor(o);
-  return [tabs(tabsList, S.dtab, k => { S.dtab = k; render(); }, { label: "Inspector", prefix: "insp", controls: "sb-insp-body" }),
+  return [tabs(tabsList, S.dtab, k => { S.dtab = k; render(); }, { label: "Inspector", prefix: "insp", controls: "sb-insp-body", countNoun: ["to fix or review", "to fix or review"] }),
     h("div", { class: "sb-insp-body", id: "sb-insp-body", role: "tabpanel" }, body)];
 }
 function freeze(nodes) { nodes.forEach(n => n && n.querySelectorAll && n.querySelectorAll("input,select,textarea,button").forEach(x => { x.disabled = true; })); return nodes; }

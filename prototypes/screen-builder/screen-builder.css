@@ -209,7 +209,6 @@
    space, 4 to 15% each side, so pulling them into the padding clipped them
    (Laurence, 2 December 2026: the thinking figure's head in a dialog). */
 .sb-dialog-illus .sb-illus { width: 15rem; }
-.sb-drop .sb-illus { width: 10rem; }
 .sb-too-small .sb-illus { width: 12.5rem; }
 
 /* Open GI logo, white, at the head of the dark sidebar ("just for now"). */
@@ -273,3 +272,16 @@
 /* Below the xxl breakpoint the Journey's inspector sits under the step, in
    the flow, where sticking does nothing: no height limit there. */
 @media (max-width: 1399.98px) { .sb-inspector.sb-inspector-below-xxl { position: static; max-height: none; overflow: visible; } }
+
+/* Count badge beside a tab's label: Mark's count badge, as in the Mobius
+   navigation (`.mob-count-inline`), copied rather than borrowed. Buckholt's
+   runtime `.badge`, in the flow, grey with secondary text; `text-box` trims
+   the number to its cap height so it sits centred in the badge. */
+.sb-count {
+  --badge-position: static; --badge-position-top: auto; --badge-position-end: auto; --badge-translate-y: 0;
+  --badge-background: var(--ui-background-04); --badge-border: var(--ui-border-02); --badge-label: var(--text-secondary);
+  --badge-radius: var(--border-radius-full); --badge-padding-x: var(--padding-02);
+  display: inline-flex; justify-content: center; vertical-align: middle;
+  min-width: 1.5rem; margin-left: 0.5rem;   /* height: Buckholt's own 20px (.badge:not(:empty)) */
+  text-box: trim-both cap alphabetic;
+}

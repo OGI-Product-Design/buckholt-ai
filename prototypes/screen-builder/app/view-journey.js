@@ -100,8 +100,8 @@ function stepScreen(scr, step, n) {
     jgo(step + 1);
   };
   return [
-    h("div", { class: "page-panel" }, textBlock({ level: "h1", size: "headline-03", eyebrow: `Step ${step + 1} of ${n}`, title: scr.ScreenTitle })),
     errs ? h("div", { class: "page-panel", id: "sb-jerr", tabindex: "-1" }, alertBox("error", `Answer ${errs === 1 ? "the highlighted question" : `the ${errs} highlighted questions`} to continue`)) : null,
+    h("div", { class: "page-panel" }, textBlock({ level: "h1", size: "headline-03", eyebrow: `Step ${step + 1} of ${n}`, title: scr.ScreenTitle })),
     h("div", { class: "page-panel sb-journey-form" }, h("form", { class: "form", onsubmit: e => { e.preventDefault(); next(); }, "aria-label": scr.ScreenTitle }, h("div", { class: "form-body" }, content),
       h("div", { class: "form-actions" }, buttonSet(btn(step === n - 1 ? "Get quote" : "Continue", { variant: "primary", onclick: next }), btn("Back", { variant: "ghost", onclick: () => jgo(step - 1) })))))].filter(Boolean);
 }
