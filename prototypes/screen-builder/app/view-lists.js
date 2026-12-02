@@ -18,7 +18,7 @@ function renderLists() {
     kvList([["List tables", all.length], ["With items here", S.lists.size], ["New", [...S.lists.values()].filter(x => x.isNew).length]]));
 
   const n = S.lcur;
-  if (!n) { mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel sb-empty" }, illus("screen-builder-no-list-tables", 240, { eager: true }), textBlock({ level: "h1", size: "headline-03", title: "No list tables yet", body: ["Create one with New list, then pick it on a Choice question in Design."] }), buttonSet(btn("New list", { variant: "primary", icon: "fa-regular fa-plus", onclick: () => newList() }))))); return; }
+  if (!n) { mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel" }, emptyState({ art: "screen-builder-no-list-tables", level: "h1", title: "No list tables yet", body: "Create one with New list, then pick it on a Choice question in Design.", actions: [btn("New list", { variant: "primary", icon: "fa-regular fa-plus", onclick: () => newList() })] })))); return; }
   const l = S.lists.get(n), usage = use.get(n) || [];
   const issues = l ? listIssues(l) : [];
   const usedBy = h("div", { class: "page-panel" }, h("h2", { class: "title-02" }, `Used by ${plural(usage.length, "field")}`),
@@ -31,7 +31,12 @@ function renderLists() {
     lockedList(n) ? alertBox("warning", `${n} is live`, "Existing list tables are locked for this version; create a new one for new questions.") : null);
   let left;
   if (!l) {
-    left = [head, usedBy, h("div", { class: "page-panel" }, alertBox("info", "Items aren't in Screen Builder", "This list is referenced by your screens but its items aren't here. It probably already exists in the database.", [btn("Add items here", { size: "sm", onclick: () => { ensureList(n).isNew = false; saveLists(); render(); } })]))];
+    /* The list's empty state: one message with its drawing and its next step,
+       in place of an Alert over two empty cards (Checks, SQL script) that
+       had nothing to say until items are added. */
+    left = [head, usedBy, h("div", { class: "page-panel" }, emptyState({ md: true, art: "screen-builder-list-items-elsewhere", title: "Its items aren't in Screen Builder",
+      body: "Your screens use this list, so it probably already exists in the database. Add its items here to preview the drop-down and script them.",
+      actions: [btn("Add items here", { variant: "primary", icon: "fa-regular fa-plus", onclick: () => { ensureList(n).isNew = false; saveLists(); render(); } })] }))];
   } else {
     const b = baseOf(n), lk = lockedList(n);
     const upd = fn => { fn(); saveLists(); render(); };
@@ -48,7 +53,7 @@ function renderLists() {
     left = [head, usedBy,
       h("div", { class: "page-panel" },
         headingAttach(`Items (${l.items.length})`, [btn("Add item", { size: "sm", icon: "fa-regular fa-plus", disabled: lk, onclick: () => upd(() => { l.items.push({ id: newItemId(l), text: "", deleted: false, abi: false }); }) })], { size: "title-02" }),
-        rows.length ? table([`${b}_ID`, `${b}_DEBUG (text)`, ["Default", "col-fit"], ["ABI", "col-fit"], ["Deleted", "col-fit"], ["", "col-fit"]], rows, { label: `Items in ${n}` }) : h("p", { class: "body-01 sb-muted" }, "No items yet."),
+        rows.length ? table([`${b}_ID`, `${b}_DEBUG (text)`, ["Default", "col-fit"], ["ABI", "col-fit"], ["Deleted", "col-fit"], ["", "col-fit"]], rows, { label: `Items in ${n}` }) : emptyState({ sm: true, art: "screen-builder-no-items", level: "h3", title: "No items yet", body: "Add them one at a time with Add item, or paste several below." }),
         h("small", { class: "form-helper" }, "IDs are up to 8 characters. New items get a random ID; change it if your list uses a coding scheme."),
         formGroup(null, [paste, buttonSet(btn("Add pasted items", { disabled: lk, onclick: () => upd(() => {
           paste.control.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(line => {
@@ -81,7 +86,7 @@ function renderLists() {
         h("p", { class: "body-01" }, "Creates both tables if they don't exist, then inserts or updates each item by ID. Safe to run more than once."),
         buttonSet(copy, btn("Download", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: () => offer(`${n}.zip`, Zip.build([{ name: `${n}.sql`, text: sql }])) })),
         h("pre", { class: "sb-pre", tabindex: "0", "aria-label": `SQL for ${n}` }, sql)] : h("p", { class: "body-01 sb-muted" }, "Add items to this list to generate its SQL.")));
-  mainFrame(h("div", { class: "page-pane" }, ...left, h("div", { class: "row g-4" }, h("div", { class: "col-lg-5" }, checks), h("div", { class: "col-lg-7" }, right))));
+  mainFrame(h("div", { class: "page-pane" }, ...left, l ? h("div", { class: "row g-4" }, h("div", { class: "col-lg-5" }, checks), h("div", { class: "col-lg-7" }, right)) : null));
 }
 
 /* ---------- actions ---------- */

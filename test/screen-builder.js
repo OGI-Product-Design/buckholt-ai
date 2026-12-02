@@ -166,12 +166,17 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.locator('#sb-rail .nav-link', { hasText: 'Lists' }).click();
     is('lists: heading', await txt(p, '#main h1'), 'LIST_COUNTRY');
     is('lists: 19 list tables', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 19);
+    is('empty state: list whose items are elsewhere has its drawing and next step', await p.$$eval('#main .sb-empty img.sb-illus', a => a.length) + '|' + await txt(p, '#main .sb-empty .btn-primary'), '1|Add items here');
+    is('empty state: no empty Checks or SQL cards under it', await p.$$eval('#main .sb-inspector', a => a.length), 0);
+    is('illustrations: not cut off in the list empty state', await illusCut(p), '');
     await p.getByRole('button', { name: 'New list' }).first().click(); await modalOpen(p);
     await p.getByLabel('List table name').fill('LIST_HFISLAND_PETS'); await p.locator('.modal').getByRole('button', { name: 'Save' }).click(); await modalGone(p);
     is('lists: new list selected', await txt(p, '#main h1'), 'LIST_HFISLAND_PETS');
+    is('empty state: a list with no items has its drawing', await p.$$eval('#main .sb-empty-sm img.sb-illus', a => a.length), 1);
     await p.getByLabel('Paste several items').fill('DOG00001,Dog\nCat');
     await p.getByRole('button', { name: 'Add pasted items' }).click();
     is('lists: two items', await p.evaluate(() => S.lists.get('LIST_HFISLAND_PETS').items.length), 2);
+    is('empty state: gone once items are added', await p.$$eval('#main .sb-empty', a => a.length), 0);
     ok('lists: SQL generated', (await txt(p, 'pre.sb-pre')).includes("MERGE [dbo].[LIST_HFISLAND_PETS]"));
     await p.getByLabel('Filter list tables').fill('PETS');
     is('lists: filter', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 1);
@@ -409,6 +414,18 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     }
     is(`focus rings at ${w}px: none cut off`, cuts.join(' | '), '');
     is(`focus rings at ${w}px: no page errors`, p.errors.join(' | '), '');
+    await p.close();
+  }
+
+  /* ---- Empty states have their drawing ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    await p.getByRole('button', { name: 'Add section' }).click(); await p.waitForTimeout(150);
+    is('empty state: a new section has its drawing and says what to do', await p.evaluate(() => { const e = [...document.querySelectorAll('#main .sb-empty-sm')].pop(); return e ? e.querySelectorAll('img.sb-illus').length + '|' + e.innerText.replace(/\s+/g, ' ').trim() : 'none'; }), '1|No questions yet Add the first with Add question, below.');
+    await p.evaluate(() => { S.D.objects.forEach(o => o.deleted = true); S.D.objects = []; S.dsel = { obj: null, prop: null }; render(); });
+    is('empty state: a project with no screens has its drawing', await p.$$eval('#main .sb-empty img.sb-illus', a => a.length), 1);
+    is('illustrations: none cut off in empty states', await illusCut(p), '');
+    is('empty state: no page errors', p.errors.join(' | '), '');
     await p.close();
   }
 

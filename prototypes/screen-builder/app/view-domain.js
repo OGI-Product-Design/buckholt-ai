@@ -45,9 +45,9 @@ function renderDomain() {
   renderDomainSide();
   const o = curObj();
   if (!o) {
-    mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel sb-empty" }, illus("screen-builder-no-screens-yet", 240, { eager: true }),
-      textBlock({ level: "h1", size: "headline-03", title: `${S.D.project.name} has no screens yet`, body: ["Add screens one at a time, or scan a proposal form to suggest screens and questions for you to review."] }),
-      buttonSet(btn("Add object", { variant: "primary", icon: "fa-regular fa-plus", onclick: addObjectDialog }), btn("Scan a document", { icon: "fa-solid fa-sparkles", onclick: scanDialog })))));
+    mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel" }, emptyState({ art: "screen-builder-no-screens-yet", level: "h1",
+      title: `${S.D.project.name} has no screens yet`, body: "Add screens one at a time, or scan a proposal form to suggest screens and questions for you to review.",
+      actions: [btn("Add object", { variant: "primary", icon: "fa-regular fa-plus", onclick: addObjectDialog }), btn("Scan a document", { icon: "fa-solid fa-sparkles", onclick: scanDialog })] }))));
     return;
   }
   const checks = domainChecks(o), errs = checks.filter(c => c.sev === "error").length;
@@ -93,7 +93,7 @@ function questionsPane(o) {
           tagSet(tag("Repeating list", { sm: true, icon: "fa-regular fa-list" }), ch ? null : tag(`${l.child} missing`, { sm: true, status: "error" })),
           ch ? buttonSet(btn(`Open ${ch.title}`, { variant: "ghost", size: "sm", icon: "fa-regular fa-arrow-right", onclick: () => { S.dsel = { obj: ch.id, prop: null }; S.dtab = "object"; render({ top: true }); } })) : null,
           l.showWhen.length ? ruleLine(`Shown when ${condText(o, l.showWhen)}`) : null)); }))
-        : h("p", { class: "body-01 sb-muted" }, "No questions in this section yet."),
+        : emptyState({ sm: true, art: "screen-builder-empty-section", level: "h3", title: "No questions yet", body: "Add the first with Add question, below." }),
       menuButton("Add question", Object.entries(Domain.TYPES).map(([k, v]) => ({ label: v.label, onclick: () => addQuestion(o, s, k) })), { size: "sm" })));
     panel.append(card);
   });

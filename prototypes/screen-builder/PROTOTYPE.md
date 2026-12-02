@@ -23,10 +23,17 @@ Laurence replaced the illustration set ("those were terrible") with nine hand-dr
 | No screens yet, No list tables | empty-shelf |
 | Build succeeded · Committed to Git · Start a new version · Scan a document | form · process · thinking · search |
 | Make your window wider · page not found and something went wrong (not used yet) | laptop-hands · lost |
+| List items not in Screen Builder · list with no items · section with no questions | search · empty-shelf · empty-shelf |
 
 - **"From idea to Mobius" takes the full width, as the Start cards do.** Buckholt List's 864px reading width held it to three quarters of the page; the timeline is not a List, so the class is gone. The dotted path now runs from the first step's centre to the last, with no trail before or after.
 
 - **No cropping.** The old SVGs had wide empty margins, so the dialog, Start card and banner pulled their drawings into the padding with negative margins. The new drawings carry only 4 to 15% white space, so those margins clipped them: the thinking figure's head in the new-version dialog (Laurence), the drawing in Build succeeded, and the banner. The negative margins are gone. The browser suite now checks that no visible illustration is clipped by a container, on Home and in both dialogs.
+
+- **Empty states have drawings** (Laurence: "be nice if empty states had images"). One local composition, `emptyState()` in `app/ui.js`, made of a drawing, a Text block and the next step as a Button set; Buckholt has no empty-state component. It comes in three sizes: one that fills the page (no screens, no list tables), a medium one inside a page, and a small one inside a card. Applied to:
+  - **A list whose items aren't in Screen Builder** (search): one message with a Primary "Add items here". It replaces an info Alert above two empty cards (Checks, SQL script), which had nothing to say until items exist.
+  - **A list table with no items** (empty-shelf).
+  - **A section with no questions** (empty-shelf).
+  - Not applied to the Journey's "Nothing added yet" and "Nothing answered yet": those preview Mobius's own screens, so they keep Mobius's wording.
 
 The Cloudflare deployment's `.assetsignore` excludes `**/*.png` as well as SVGs; this prototype is served from GitHub Pages, where they load.
 

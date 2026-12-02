@@ -278,7 +278,19 @@ const ILLUS = {
   "screen-builder-build-succeeded": "form", "screen-builder-committed-to-git": "process", "screen-builder-start-new-version": "thinking",
   "screen-builder-scan-document": "search", "screen-builder-make-window-wider": "laptop-hands",
   "screen-builder-page-not-found": "lost", "screen-builder-something-went-wrong": "lost",
+  "screen-builder-list-items-elsewhere": "search", "screen-builder-no-items": "empty-shelf", "screen-builder-empty-section": "empty-shelf",
 };
+/* An empty state (Laurence, 2 December 2026: "be nice if empty states had
+   images"): the drawing, a Text block, and the next step if there is one.
+   Buckholt has no empty-state component, so this is local composition of
+   Text block and Button set. Full size fills an empty page; `md` sits in a
+   page under its heading; `sm` is inside a card or section. */
+function emptyState(o) {
+  return h("div", { class: "sb-empty" + (o.sm ? " sb-empty-sm" : o.md ? " sb-empty-md" : "") },
+    illus(o.art, o.sm ? 128 : o.md ? 176 : 240, { eager: !o.sm }),
+    textBlock({ level: o.level || "h2", size: o.size || (o.sm ? "title-02" : o.md ? "headline-01" : "headline-03"), title: o.title, body: [].concat(o.body || []) }),
+    o.actions && o.actions.length ? buttonSet(...o.actions) : null);
+}
 const illus = (name, size, o = {}) => h("img", { class: "sb-illus" + (o.extra ? " " + o.extra : ""), src: `assets/illustrations/${ILLUS[name] || name}.png`, alt: "", "aria-hidden": "true", width: size, height: size, loading: o.eager ? null : "lazy", decoding: "async" });
 
 /* ---------- Files ---------- */

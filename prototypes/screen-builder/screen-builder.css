@@ -196,7 +196,14 @@
 /* Illustrations (assets/illustrations, from the Buckholt illustration brief). */
 .sb-illus { display: block; max-width: 100%; height: auto; }
 .sb-action .sb-illus { width: 7rem; }
+/* Empty states: centred, the drawing above a Text block and its next step. */
+.sb-empty { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; padding-block: 1rem; }
+.sb-empty .text-block { align-items: center; max-width: 36rem; }
+.sb-empty .button-set { justify-content: center; }
 .sb-empty .sb-illus { width: 15rem; }
+.sb-empty-md .sb-illus { width: 11rem; }
+.sb-empty-sm { gap: 0.75rem; padding-block: 0.5rem; }
+.sb-empty-sm .sb-illus { width: 8rem; }
 .sb-dialog-illus { display: flex; justify-content: center; }
 /* No negative margins: the new drawings (Revision 12) carry their own white
    space, 4 to 15% each side, so pulling them into the padding clipped them
