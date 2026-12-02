@@ -8,6 +8,12 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 9
+
+| Feedback | Change |
+| --- | --- |
+| Read the Stepper from the Buckholt master Figma | Read node 9554:4641. The runtime `.stepper` CSS matches the Figma states exactly; the earlier build looked wrong because steps not reached had no state (Resting, so blue) where the design uses **Disabled** (grey circle, grey label, grey connector). The journey now uses the Stepper beside each step: Success for done steps, Active for the current one, Disabled for the rest, and After the quote's screens as a sub-stepper. It replaces Revision 7's Progress and List. The screenshot shared with the link shows Active as a solid dot in a tint; the master component shows a pencil, so the pencil is used (Gap 6) |
+
 ## Revision 8
 
 | Feedback | Change |
@@ -204,7 +210,7 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 | 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
 | 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
 | 5 | No code or file preview | `sb-pre` | System gap |
-| 6 | Buckholt lists Stepper as **Planned** (its documentation menu item is disabled with a "Planned" badge; no Code & specs); the `.stepper` CSS in `css/buckholt.css` is pre-release | Not used. Journey progress is built from documented components: **Progress** ("Journey progress", 4 of 12) at the top of the step's column, as it has a 22rem minimum width, and a **List** of the steps beside it with List's status icons (done: the success check from List's own example; current: a solid circle in the active colour and the name in `<strong>`, `aria-current="step"`; not reached: an outline circle, muted), the state also in visually hidden text. After the quote's screens are a level-2 list. Replace with Buckholt's Stepper when it is released | System gap (planned in Buckholt) |
+| 6 | Stepper is designed in the Buckholt master Figma (Stepper, node 9554:4641, read 2 December 2026: Success, Active, Disabled, Error, sub-items, connectors) and built in the runtime CSS, but the documentation site still lists it as **Planned**, with no Code & specs | Built to the Figma master with the runtime classes (`ul.stepper > li.stepper-item.{success,active,disabled} > .stepper-icon` + label, nested `ul.sub-stepper`): done steps Success, the current step Active (`aria-current="step"`), steps not reached Disabled, and state in visually hidden text. The Active icon is the master's pencil. `.error` is not used: its icon is a broken `var()` data URI in the local build. Check the markup against Code & specs when it is published | Designed, not yet documented |
 | 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
 | 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey) in the navigation, the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
 | 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |
