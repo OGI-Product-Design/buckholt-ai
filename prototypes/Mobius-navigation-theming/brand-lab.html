@@ -226,6 +226,54 @@
        the 15px chamfered corner on buttons, the crest, the line icon set, photography. */
     'Canaries (canaries.co.uk)': { skin: 'buckholt', primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
       nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.35, sh: 1, pg: 0.6,
+      extra: `/* Top bar: Canaries' green bar, white type and icons (shared/app-shell.css hard-codes these) */
+.app-bar {
+  --app-brand-blue: #ffffff;
+  --app-chrome-border: rgba(255, 255, 255, 0.28);
+  background-color: #038c40;
+  border-bottom: 0;
+  color: #ffffff;
+}
+.app-bar .btn-ghost,
+.app-bar .menu-toggle {
+  --button-label: #ffffff;
+  --button-label-hover: #fff200;
+  --button-background-hover: rgba(255, 255, 255, 0.12);
+  --button-label-active: #fff200;
+  --button-label-focus: #ffffff;
+  --button-background-focus: transparent;
+  color: #ffffff;
+}
+.app-bar .btn-secondary {
+  --button-label: #2c2c2c;
+  --button-label-hover: #2c2c2c;
+  --button-background: #fff200;
+  --button-background-hover: #ffffff;
+  --button-border: #fff200;
+  --button-border-hover: #ffffff;
+}
+/* The OGI mark's paths carry a hard-coded fill attribute; CSS fill overrides it */
+.app-bar-logo path { fill: currentColor; }
+.app-bar-time { color: #ffffff; }
+.app-bar-date { color: rgba(255, 255, 255, 0.8); }
+.app-bar .avatar { --avatar-background: #fff200; --avatar-label: #003e14; background-color: #fff200; color: #003e14; }
+.app-bar .form-check-label { color: #ffffff; }
+
+/* Buttons: square, 42px tall, DM Sans 500 (Buckholt declares --button-radius on .btn itself, so :root cannot reach it) */
+.btn {
+  --button-radius: 0;
+  --button-height: 2.625rem;
+  --button-padding-x: 1rem;
+  font-weight: 500;
+}
+.btn-sm { --button-height: 2rem; }
+/* Buttons: the 15px chamfered top-right corner, on every solid and outlined Button */
+.btn:not(.btn-ghost):not(.btn-icon-only) {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+.btn-sm:not(.btn-ghost) {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+}`,
       raw: '--text-primary: #2c2c2c;\n--body-color: #2c2c2c;\n--text-secondary: #2c2c2c;\n--text-tertiary: #757575;\n--ui-border-02: #e6e6e6;\n--border-color: #e6e6e6;\n--ui-background-02: #ffffff;\n--ui-background-03: #f5f5f5;\n--body-background: #ffffff;\n--button-radius: 0;\n--font-weight-sb: 500;\n--font-weight-bd: 500;\n--typescale-04: 1.2rem;\n--typescale-05: 1.44rem;\n--typescale-06: 1.728rem;\n--typescale-07: 2.074rem;\n--typescale-08: 2.488rem;\n--typescale-09: 2.986rem;\n--typescale-10: 3.583rem;' },
     'Dense utility': { skin: 'buckholt', primary: '#2b59d6', nh: 210, ns: 4, font: '"Inter", sans-serif', root: 14, rad: 0.5, sp: 0.75, pg: 0.6, bw: 400, lh: 1.35 }
   };
@@ -328,9 +376,87 @@
     var raw = (s.raw || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /^--[\w-]+\s*:/.test(l); })
       .map(function (l) { return '  ' + (l.slice(-1) === ';' ? l : l + ';'); });
     if (raw.length) lines.push('  /* raw overrides */'); lines = lines.concat(raw);
-    return lines.length ? ':root:root, [data-bs-theme=buckholt]:root {\n' + lines.join('\n') + '\n}\n' : '';
+    var out = lines.length ? ':root:root, [data-bs-theme=buckholt]:root {\n' + lines.join('\n') + '\n}\n' : '';
+    var comp = literalRules(s, true);
+    if (comp) out += (out ? '\n' : '') + '/* Component tokens: Buckholt hard-codes its brand colours inside these */\n' + comp.split('\n').join('\n') + '\n';
+    return out;
   }
-  function extraCss(s) { return (s.extra || '').trim() ? (s.extra.trim() + '\n') : ''; }
+
+  /* ---------- literals: where Buckholt hard-codes its blue and red inside components ----------
+     Component-scoped tokens (--form-input-border-focus: #1748d0 on .form-control) and plain
+     declarations (border-left: ... #1748d0) are not reachable from :root, so a recoloured brand
+     would leave blue focus rings, tabs and sliders behind. The lab reads buckholt.css from the
+     frame, finds those declarations and re-states them, same selector, in the new colour. */
+  var LIT = [];                                    /* {sel, media, name, value, isVar} */
+  var COLOUR_RE = /#[0-9a-f]{6}\b|rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)/gi;
+  function colourKey(r, g, b) { return r + ',' + g + ',' + b; }
+  function scanLiterals(doc) {
+    LIT = [];
+    var seen = {};
+    function walk(rules, media) {
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (r.cssRules && !r.selectorText) { walk(r.cssRules, r.media ? '@media ' + r.media.mediaText : null); continue; }
+        if (!r.selectorText || !r.style) continue;
+        var sel = r.selectorText;
+        if (/:root|data-bs-theme/.test(sel)) continue;
+        for (var j = 0; j < r.style.length; j++) {
+          var name = r.style[j], value = r.style.getPropertyValue(name);
+          if (!COLOUR_RE.test(value)) { COLOUR_RE.lastIndex = 0; continue; }
+          COLOUR_RE.lastIndex = 0;
+          LIT.push({ sel: sel, media: media, name: name, value: value, isVar: name.indexOf('--') === 0 });
+        }
+      }
+    }
+    for (var k = 0; k < doc.styleSheets.length; k++) {
+      var sh = doc.styleSheets[k];
+      if (!sh.href || !/buckholt\.css/.test(sh.href)) continue;
+      try { walk(sh.cssRules, null); } catch (e) {}
+    }
+  }
+  function colourMap(s) {
+    var m = {}, p = ramp(s.primary), d = ramp(s.danger);
+    if (s.primary !== DEFAULTS.primary) {
+      [['#e7ecf9', p[10]], ['#b7c6ee', p[20]], ['#87a0e2', p[30]], ['#5f81dd', p[40]], ['#3f66d1', p[50]], ['#1748d0', s.primary],
+       ['#0f40c5', s.primary], ['#0c339e', p[80]], ['#092676', p[90]], ['#04133b', p[100]]].forEach(function (x) { m[colourKey.apply(null, hex2rgb(x[0]))] = x[1]; });
+      m['23,72,208'] = s.primary;
+    }
+    if (s.danger !== DEFAULTS.danger) {
+      [['#d7050c', s.danger], ['#ae0a09', d[70]], ['#590407', d[90]]].forEach(function (x) { m[colourKey.apply(null, hex2rgb(x[0]))] = x[1]; });
+    }
+    return m;
+  }
+  function swapColours(value, map) {
+    var changed = false;
+    var out = value.replace(COLOUR_RE, function (all, r, g, b, a) {
+      var key = all.charAt(0) === '#' ? colourKey.apply(null, hex2rgb(all)) : colourKey(+r, +g, +b);
+      var to = map[key]; if (!to) return all;
+      changed = true;
+      return a !== undefined ? rgba(to, a) : to;
+    });
+    return changed ? out : null;
+  }
+  function literalRules(s, wantVars) {
+    var map = colourMap(s); if (!Object.keys(map).length || !LIT.length) return '';
+    var groups = {}, order = [];
+    LIT.forEach(function (l) {
+      if (l.isVar !== wantVars) return;
+      var v = swapColours(l.value, map); if (v === null) return;
+      var key = (l.media || '') + '||' + l.sel;
+      if (!groups[key]) { groups[key] = { sel: l.sel, media: l.media, decl: [] }; order.push(key); }
+      groups[key].decl.push(l.name + ': ' + v + ';');
+    });
+    return order.map(function (k) {
+      var g = groups[k], body = g.sel + ' { ' + g.decl.join(' ') + ' }';
+      return g.media ? g.media + ' { ' + body + ' }' : body;
+    }).join('\n');
+  }
+  function extraCss(s) {
+    var plain = literalRules(s, false), x = (s.extra || '').trim(), out = '';
+    if (plain) out += '/* Hard-coded brand colours in Buckholt component rules, re-stated */\n' + plain + '\n';
+    if (x) out += (out ? '\n' : '') + x + '\n';
+    return out;
+  }
   function fullCss(s) {
     var t = css(s), x = extraCss(s), out = '';
     if (t) out += '/* Design tokens */\n' + t;
@@ -431,7 +557,7 @@
     alert('Elements measured: ' + els.length + '\nColours that moved with your tokens: ' + moved + '\nColours that did not (token-proof or default): ' + same);
   });
 
-  frame.addEventListener('load', apply);
+  frame.addEventListener('load', function () { try { scanLiterals(frame.contentDocument); } catch (e) {} apply(); });
   try { var saved = JSON.parse(localStorage.getItem('brand-lab')); if (saved) S = Object.assign({}, DEFAULTS, saved); } catch (e) {}
   sync(); apply();
 })();
