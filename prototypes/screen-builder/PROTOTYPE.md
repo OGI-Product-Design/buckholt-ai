@@ -8,6 +8,12 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 7
+
+| Feedback | Change |
+| --- | --- |
+| The stepper doesn't quite follow Buckholt; check the pattern | Checked: Buckholt's documentation lists Stepper as **Planned**, so the runtime `.stepper` CSS is pre-release (hence every label blue and a pencil on the current step). Replaced with documented components: Progress at the top of the step, and a List of the steps with List's status icons beside it. See Gap 6 |
+
 ## Revision 6
 
 | Feedback | Change |
@@ -25,7 +31,7 @@ The Cloudflare deployment's `.assetsignore` excludes `**/*.svg`; this prototype 
 | Feedback | Change |
 | --- | --- |
 | Still a line on the home page | No line remains in the build (every border in the sidebar measured transparent). The one reported matches the rule removed in Revision 4, drawn by a cached copy of the previous stylesheet. The page's own CSS and JS now carry `?v=` so each release loads fresh files |
-| The journey should have a stepper | Buckholt's runtime **Stepper** sits beside each journey step: Client details, every step, Quote summary, and After the quote with its four screens as a sub-stepper. Done steps are `.success`, the current one `.active` with `aria-current="step"`. It replaces the Progress bar; the step's eyebrow keeps "Step 3 of 6". It sits on the light page, not in the dark sidebar, as its colours are set for light backgrounds. The sidebar list stays the way to move between steps and include or leave them out (Gap 6) |
+| The journey should have a stepper | (Superseded by Revision 7: Stepper is Planned in Buckholt.) Buckholt's runtime **Stepper** sat beside each journey step: Client details, every step, Quote summary, and After the quote with its four screens as a sub-stepper. Done steps are `.success`, the current one `.active` with `aria-current="step"`. It replaces the Progress bar; the step's eyebrow keeps "Step 3 of 6". It sits on the light page, not in the dark sidebar, as its colours are set for light backgrounds. The sidebar list stays the way to move between steps and include or leave them out (Gap 6) |
 
 ### One primary action per page
 
@@ -192,7 +198,7 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 | 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
 | 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
 | 5 | No code or file preview | `sb-pre` | System gap |
-| 6 | Stepper has no Code & specs page | The journey uses Buckholt's runtime Stepper (`.stepper`, `.stepper-item`, `.stepper-icon`, `.sub-stepper`; states `.active`, `.success`) as built in `css/buckholt.css`, present in both builds. `.error` is not used: its icon is a broken `var()` data URI in the local build (`discrepancies/build-provenance.md`). Markup is inferred from the CSS, so it needs checking against Buckholt's own when a Code & specs page exists | Runtime evidence only |
+| 6 | Buckholt lists Stepper as **Planned** (its documentation menu item is disabled with a "Planned" badge; no Code & specs); the `.stepper` CSS in `css/buckholt.css` is pre-release | Not used. Journey progress is built from documented components: **Progress** ("Journey progress", 4 of 12) at the top of the step's column, as it has a 22rem minimum width, and a **List** of the steps beside it with List's status icons (done: the success check from List's own example; current: a solid circle in the active colour and the name in `<strong>`, `aria-current="step"`; not reached: an outline circle, muted), the state also in visually hidden text. After the quote's screens are a level-2 list. Replace with Buckholt's Stepper when it is released | System gap (planned in Buckholt) |
 | 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
 | 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey) in the navigation, the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
 | 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |
