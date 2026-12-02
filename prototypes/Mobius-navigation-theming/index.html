@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en-GB" data-bs-theme="buckholt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobius — navigation prototype</title>
+
+<!-- Buckholt runtime contract. Order is fixed; no separate Bootstrap stylesheet. -->
+<link rel="stylesheet" href="https://use.typekit.net/vtl2xbn.css">
+<script src="https://kit.fontawesome.com/ca92816a31.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../../css/buckholt.css">
+<link rel="stylesheet" href="../../css/buckholt-ai-fixes.css">
+<!-- Prototype-only. Shared application chrome and blade, then this feature. -->
+<link rel="stylesheet" href="../shared/app-shell.css">
+<link rel="stylesheet" href="../shared/blade.css">
+<!-- ?v= is bumped with every change, so browsers fetch this prototype's
+     own files afresh rather than an old cached copy. -->
+<link rel="stylesheet" href="mobius-navigation.css?v=20261029-08">
+<!-- The default look: current Mobius. The floating toggle (bottom right)
+     or ?skin=buckholt switches to Buckholt, where this does nothing. -->
+<link rel="stylesheet" href="mobius-skin.css?v=20261029-08">
+<script src="mobius-skin.js?v=20261029-08"></script>
+</head>
+<body class="mob-hide-terms">
+
+<a class="visually-hidden-focusable mob-skip" href="#mob-title" data-skip>Skip to content</a>
+
+<div class="layout" data-layout="layout-03" data-layout-surface="flush">
+
+  <!-- ======================================================================
+       STATIC APPLICATION CHROME — the shared Mobius top bar
+       (`prototypes/shared/app-shell.css`). Its contents are Buckholt components:
+       the Menu button (narrow screens), the search field (a Text input that
+       opens the search Modal), the "Show wording changes" review aid
+       (Switch), the system menu (an icon-only Menu button whose panel holds
+       the systems as large Response buttons) and the user menu under the
+       avatar (Menu button + Avatar).
+       ====================================================================== -->
+  <header class="app-bar">
+    <div class="button-set mob-menu-button-set">
+      <button type="button" class="btn btn-ghost" id="mob-menu-open" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"
+        data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Open menu">
+        <div class="btn-icon"><i class="fa-regular fa-bars" aria-hidden="true"></i></div>
+      </button>
+    </div>
+
+    <!-- The OGI logo (the "ogi" mark from the Configuration Hub lockup,
+         prototypes/CH-SHELL/assets/, as supplied), then the product name, as
+         that lockup sets "Configuration Hub" after it: 5px apart, on the
+         mark's baseline. Inline, because the Cloudflare deployment serves no
+         .svg files (.assetsignore). The link's name is the product's. -->
+    <a class="app-bar-logo mob-logo" href="#dashboard">
+      <svg class="mob-logo-mark" viewBox="0 0 40.4 30" width="40" height="30" aria-hidden="true" focusable="false"><path d="M31.3306 13.5393C31.3306 16.2665 29.1232 18.4764 26.3979 18.4764C23.6727 18.4764 21.4653 16.2646 21.4653 13.5393C21.4653 10.8141 23.6727 8.60226 26.3979 8.60226H26.4038C29.1251 8.60419 31.3306 10.8141 31.3306 13.5393ZM32.9755 5.31152H26.5692C22.0901 5.31152 18.304 8.82614 18.1794 13.3096C18.0529 17.9591 21.7806 21.7691 26.3979 21.7691H30.8985C31.1399 21.7691 31.3326 21.9756 31.3112 22.2168C31.0854 24.7336 28.9713 26.7061 26.3979 26.7061C24.0795 26.7061 22.1349 25.1061 21.6074 22.9483C21.4361 22.2496 20.7976 21.771 20.0793 21.771H20.0306C18.958 21.771 18.1677 22.7843 18.4363 23.8246C19.3668 27.4473 22.6975 30.1049 26.6296 29.9968C31.1068 29.8733 34.6204 26.0846 34.6204 21.5992V19.6113C34.6204 18.847 34.2525 18.4802 33.7989 18.4802H33.1371C33.0709 18.4802 33.0339 18.405 33.0728 18.3509C34.0481 16.998 34.6223 15.3381 34.6223 13.5432C34.6223 11.7482 34.0111 9.98224 32.9774 8.60612C33.8865 8.60612 34.6223 7.86884 34.6223 6.95978C34.6223 6.05073 33.8865 5.31345 32.9774 5.31345" fill="#2249B1"/><path d="M8.22049 5.34863C3.68102 5.34863 0 9.0331 0 13.5764C0 18.1198 3.68102 21.8042 8.22049 21.8042C12.76 21.8042 16.441 18.1198 16.441 13.5764C16.441 9.0331 12.7619 5.34863 8.22049 5.34863ZM8.22049 18.5135C5.4972 18.5135 3.28781 16.3036 3.28781 13.5764C3.28781 10.8493 5.4972 8.63937 8.22049 8.63937C10.9438 8.63937 13.1532 10.8493 13.1532 13.5764C13.1532 16.3036 10.9457 18.5135 8.22049 18.5135Z" fill="#2249B1"/><path d="M38.745 21.8062C37.8379 21.8062 37.1001 21.0689 37.1001 20.1598V6.99303C37.1001 6.08398 37.8359 5.34863 38.745 5.34863C39.654 5.34863 40.3899 6.08591 40.3899 6.99303V20.1598C40.3899 21.0689 39.654 21.8062 38.745 21.8062Z" fill="#2249B1"/><path d="M40.3899 1.64633C40.3899 2.55538 39.654 3.29266 38.745 3.29266C37.8359 3.29266 37.1001 2.55538 37.1001 1.64633C37.1001 0.737279 37.8359 0 38.745 0C39.654 0 40.3899 0.737279 40.3899 1.64633Z" fill="#2249B1"/></svg>
+      <span class="mob-logo-name">Mobius</span>
+    </a>
+
+    <!-- Search: Buckholt Text input with its search icon, next to the
+         wordmark. It does not search by itself: a click, Enter, Down arrow
+         or the first character typed opens the search Modal, carrying the
+         character over. "/" opens it from anywhere, and the field says so. -->
+    <form class="mob-app-search" role="search" id="mob-search" autocomplete="off">
+      <div class="input">
+        <div class="input-label">
+          <label for="mob-search-input" class="form-label visually-hidden">Search clients and policies</label>
+        </div>
+        <div class="response text-input">
+          <i class="input-icon fa-regular fa-magnifying-glass" aria-hidden="true"></i>
+          <!-- The placeholder says how to reach it from the keyboard, as GitHub
+               does, in Text input's own placeholder style. -->
+          <input type="text" class="form-control" id="mob-search-input" placeholder="Type / to search" enterkeyhint="search"
+            aria-haspopup="dialog" aria-controls="mob-search-modal" aria-keyshortcuts="/">
+        </div>
+      </div>
+    </form>
+
+    <!-- On a phone the field gives way to an icon-only search Button (Button
+         Code & specs, icon-only: its name in aria-label and a Tooltip). It
+         opens the same search Modal. -->
+    <div class="button-set mob-search-btn-set">
+      <button type="button" class="btn btn-ghost" id="mob-search-btn" aria-label="Search" aria-haspopup="dialog" aria-controls="mob-search-modal"
+        data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Search">
+        <div class="btn-icon"><i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i></div>
+      </button>
+    </div>
+
+    <!-- Create new client, next to the search (Laurence, 8 October 2026;
+         back here 22 October 2026, after a spell in the search results):
+         Broking-wide, so it sits in the top bar, not on one page. It opens
+         a page, so it is a link styled as a secondary Button. Below 1280px
+         the bar has no room for its label, so the icon-only Button (its
+         name in aria-label and a Tooltip) shows instead; only one is ever
+         displayed. -->
+    <div class="mob-app-create button-set" id="mob-create-client">
+      <a class="btn btn-secondary mob-create-full" href="#newclient">
+        <div class="btn-icon"><i class="fa-regular fa-user-plus" aria-hidden="true"></i></div>
+        <span class="button-label">Create new client</span>
+      </a>
+      <a class="btn btn-secondary mob-create-icon" href="#newclient" aria-label="Create new client"
+        data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Create new client">
+        <div class="btn-icon"><i class="fa-regular fa-user-plus" aria-hidden="true"></i></div>
+      </a>
+    </div>
+
+    <div class="app-bar-right">
+      <!-- Dev / review aid: highlights wording that differs from current
+           Mobius. Buckholt Switch, small. -->
+      <div class="form-check form-switch form-switch-sm mob-terms">
+        <input class="form-check-input" type="checkbox" role="switch" id="mob-terms-toggle">
+        <div class="input-label">
+          <label class="form-check-label" for="mob-terms-toggle">Show wording changes</label>
+        </div>
+      </div>
+
+      <!-- No environment label ("Test"): removed from the prototype (Laurence, 27 October 2026). -->
+
+      <!-- Live clock, set and ticked by Shell.startClock(). -->
+      <div class="app-bar-clock">
+        <time class="app-bar-time" id="app-clock-time" datetime="15:26">15:26</time>
+        <time class="app-bar-date" id="app-clock-date" datetime="2026-10-01">01 October 2026</time>
+      </div>
+
+      <!-- Work areas (Laurence, 28 October 2026): an icon-only ghost Button
+           with Buckholt's Menu icon (`fa-bars`, "Open or show navigation
+           menu"), named "Switch work area" with its Tooltip on the wrapper.
+           It opens a panel of Page navigation, so the current area is shown
+           as the active page (`.active` + `aria-current="page"`), which a
+           Menu cannot do. Each area has its icon and a one-line description.
+           Buckholt documents no global navigation and says Page navigation
+           is not for it: a deviation, recorded in PROTOTYPE.md. Written by
+           mobius-navigation.js. -->
+      <div class="menu mob-systems" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Switch work area">
+        <button type="button" class="btn btn-ghost menu-toggle" id="mob-systems-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="mob-systems-panel" aria-label="Switch work area">
+          <div class="btn-icon"><i class="fa-regular fa-bars" aria-hidden="true"></i></div>
+        </button>
+        <div class="menu-panel dropdown-menu dropdown-menu-end mob-area-panel" id="mob-systems-panel">
+          <nav aria-label="Work areas">
+            <ul class="nav flex-column mob-area-nav" id="mob-systems-items"></ul>
+          </nav>
+        </div>
+      </div>
+
+      <!-- User menu: Buckholt Menu button (Code & specs example 1) whose
+           trigger is the user's Avatar. Bootstrap Dropdown gives the
+           keyboard behaviour. Items are written by mobius-navigation.js. -->
+      <div class="menu mob-user-menu">
+        <button type="button" class="menu-toggle mob-avatar-toggle" id="mob-user-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+          aria-label="User menu, Laurence Abbott">
+          <div class="avatar avatar-sm" aria-hidden="true"><div class="avatar-initials">LA</div></div>
+        </button>
+        <div class="menu-panel dropdown-menu dropdown-menu-end" aria-labelledby="mob-user-toggle">
+          <ul class="menu-body" role="menu" id="mob-user-items"></ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       THE MENU — Buckholt from here down. Two columns at client and policy
+       level: the rail (the client, their pages and their policies) and,
+       once a policy is open, the policy column (its actions and pages).
+       Nothing at app level. Below 1024px it is a drawer.
+       ====================================================================== -->
+  <aside id="sidebar" class="mob-sidebar mob-no-anim" aria-label="Menu">
+    <div class="mob-drawer-head">
+      <div class="button-set">
+        <button type="button" class="btn btn-ghost" id="mob-menu-close" data-close-menu aria-label="Close menu"
+          data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Close menu">
+          <div class="btn-icon"><i class="fa-regular fa-xmark" aria-hidden="true"></i></div>
+        </button>
+      </div>
+    </div>
+    <!-- The client, at the top of the whole menu, with the collapse
+         button (Mark, 19 October 2026). -->
+    <div class="mob-rail-head" id="mob-rail-head"></div>
+    <div class="mob-columns">
+      <!-- The rail: the selected client's menu, written by
+           mobius-navigation.js. -->
+      <div class="mob-rail" id="mob-rail">
+        <div class="mob-rail-scroll" id="mob-rail-body"></div>
+        <div class="mob-rail-foot" id="mob-rail-foot"></div>
+      </div>
+      <div class="mob-record" id="mob-record"></div>
+    </div>
+    <!-- Work areas in the drawer (below 1024px, Laurence, 28 October 2026):
+         the top bar's work-areas Button is hidden there, as the drawer's
+         Menu button carries the same icon. The same Page navigation, the
+         current area active. Written by mobius-navigation.js. -->
+    <nav class="mob-drawer-areas" aria-labelledby="mob-drawer-areas-title">
+      <h2 class="label-01 mob-side-label" id="mob-drawer-areas-title">Work areas</h2>
+      <ul class="nav flex-column mob-area-nav" id="mob-drawer-areas-items"></ul>
+    </nav>
+  </aside>
+
+  <!-- ======================================================================
+       MAIN — Page body → Frame → Pane → Panels, per patterns/page-layout.
+       Breadcrumbs at the top of the first Panel say where the page is.
+       ====================================================================== -->
+  <main id="main">
+    <div class="page-body">
+      <div class="page-frame">
+        <div class="container-fluid">
+          <div class="page-pane" id="mob-page"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="mob-scrim" id="mob-scrim" hidden></div>
+
+<!-- ==========================================================================
+     Confirmation — Buckholt Modal (Code & specs example 1). Title, body and
+     the confirm label are set per action. The confirm Button is the danger
+     variant for destructive actions only.
+     ========================================================================== -->
+<div class="modal fade" id="mob-confirm" tabindex="-1" aria-labelledby="mob-confirm-title" aria-describedby="mob-confirm-text">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="text-block">
+          <div class="heading">
+            <div class="heading-content">
+              <h2 class="headline-02" id="mob-confirm-title"></h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="text-block">
+          <p id="mob-confirm-text"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="button-set">
+          <button type="button" class="btn btn-ghost" id="mob-confirm-cancel" data-bs-dismiss="modal"><span class="button-label" id="mob-confirm-cancel-label">Cancel</span></button>
+          <button type="button" class="btn btn-primary" id="mob-confirm-ok"><span class="button-label">Confirm</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Support needs — Mark's design (Laurence, 21 October 2026): a Buckholt
+     Modal shown the first time a broker opens a client record in a visit
+     when the client has extra support in place. The icon in an expressive
+     (teal) tile, the title, the needs as Tags, then Close and Open client
+     support (the primary). The needs are written by mobius-navigation.js.
+     ========================================================================== -->
+<div class="modal fade" id="mob-support-modal" tabindex="-1" aria-labelledby="mob-support-title" aria-describedby="mob-support-text">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="mob-support-tile expressive-quaternary" aria-hidden="true"><i class="fa-solid fa-hand-heart"></i></div>
+        <div class="text-block">
+          <h2 class="headline-02" id="mob-support-title">This client has support needs</h2>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p id="mob-support-text">This client has support needs that may affect how they communicate or arrange insurance. Review their support details before continuing, and check with them how you can best help. These include:</p>
+        <ul class="mob-support-needs" id="mob-support-needs" aria-label="Support needs"></ul>
+      </div>
+      <div class="modal-footer">
+        <div class="button-set button-set-end">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal"><span class="button-label">Close</span></button>
+          <button type="button" class="btn btn-primary" id="mob-support-open"><span class="button-label">Open client support</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     Search — Buckholt Modal (Code & specs example 1), extra large and
+     scrollable, so the page you are on stays behind it (Jon's suggestion).
+     The search field, recent searches and the results are written by
+     mobius-navigation.js.
+     ========================================================================== -->
+<div class="modal fade" id="mob-search-modal" tabindex="-1" aria-labelledby="mob-search-title">
+  <div class="modal-dialog modal-dialog-scrollable modal-xl modal-fullscreen-sm-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="text-block">
+          <div class="heading">
+            <div class="heading-content">
+              <h2 class="headline-02" id="mob-search-title">Find a client or policy</h2>   <!-- the homepage's title: the same task (Laurence, 28 October 2026) -->
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="mob-search-modal-bar">
+          <form class="mob-search-modal-form" role="search" id="mob-search-modal-form" autocomplete="off">
+            <div class="input">
+              <div class="input-label">
+                <label for="mob-search-modal-input" class="form-label visually-hidden">Search by name, reference or email</label>
+              </div>
+              <!-- A visible Search button (Laurence, 21 October 2026, from
+                   broker feedback), in place of the clear button: Input
+                   group's action button example. Enter still searches. -->
+              <div class="input-group">
+                <div class="response text-input">
+                  <i class="input-icon fa-regular fa-magnifying-glass" aria-hidden="true"></i>
+                  <input type="text" class="form-control" id="mob-search-modal-input" placeholder="Search by name, reference or email"
+                    enterkeyhint="search" aria-describedby="mob-search-modal-try mob-search-modal-hint">
+                </div>
+                <button type="submit" class="btn btn-response" id="mob-search-modal-go">
+                  <span class="button-label">Search</span>
+                </button>
+              </div>
+              <!-- Text input's helper text: what to try in this prototype. -->
+              <small class="form-helper" id="mob-search-modal-try">For this prototype, search for “Barnard” and open James Barnard.</small>
+            </div>
+            <p class="visually-hidden" id="mob-search-modal-hint">Press the down arrow for recent searches.</p>
+          </form>
+          <!-- "What can I search?": a ghost Button that opens a floating help
+               panel to its right, as current Mobius has it. Buckholt has no
+               Popover, so the panel is a Menu panel (`.menu-panel.dropdown-menu`)
+               on Bootstrap Dropdown, holding a Text block, Lists and a Link. -->
+          <div class="menu mob-search-help">
+            <button type="button" class="btn btn-ghost menu-toggle" id="mob-search-help-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-controls="mob-search-help">
+              <div class="btn-icon"><i class="fa-regular fa-circle-info" aria-hidden="true"></i></div>
+              <span class="button-label">What can I search?</span>
+            </button>
+            <div class="menu-panel dropdown-menu dropdown-menu-end" id="mob-search-help" role="dialog" aria-labelledby="mob-search-help-title"></div>
+          </div>
+        </div>
+        <!-- Only the count is announced ("7 clients found for “Barnard”"):
+             the results area itself is not a live region, so its filters are
+             not read out with it (audit, 28 October 2026). -->
+        <p class="visually-hidden" id="mob-search-status" role="status" aria-live="polite"></p>
+        <div id="mob-search-modal-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast stack, bottom right (prototype/app-shell.css). -->
+<div class="toast-container app-toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Buckholt's shared Form behaviour (the search field's clear button)
+     needs jQuery, loaded first, as AGENTS.md sets out. -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="../../components/form/form.js"></script>
+<!-- Buckholt's component scripts (Dropdown: every single-select, as in the
+     BACS work; Tabs: the scroll Buttons when the tabs overflow) bind once,
+     on DOMContentLoaded, and this prototype draws its pages after that. So
+     the binding each script registers is kept, unchanged, and
+     mobius-navigation.js runs it on each new component as it is drawn. -->
+<script>
+  window.MobLateBind = {};
+  window.MobKeep = function (name) {
+    var add = EventTarget.prototype.addEventListener;
+    document.addEventListener = function (type, fn, opts) {
+      if (type === 'DOMContentLoaded') { (window.MobLateBind[name] = window.MobLateBind[name] || []).push(fn); return; }
+      return add.call(this, type, fn, opts);
+    };
+  };
+  window.MobKept = function () { delete document.addEventListener; };
+</script>
+<script>MobKeep('dropdown');</script>
+<script src="../../components/dropdown/dropdown.js"></script>
+<script>MobKept(); MobKeep('tabs');</script>
+<script src="../../components/tabs/tabs.js"></script>
+<script>MobKept();</script>
+<script src="../shared/app-shell.js"></script>
+<script src="../shared/blade.js"></script>
+<script src="fixtures.js?v=20261029-08"></script>
+<script src="navigation-model.js?v=20261029-08"></script>
+<script src="pages.js?v=20261029-08"></script>
+<script src="mobius-navigation.js?v=20261029-08"></script>
+</body>
+</html>
