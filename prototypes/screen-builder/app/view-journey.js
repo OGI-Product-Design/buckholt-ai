@@ -25,7 +25,7 @@ function renderJourney() {
       h("div", { class: "page-panel" }, alertBox("info", "Preview of the journey Mobius would show", `${plural(n, "step")} · ${totalQ} questions · ${plural(review, "item")} to review across the journey. Answers here are for trying the flow only; nothing is saved or rated.`,
         [btn("Download journey JSON", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney }), btn("Start again", { size: "sm", variant: "ghost", onclick: () => { S.ja = {}; S.jerr = {}; S.jc = null; S.jcerr = {}; jgo(-1); } })])),
       ...[].concat(body))),
-    h("div", { class: "col-xxl-4 col-xl-9 offset-xl-3 offset-xxl-0" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
+    h("div", { class: "col-xxl-4 col-xl-9 offset-xl-3 offset-xxl-0" }, h("aside", { class: "sb-inspector sb-inspector-below-xxl", "aria-label": "Conversion" }, journeyInspector(n)))));
 }
 
 /* Buckholt Stepper, as designed in the Buckholt Design System master Figma

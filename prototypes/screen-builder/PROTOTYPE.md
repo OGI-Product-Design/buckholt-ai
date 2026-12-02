@@ -11,12 +11,14 @@ Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 ## Revision 11: work laptops (2 December 2026)
 
 > **Follow-up, same day.** The toggle's icon did not show (Laurence). Mobius used `fa-sidebar`, a Font Awesome Pro icon added in 6.5, and Open GI's kit most likely predates it: the kit could not be loaded from the build environment to confirm. The toggle now uses `fa-table-columns` (in Font Awesome since 6.0), a panel beside content. Arrows were avoided because Mobius's user study read them as "back". The Mobius navigation may have the same missing icon.
+>
+> **Also the same day.** Sticky columns (the inspector, the Journey's Stepper) stop 32px under the top bar instead of against it. Where one is taller than the window it scrolls on its own, so its foot can be reached. Below 1400px the Journey's inspector sits under the step and does not stick.
 
 Laurence: "it does not work well on smaller screens… something that works on my work laptop without a huge monitor", and to reuse the Mobius navigation's work. Measured at 1280 × 720, 1366 × 768 and 1536 × 864 before the change: at 1366 the Design view's question list had about 530px, about 140px of chrome sat above every heading, the object outline had about 250px of height, and the Journey showed its steps twice (the sidebar checklist and the Stepper).
 
 - **Collapsible sidebar, as in the Mobius navigation** (`prototypes/Mobius-navigation/PROTOTYPE.md`, "How the columns open and collapse"; Mark Feltwell and Laurence, 7 to 29 October 2026):
   - One icon-only ghost Button at the right of the sidebar's head: "Collapse sidebar" or "Open sidebar", with `aria-expanded`, `aria-controls` and a Tooltip.
-  - Collapsed, the sidebar is a 64px strip. Each view is an icon-only Page navigation link, named, with a Tooltip to the right. Design's objects and Lists' list tables become one icon each, which opens the sidebar with focus on the current item.
+  - Collapsed, the sidebar is a 64px strip. Each view is an icon-only Page navigation link, named, with a Tooltip to the right. **Pressing one opens the sidebar at that view**, as the Mobius strip's categories do (Laurence, 2 December 2026), with focus on the current object in Design or the current list table in Lists. A separate icon for the view's own list was dropped: it opened the same thing (as Mobius found with its Shield icon, 29 October 2026).
   - Left to itself, the sidebar collapses on Home and in the Journey below 1440px, because those views have no panel of their own. Opened or collapsed by hand, the choice stays from view to view and visit to visit, in this browser's storage. The sidebar does not slide.
   - At 1366px a collapsed sidebar gives the page 1294px instead of 1062px.
 - **Journey: one list of steps.** The step checklist left the sidebar:

@@ -83,7 +83,7 @@
 .sb-step-icon { width: 1.5rem; flex: none; text-align: center; padding-top: 0.55rem; color: var(--text-tertiary); }
 
 /* ---------- main ---------- */
-.sb-inspector { position: sticky; top: 0; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem; background: var(--ui-background-01); border: var(--border-width) solid var(--ui-border-02); border-radius: var(--border-radius-lg); }
+.sb-inspector { position: sticky; top: var(--sb-stick-top); display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem; background: var(--ui-background-01); border: var(--border-width) solid var(--ui-border-02); border-radius: var(--border-radius-lg); }
 .sb-insp-body { display: flex; flex-direction: column; gap: 2rem; }
 @media (max-width: 1199.98px) { .sb-inspector { position: static; margin-top: 4rem; } }
 .sb-muted { color: var(--text-tertiary); }
@@ -185,7 +185,7 @@
 .sb-side-body { padding-bottom: 1.5rem; }
 
 /* Journey steps beside the step: Buckholt Stepper (see view-journey.js). */
-.sb-stepper-col { position: sticky; top: 0; padding-bottom: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.sb-stepper-col { position: sticky; top: var(--sb-stick-top); padding: 0.25rem 0.25rem 2rem; margin: -0.25rem; display: flex; flex-direction: column; gap: 1.5rem; }
 .sb-stepper .sub-stepper { list-style: none; margin: 0; }
 /* Response buttons focus a hidden radio; the browser scrolls that into view,
    not the visible label below it. Room for the whole button and its ring. */
@@ -233,7 +233,6 @@
 .is-collapsed .sb-side-nav { padding: 1rem 0.5rem; align-items: center; }
 .is-collapsed .sb-side-brand { justify-content: center; padding: 0; }
 .is-collapsed .sb-nav .nav-link { justify-content: center; padding-inline: 0; width: 3rem; }
-.is-collapsed .sb-strip { padding-top: 1rem; border-top: var(--border-width) solid var(--ui-border-02); }
 
 /* Short screens (a laptop's 768 to 900px): the top bar and the space above
    the page's heading tighten, so the work starts near the top. The Frame's
@@ -251,3 +250,14 @@
   .sb-panel { overflow: auto; }
   .sb-side-body { flex: none; overflow: visible; }
 }
+
+/* Sticky columns (the inspector, the Journey's Stepper) stop 32px under the
+   top bar, not against it (Laurence, 2 December 2026). Where one is taller
+   than the window it scrolls on its own, so its foot is never out of reach;
+   the Stepper column keeps 4px inside for focus rings (gap 12). */
+.sb-app { --sb-stick-top: 2rem; --sb-header-h: 4.5rem; }
+.sb-inspector, .sb-stepper-col { scroll-padding: 1.5rem; max-height: calc(100vh - var(--sb-header-h) - 2 * var(--sb-stick-top)); overflow-y: auto; }
+@media (max-height: 56.25rem) { .sb-app { --sb-header-h: 3.5rem; } }
+/* Below the xxl breakpoint the Journey's inspector sits under the step, in
+   the flow, where sticking does nothing: no height limit there. */
+@media (max-width: 1399.98px) { .sb-inspector.sb-inspector-below-xxl { position: static; max-height: none; overflow: visible; } }

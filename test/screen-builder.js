@@ -405,15 +405,28 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('laptop: collapsed by hand', (await side()).c, true);
     is('laptop: focus stays on the toggle', await p.evaluate(() => document.activeElement.id), 'sb-side-toggle');
     ok('laptop: the page gets the room', await p.$eval('#main', e => e.getBoundingClientRect().width) >= 1290);
-    await p.getByRole('button', { name: 'Objects' }).click(); await p.waitForTimeout(100);
-    is('laptop: Objects opens the sidebar at the current object', await p.evaluate(() => document.activeElement.classList.contains('is-current')), true);
+    is('laptop: no separate icon for the objects', await p.$$eval('#sidebar .sb-side-nav button.nav-link', a => a.length), 0);
+    await p.click('#sidebar [data-fk="rail-domain"]'); await p.waitForTimeout(100);
+    is('laptop: pressing a strip icon opens the sidebar (as in Mobius)', (await side()).c, false);
+    is('laptop: at the current object', await p.evaluate(() => document.activeElement.classList.contains('is-current')), true);
     await p.click('#sb-side-toggle'); await p.waitForTimeout(100);
     is('laptop: the choice is remembered', await p.evaluate(() => localStorage.getItem('screenBuilder.sidebar')), 'collapsed');
+    await p.click('#sidebar [data-fk="rail-journey"]'); await p.waitForTimeout(100);
+    is('laptop: a strip icon goes to its view and opens the sidebar', JSON.stringify([await p.evaluate(() => S.view), (await side()).c]), JSON.stringify(['journey', false]));
+    await p.click('#sb-side-toggle'); await p.waitForTimeout(100);
     await p.evaluate(() => enterView('lists'));
     is('laptop: and kept from view to view', (await side()).c, true);
     is('laptop: short screen, shorter top bar', await p.$eval('#sb-header', e => Math.round(e.getBoundingClientRect().height)) < 60, true);
     is('laptop: no horizontal scroll', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     is('laptop: no page errors', p.errors.join(' | '), '');
+    await p.close();
+  }
+  {
+    const p = await open(browser, ROOT, { width: 1366, height: 768 });
+    await p.evaluate(() => { const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); activate(Domain.importProject(SEED.project, sc), null, null, true); });
+    const gap = () => p.evaluate(() => { document.querySelector('#main').scrollTop = 1e5; const hd = document.querySelector('#sb-header').getBoundingClientRect().bottom; const r = document.querySelector('.sb-inspector').getBoundingClientRect(); return [Math.abs(r.top - hd - 32) <= 1.5 ? 32 : Math.round(r.top - hd), r.bottom <= innerHeight]; });
+    await p.waitForTimeout(100);
+    is('sticky: the inspector stops 32px under the top bar, its foot in reach', JSON.stringify(await gap()), JSON.stringify([32, true]));
     await p.close();
   }
   {

@@ -29,8 +29,11 @@ const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-
      sidebar's head: "Collapse sidebar" / "Open sidebar", aria-expanded, a
      Tooltip. It is both the collapse and the open button;
    - collapsed, the sidebar is a 64px strip: each view is an icon-only Page
-     navigation link, and the view's own panel (objects, list tables) is one
-     icon that opens the sidebar at it, with focus on the current item;
+     navigation link. Pressing one opens the sidebar at that view (as the
+     Mobius strip's categories do), with focus on its current item: the
+     current object in Design, the current list table in Lists. There is no
+     separate icon for the view's own panel: it opened the same thing (as
+     Mobius found with its Shield, 29 October 2026);
    - where there is not room, it collapses by itself: on Home and in the
      Journey, which have no panel of their own, below 1440px. Once it has been
      opened or collapsed by hand, that choice stays, from view to view and
@@ -50,7 +53,7 @@ function setSideCollapsed(c, focus) {
 }
 /* An icon-only control in the strip: its name, and a Tooltip to the right. */
 function stripTip(el, name) { el.setAttribute("aria-label", name); tip(el, name); el.setAttribute("data-bs-placement", "right"); return el; }
-const SIDE_PANEL = { domain: ["Objects", "fa-regular fa-layer-group", ".sb-outline-btn.is-current, .sb-outline-btn"], lists: ["List tables", "fa-regular fa-table-list", ".sb-outline-btn.is-current, .sb-outline-btn"] };
+const SIDE_FOCUS = { domain: ".sb-outline-btn.is-current, .sb-outline-btn", lists: ".sb-outline-btn.is-current, .sb-outline-btn" };
 
 function renderRail() {
   const errs = S.D ? projectErrors().length : 0, c = sideCollapsed();
@@ -58,20 +61,17 @@ function renderRail() {
   const name = c ? "Open sidebar" : "Collapse sidebar";
   const toggle = btn("", { variant: "ghost", icon: "fa-regular fa-table-columns", ariaLabel: name, id: "sb-side-toggle", extra: "sb-side-toggle", onclick: () => setSideCollapsed(!c) });
   toggle.setAttribute("aria-expanded", String(!c)); toggle.setAttribute("aria-controls", "sidebar"); toggle.setAttribute("data-bs-placement", "right");
-  const panel = S.D && SIDE_PANEL[S.view];
   $("#sb-rail").replaceChildren(...[
     h("div", { class: "sb-side-brand" }, c ? null : h("a", { class: "sb-lockup", href: "./", "aria-label": "Open GI Screen Builder, home" }, h("img", { class: "sb-logo", src: "assets/open-gi-logo.svg", alt: "", width: 120, height: 36 })), toggle),
     h("nav", { "aria-label": "Views" }, h("ul", { class: "nav flex-column sb-nav" }, RAIL.map(([k, t, ic]) => {
       const off = k !== "home" && !S.D, on = S.view === k || (k === "home" && !S.D);
       const flag = k === "domain" && errs;
       const a = h("a", { class: "nav-link" + (on ? " active" : "") + (off ? " disabled" : ""), href: "#" + k, "aria-current": on ? "page" : null, "aria-disabled": off ? "true" : null, tabindex: off ? "-1" : null, "data-fk": "rail-" + k,
-        onclick: e => { e.preventDefault(); if (!off) enterView(k); } },
+        onclick: e => { e.preventDefault(); if (off) return; enterView(k); if (c) setSideCollapsed(false, SIDE_FOCUS[k] || `[data-fk="rail-${k}"]`); } },
         h("i", { class: ic }), c ? null : t, !c && flag ? tag(String(errs), { sm: true, status: "error", title: plural(errs, "error") }) : null);
       if (c) stripTip(a, flag ? `${t}, ${plural(errs, "error")}` : t);
       return h("li", { class: "nav-item" }, a);
-    }))),
-    c && panel ? h("ul", { class: "nav flex-column sb-nav sb-strip" }, h("li", { class: "nav-item" },
-      stripTip(h("button", { type: "button", class: "nav-link", "data-fk": "strip-panel", onclick: () => setSideCollapsed(false, panel[2]) }, h("i", { class: panel[1] })), panel[0]))) : null].filter(Boolean));
+    })))].filter(Boolean));
 }
 
 /* ---------- top bar ---------- */
