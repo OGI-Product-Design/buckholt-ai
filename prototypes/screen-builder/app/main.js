@@ -24,7 +24,8 @@ const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-
 
 /* Collapsing the sidebar, as the Mobius navigation does it (Mark Feltwell and
    Laurence, 7 to 29 October 2026), so a laptop screen leaves the page room:
-   - one icon-only ghost Button with the Sidebar icon, at the right of the
+   - one icon-only ghost Button (Table columns: the kit seems to lack the Sidebar icon,
+     which Font Awesome added in 6.5), at the right of the
      sidebar's head: "Collapse sidebar" / "Open sidebar", aria-expanded, a
      Tooltip. It is both the collapse and the open button;
    - collapsed, the sidebar is a 64px strip: each view is an icon-only Page
@@ -55,7 +56,7 @@ function renderRail() {
   const errs = S.D ? projectErrors().length : 0, c = sideCollapsed();
   $("#sidebar").classList.toggle("is-collapsed", c);
   const name = c ? "Open sidebar" : "Collapse sidebar";
-  const toggle = btn("", { variant: "ghost", icon: "fa-regular fa-sidebar", ariaLabel: name, id: "sb-side-toggle", extra: "sb-side-toggle", onclick: () => setSideCollapsed(!c) });
+  const toggle = btn("", { variant: "ghost", icon: "fa-regular fa-table-columns", ariaLabel: name, id: "sb-side-toggle", extra: "sb-side-toggle", onclick: () => setSideCollapsed(!c) });
   toggle.setAttribute("aria-expanded", String(!c)); toggle.setAttribute("aria-controls", "sidebar"); toggle.setAttribute("data-bs-placement", "right");
   const panel = S.D && SIDE_PANEL[S.view];
   $("#sb-rail").replaceChildren(...[
