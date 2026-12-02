@@ -8,6 +8,17 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 5
+
+| Feedback | Change |
+| --- | --- |
+| Still a line on the home page | No line remains in the build (every border in the sidebar measured transparent). The one reported matches the rule removed in Revision 4, drawn by a cached copy of the previous stylesheet. The page's own CSS and JS now carry `?v=` so each release loads fresh files |
+| The journey should have a stepper | Buckholt's runtime **Stepper** sits beside each journey step: Client details, every step, Quote summary, and After the quote with its four screens as a sub-stepper. Done steps are `.success`, the current one `.active` with `aria-current="step"`. It replaces the Progress bar; the step's eyebrow keeps "Step 3 of 6". It sits on the light page, not in the dark sidebar, as its colours are set for light backgrounds. The sidebar list stays the way to move between steps and include or leave them out (Gap 6) |
+
+### One primary action per page
+
+OGI's design standard, and Buckholt's Button guidance ("Primary is normally limited to one per screen context"): every page has exactly one visible Primary Button outside dialogs. Build in the top bar is the Primary on pages with no action of their own (Design, Lists, the last after-the-quote screen) and turns Secondary where the page has its own next step (Home's Continue, Resume or New project; a journey step's Continue or Next; the quote's "After the quote"). The no-project top bar no longer repeats the home page's actions. Inside a journey step, "Add to list" and "Convert to policy" are Secondary. Each dialog has its own one Primary. The browser suite checks every view.
+
 ## Revision 4
 
 | Feedback | Change |
@@ -169,7 +180,7 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 | 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
 | 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
 | 5 | No code or file preview | `sb-pre` | System gap |
-| 6 | No stepper | Progress plus the step list in the sidebar | Covered by existing components |
+| 6 | Stepper has no Code & specs page | The journey uses Buckholt's runtime Stepper (`.stepper`, `.stepper-item`, `.stepper-icon`, `.sub-stepper`; states `.active`, `.success`) as built in `css/buckholt.css`, present in both builds. `.error` is not used: its icon is a broken `var()` data URI in the local build (`discrepancies/build-provenance.md`). Markup is inferred from the CSS, so it needs checking against Buckholt's own when a Code & specs page exists | Runtime evidence only |
 | 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
 | 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey) in the navigation, the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
 | 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |

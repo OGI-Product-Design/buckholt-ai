@@ -188,3 +188,10 @@
 .sb-main, .sb-side-body, .modal-dialog-scrollable .modal-body, .sb-pre, .sb-wf-scroll { scroll-padding: 1.5rem; }
 .tab-items-scroll, .table-content { scroll-padding: 4px; }
 .sb-side-body { padding-bottom: 1.5rem; }
+
+/* Journey stepper: Buckholt's runtime Stepper, sticky beside the step. */
+.sb-stepper { position: sticky; top: 0; padding-bottom: 2rem; }
+.sb-stepper .sub-stepper { list-style: none; margin: 0; padding-left: 0; }
+/* Response buttons focus a hidden radio; the browser scrolls that into view,
+   not the visible label below it. Room for the whole button and its ring. */
+.response-btn-input .btn-check { scroll-margin-block: 1.5rem 4.5rem; }

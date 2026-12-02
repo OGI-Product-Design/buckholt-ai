@@ -157,6 +157,10 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('journey: starts on Client details', await txt(p, '#main h1'), 'Client details');
     await p.getByRole('button', { name: 'Next' }).click();
     is('journey: step 1', await txt(p, '#main h1'), 'Proposer Details');
+    is('stepper: Buckholt Stepper beside the step', await p.$$eval('#main ol.stepper > li.stepper-item > .stepper-icon', a => a.length), 9);
+    is('stepper: Client details done', await p.$eval('#main ol.stepper > li.stepper-item:first-child', e => e.classList.contains('success')), true);
+    is('stepper: current step marked', await p.$eval('#main .stepper-item.active[aria-current=step]', e => e.innerText.split('(')[0].trim()), 'Proposer Details');
+    is('stepper: after the quote as a sub-stepper', await p.$$eval('#main .sub-stepper > .stepper-item', a => a.length), 4);
     await p.getByRole('button', { name: 'Continue' }).click();
     ok('journey: required questions block Continue', (await txt(p, '#main')).includes('highlighted questions to continue'));
     ok('journey: errors marked on fields', (await p.$$('.is-invalid')).length > 0);
@@ -219,6 +223,25 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
   }
 
   /* ---- Accessibility basics and narrow widths ---- */
+  /* ---- One primary action per page (OGI design standards) ----
+     Counts visible Primary Buttons outside dialogs in every view. */
+  {
+    const p = await open(browser, ROOT);
+    const primaries = () => p.evaluate(() => [...document.querySelectorAll('.btn-primary')].filter(b => !b.closest('.modal') && b.offsetParent).map(b => b.innerText.trim()));
+    const one = async l => { const got = await primaries(); is(`one primary: ${l}`, got.length + (got.length === 1 ? '' : ' (' + got.join(', ') + ')'), 1); };
+    await one('home, no project');
+    await p.evaluate(() => { const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); activate(Domain.importProject(SEED.project, sc), null, null, true); });
+    await one('design');
+    await p.evaluate(() => enterView('home')); await one('home, project open');
+    await p.evaluate(() => enterView('lists')); await one('lists');
+    await p.evaluate(() => enterView('journey')); await one('journey, client details');
+    await p.evaluate(() => { S.jstep = 1; render(); }); await p.getByRole('button', { name: /Add a property/ }).click(); await one('journey, editing a repeating row');
+    await p.evaluate(() => { S.jblade = null; S.jstep = S.jb.perScreen.length; render(); }); await one('quote summary');
+    await p.evaluate(() => { S.jstep = S.jb.perScreen.length + 4; render(); }); await one('last after-the-quote screen');
+    is('one primary: no page errors', p.errors.join(' | '), '');
+    await p.close();
+  }
+
   /* ---- Focus rings are never cut off ----
      Focuses every control in each view and dialog, measures its real ring
      (box-shadow spread, outline) and fails if any ancestor that clips

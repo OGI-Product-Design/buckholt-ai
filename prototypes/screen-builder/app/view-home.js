@@ -31,7 +31,7 @@ function renderHome() {
       h("td", null, `${r.objects}`, h("span", { class: "data-secondary" }, plural(r.questions, "question"))),
       h("td", null, isOpen ? tag("Open now", { sm: true, status: "info" }) : r.errors ? tag(plural(r.errors, "error"), { sm: true, status: "error" }) : tag("Ready to build", { sm: true, status: "success" })),
       h("td", null, new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })),
-      h("td", { class: "col-fit cell-data-right" }, btn(isOpen ? "Continue" : isLast || isSample ? "Open" : "Open folder", { size: "sm", variant: isOpen ? "primary" : "secondary", onclick: go, ariaLabel: null })));
+      h("td", { class: "col-fit cell-data-right" }, btn(isOpen ? "Continue" : isLast || isSample ? "Open" : "Open folder", { size: "sm", variant: "secondary", onclick: go, ariaLabel: null })));
   };
   const rows = recent.length ? recent : [{ name: "HFISLAND", description: "Hamilton Fraser Landlords (sample)", version: 8, base: 8, objects: 14, questions: 146, errors: 0, kind: "sample", at: new Date().toISOString() }];
 
