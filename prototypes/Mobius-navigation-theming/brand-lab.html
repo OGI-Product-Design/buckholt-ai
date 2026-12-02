@@ -150,7 +150,7 @@
       if (k < 6) L = 95 - (95 - l) * (k - 1) / 5;
       else if (k === 6) L = l;
       else L = l * (1 - (k - 6) / 4 * 0.82);
-      out[k * 10] = k === 6 ? hex : hsl2hex(h, k < 4 ? Math.min(100, s * 0.9) : s, L);
+      out[k * 10] = k === 6 ? hex : hsl2hex(h, k < 6 ? s * (0.3 + 0.14 * (k - 1)) : s * 0.9, L);
     }
     return out;
   }
@@ -192,6 +192,13 @@
     'Sharp corporate': { skin: 'buckholt', primary: '#0b3d91', secondary: '#555f6e', tertiary: '#a3262a', quaternary: '#0b7a75', nh: 215, ns: 8, font: '"IBM Plex Sans", sans-serif', rad: 0, bd: 1, sh: 0.4, sp: 0.9, bw: 400 },
     'Editorial serif': { skin: 'buckholt', primary: '#8c2f39', secondary: '#4a4e69', tertiary: '#9a6a00', quaternary: '#35675f', nh: 35, ns: 9, font: '"Lora", serif', rad: 0.25, ts: 1.03, lh: 1.6, bw: 400 },
     'Soft and playful': { skin: 'buckholt', primary: '#7b3fe4', secondary: '#ff6b9a', tertiary: '#ffb020', quaternary: '#18b7a0', nh: 270, ns: 7, font: '"Poppins", sans-serif', rad: 2, pill: true, sh: 1.6, sp: 1.1, bw: 400 },
+    /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
+       1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
+       hairline #e6e6e6, square buttons, 3-6px small corners. Not token-reachable:
+       the 15px chamfered corner on buttons, the crest, the line icon set, photography. */
+    'Canaries (canaries.co.uk)': { skin: 'buckholt', primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
+      nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.35, sh: 1, pg: 0.6,
+      raw: '--text-primary: #2c2c2c;\n--body-color: #2c2c2c;\n--text-secondary: #2c2c2c;\n--text-tertiary: #757575;\n--ui-border-02: #e6e6e6;\n--border-color: #e6e6e6;\n--ui-background-02: #ffffff;\n--ui-background-03: #f5f5f5;\n--body-background: #ffffff;\n--button-radius: 0;\n--font-weight-sb: 500;\n--font-weight-bd: 500;\n--typescale-04: 1.2rem;\n--typescale-05: 1.44rem;\n--typescale-06: 1.728rem;\n--typescale-07: 2.074rem;\n--typescale-08: 2.488rem;\n--typescale-09: 2.986rem;\n--typescale-10: 3.583rem;' },
     'Dense utility': { skin: 'buckholt', primary: '#2b59d6', nh: 210, ns: 4, font: '"Inter", sans-serif', root: 14, rad: 0.5, sp: 0.75, pg: 0.6, bw: 400, lh: 1.35 }
   };
 
