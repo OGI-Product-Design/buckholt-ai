@@ -265,6 +265,10 @@ function toast(message, o = {}) {
   inst.show();
 }
 
+/* ---------- Illustrations (assets/illustrations, from the Buckholt illustration brief) ----------
+   Decorative: the text beside each says what matters, so alt="" and hidden. */
+const illus = (name, size, o = {}) => h("img", { class: "sb-illus" + (o.extra ? " " + o.extra : ""), src: `assets/illustrations/illus-${name}.svg`, alt: "", "aria-hidden": "true", width: size, height: size, loading: o.eager ? null : "lazy", decoding: "async" });
+
 /* ---------- Files ---------- */
 function offer(name, data) {
   const blob = data instanceof Blob ? data : new Blob([data], { type: "application/zip" });

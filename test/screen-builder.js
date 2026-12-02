@@ -32,12 +32,14 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const p = await open(browser, ROOT);
     is('start: title', await p.title(), 'Screen Builder');
     is('start: one h1 in the app', await p.$$eval('#main h1', a => a.length), 1);
-    ok('start: prototype label in the sidebar', (await txt(p, '#sb-rail')).includes('Prototype'));
+    ok('start: Open GI logo heads the sidebar, with no Prototype label', await p.$eval('#sb-rail .sb-lockup img.sb-logo', i => i.complete && i.naturalWidth > 0) && !/prototype/i.test(await txt(p, 'body')));
     ok('start: context panel hidden with no project', await p.$eval('#sb-panel', e => e.hidden));
     is('start: navigation is Buckholt Page navigation, stacked', await p.$$eval('#sb-rail ul.nav.flex-column > li.nav-item > a.nav-link > i', a => a.length), 4);
     is('start: Home is the active page', await p.$eval('#sb-rail .nav-link.active[aria-current=page]', e => e.innerText.trim()), 'Home');
     is('start: Design disabled with no project', await p.$eval('#sb-rail a.nav-link[href="#domain"]', e => e.classList.contains('disabled') && e.getAttribute('aria-disabled') === 'true' && e.tabIndex === -1), true);
     is('start: four quick actions', await p.$$eval('.sb-action', a => a.length), 4);
+    is('start: timeline of four stages, each with its illustration', await p.$$eval('.sb-timeline .sb-tl-stop img.sb-illus', a => a.filter(i => i.alt === '').length), 4);
+    is('start: every illustration loads', await p.evaluate(async () => { const imgs = [...document.querySelectorAll('img.sb-illus')]; imgs.forEach(i => i.loading = 'eager'); await Promise.all(imgs.map(i => i.decode().catch(() => null))); return imgs.filter(i => !i.naturalWidth).length; }), 0);
     ok('start: recent projects table', (await txt(p, '#main')).includes('Recent projects'));
     is('start: no monospace fonts outside file previews', await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('pre') && /mono/i.test(getComputedStyle(e).fontFamily)).length), 0);
     is('start: no page errors', p.errors.join(' | '), '');
@@ -157,6 +159,10 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('journey: starts on Client details', await txt(p, '#main h1'), 'Client details');
     await p.getByRole('button', { name: 'Next' }).click();
     is('journey: step 1', await txt(p, '#main h1'), 'Proposer Details');
+    is('stepper: Buckholt Stepper beside the step', await p.$$eval('#main ol.stepper > li.stepper-item > .stepper-icon', a => a.length), 9);
+    is('stepper: Client details done', await p.$eval('#main ol.stepper > li.stepper-item:first-child', e => e.classList.contains('success')), true);
+    is('stepper: current step marked', await p.$eval('#main .stepper-item.active[aria-current=step]', e => e.innerText.split('(')[0].trim()), 'Proposer Details');
+    is('stepper: after the quote as a sub-stepper', await p.$$eval('#main .sub-stepper > .stepper-item', a => a.length), 4);
     await p.getByRole('button', { name: 'Continue' }).click();
     ok('journey: required questions block Continue', (await txt(p, '#main')).includes('highlighted questions to continue'));
     ok('journey: errors marked on fields', (await p.$$('.is-invalid')).length > 0);
@@ -190,6 +196,8 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const bdl = p.waitForEvent('download');
     await p.locator('.modal').getByRole('button', { name: 'Download build' }).click();
     is('build: zip name', (await bdl).suggestedFilename(), 'HFISLAND_v9_build.zip');
+    is('build: one primary in the succeeded dialog', await p.$$eval('.modal.show .btn-primary', b => b.map(x => x.innerText.trim()).join()), 'Commit to Git');
+    ok('build: illustration shown, decorative', await p.$eval('.modal.show img.sb-illus', i => i.complete && i.naturalWidth > 0 && i.alt === '' && i.getAttribute('aria-hidden') === 'true'));
     await p.locator('.modal').getByRole('button', { name: 'Commit to Git' }).click();
     ok('build: commit is marked a mock-up', (await txt(p, '.modal')).includes('Mock-up only'));
     ok('build: commit disabled without a token', await p.locator('.modal').getByRole('button', { name: 'Commit and push' }).isDisabled());
@@ -219,6 +227,25 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
   }
 
   /* ---- Accessibility basics and narrow widths ---- */
+  /* ---- One primary action per page (OGI design standards) ----
+     Counts visible Primary Buttons outside dialogs in every view. */
+  {
+    const p = await open(browser, ROOT);
+    const primaries = () => p.evaluate(() => [...document.querySelectorAll('.btn-primary')].filter(b => !b.closest('.modal') && b.offsetParent).map(b => b.innerText.trim()));
+    const one = async l => { const got = await primaries(); is(`one primary: ${l}`, got.length + (got.length === 1 ? '' : ' (' + got.join(', ') + ')'), 1); };
+    await one('home, no project');
+    await p.evaluate(() => { const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); activate(Domain.importProject(SEED.project, sc), null, null, true); });
+    await one('design');
+    await p.evaluate(() => enterView('home')); await one('home, project open');
+    await p.evaluate(() => enterView('lists')); await one('lists');
+    await p.evaluate(() => enterView('journey')); await one('journey, client details');
+    await p.evaluate(() => { S.jstep = 1; render(); }); await p.getByRole('button', { name: /Add a property/ }).click(); await one('journey, editing a repeating row');
+    await p.evaluate(() => { S.jblade = null; S.jstep = S.jb.perScreen.length; render(); }); await one('quote summary');
+    await p.evaluate(() => { S.jstep = S.jb.perScreen.length + 4; render(); }); await one('last after-the-quote screen');
+    is('one primary: no page errors', p.errors.join(' | '), '');
+    await p.close();
+  }
+
   /* ---- Focus rings are never cut off ----
      Focuses every control in each view and dialog, measures its real ring
      (box-shadow spread, outline) and fails if any ancestor that clips

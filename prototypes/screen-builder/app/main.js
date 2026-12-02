@@ -24,7 +24,7 @@ const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-
 function renderRail() {
   const errs = S.D ? projectErrors().length : 0;
   $("#sb-rail").replaceChildren(
-    h("div", { class: "sb-side-brand" }, h("a", { class: "sb-lockup title-01", href: "./" }, "Screen Builder"), tag("Prototype", { sm: true })),
+    h("div", { class: "sb-side-brand" }, h("a", { class: "sb-lockup", href: "./", "aria-label": "Open GI Screen Builder, home" }, h("img", { class: "sb-logo", src: "assets/open-gi-logo.svg", alt: "", width: 72, height: 22 }))),
     h("nav", { "aria-label": "Views" }, h("ul", { class: "nav flex-column sb-nav" }, RAIL.map(([k, t, ic]) => {
       const off = k !== "home" && !S.D, on = S.view === k || (k === "home" && !S.D);
       return h("li", { class: "nav-item" }, h("a", { class: "nav-link" + (on ? " active" : "") + (off ? " disabled" : ""), href: "#" + k, "aria-current": on ? "page" : null, "aria-disabled": off ? "true" : null, tabindex: off ? "-1" : null, "data-fk": "rail-" + k,
@@ -42,7 +42,7 @@ function renderHeader() {
   const bc = h("nav", { "aria-label": "breadcrumb", class: "sb-crumbs" }, h("ol", { class: "breadcrumb" }, crumbs.map(([t, fn], i) => i === crumbs.length - 1
     ? h("li", { class: "breadcrumb-item active", "aria-current": "page" }, t)
     : h("li", { class: "breadcrumb-item" }, h("a", { class: "breadcrumb-link", href: "#", onclick: e => { e.preventDefault(); if (fn) fn(); } }, t)))));
-  if (!S.D) { hd.replaceChildren(bc, h("div", { class: "sb-header-actions" }, btn("Open project", { onclick: openProjectChooser, icon: "fa-regular fa-folder-open" }), btn("New project", { variant: "primary", icon: "fa-regular fa-plus", onclick: newProjectDialog }))); return; }
+  if (!S.D) { hd.replaceChildren(bc); return; }   /* the page holds the actions, and its one primary */
   const ch = S.gen.changes, P = S.D.project;
   const ver = !P.baseVersion ? (ch.any ? "First build: v1" : "Not built yet") : ch.any ? `v${P.baseVersion} → v${S.gen.version}` : `v${S.gen.version}`;
   const meta = tagSet(tag(ver, { sm: true, status: ch.any ? "info" : null, title: "Version the next build creates" }), isLocked() ? tag(`Version ${S.D.lock.base + 1}: existing locked`, { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null,
@@ -67,7 +67,7 @@ function renderHeader() {
       { divider: true },
       { label: "Close project", icon: "fa-regular fa-xmark", onclick: closeProject, danger: true },
     ], { end: true }),
-    btn("Build", { variant: "primary", icon: "fa-regular fa-rocket", onclick: openBuild, describedby: errs ? "sb-build-errs" : null }),
+    btn("Build", { variant: "primary", icon: "fa-regular fa-rocket", onclick: openBuild, id: "sb-build", describedby: errs ? "sb-build-errs" : null }),
     errs ? h("span", { id: "sb-build-errs", class: "visually-hidden" }, `${plural(errs, "error")} to fix before building`) : null);
   hd.replaceChildren(h("div", { class: "sb-header-main" }, bc, meta), actions);
 }
@@ -97,6 +97,10 @@ function render(o = {}) {
   else if (S.view === "lists") renderLists();
   else if (S.view === "journey") renderJourney();
   else renderDomain();
+  /* One primary per page: Build is the primary unless the page has its own
+     (Home's next step, a journey step's Continue); then it is secondary. */
+  const build = $("#sb-build");
+  if (build) { const own = !!main.querySelector(".btn-primary"); build.classList.toggle("btn-primary", !own); build.classList.toggle("btn-secondary", own); }
   if (o.top) { main.scrollTop = 0; side.scrollTop = 0; } else { main.scrollTop = st.main; side.scrollTop = st.side; }
   const back = fk ? document.querySelector(`[data-fk="${CSS.escape(fk)}"]`) : aid ? document.getElementById(aid) : null;
   if (back && back !== document.activeElement) back.focus({ preventScroll: true });

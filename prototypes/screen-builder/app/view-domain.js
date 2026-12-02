@@ -45,7 +45,7 @@ function renderDomain() {
   renderDomainSide();
   const o = curObj();
   if (!o) {
-    mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel" },
+    mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel sb-empty" }, illus("screen-builder-no-screens-yet", 240, { eager: true }),
       textBlock({ level: "h1", size: "headline-03", title: `${S.D.project.name} has no screens yet`, body: ["Add screens one at a time, or scan a proposal form to suggest screens and questions for you to review."] }),
       buttonSet(btn("Add object", { variant: "primary", icon: "fa-regular fa-plus", onclick: addObjectDialog }), btn("Scan a document", { icon: "fa-solid fa-sparkles", onclick: scanDialog })))));
     return;

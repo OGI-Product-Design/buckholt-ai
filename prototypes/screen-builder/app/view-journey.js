@@ -20,11 +20,35 @@ function renderJourney() {
   const totalQ = S.jb.mapping.filter(m => m.item && m.item.Type === "question").length;
   const review = S.jb.notes.filter(x => x.sev !== "note").length;
   mainFrame(h("div", { class: "row" },
-    h("div", { class: "col-xl-7" }, h("div", { class: "page-pane" },
+    h("div", { class: "col-xxl-3 col-xl-3" }, journeyStepper(list, n)),
+    h("div", { class: "col-xxl-5 col-xl-9" }, h("div", { class: "page-pane" },
       h("div", { class: "page-panel" }, alertBox("info", "Preview of the journey Mobius would show", `${plural(n, "step")} · ${totalQ} questions · ${plural(review, "item")} to review across the journey. Answers here are for trying the flow only; nothing is saved or rated.`,
         [btn("Download journey JSON", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney }), btn("Start again", { size: "sm", variant: "ghost", onclick: () => { S.ja = {}; S.jerr = {}; S.jc = null; S.jcerr = {}; jgo(-1); } })])),
       ...[].concat(body))),
-    h("div", { class: "col-xl-5" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
+    h("div", { class: "col-xxl-4 col-xl-9 offset-xl-3 offset-xxl-0" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
+}
+
+/* Buckholt Stepper (runtime `.stepper`; no Code & specs page, so built from
+   css/buckholt.css: `.stepper > li.stepper-item > .stepper-icon`, states
+   .active / .success / .disabled, nested `.sub-stepper`). Progress only: the
+   sidebar list is where you move between steps. `.error` is not used: its
+   icon is broken in the local build (discrepancies/build-provenance.md). */
+function journeyStepper(list, n) {
+  const at = S.jstep;
+  const item = (label, idx, o = {}) => {
+    const state = idx === at ? "active" : idx < at ? "success" : "";
+    return h("li", { class: "stepper-item" + (state ? " " + state : "") + (o.extra ? " " + o.extra : ""), "aria-current": idx === at ? "step" : null },
+      h("span", { class: "stepper-icon", "aria-hidden": "true" }),
+      h("span", null, label, h("span", { class: "visually-hidden" }, state === "success" ? " (done)" : state === "active" ? " (current)" : "")),
+      o.sub || null);
+  };
+  const post = h("ol", { class: "sub-stepper" }, POST.map(([, t], i) => item(t, n + 1 + i)));
+  return h("nav", { class: "sb-stepper", "aria-label": "Journey progress" },
+    h("ol", { class: "stepper" },
+      item("Client details", -1),
+      list.map((p, i) => item(p.screen.ScreenTitle, i)),
+      item("Quote summary", n),
+      item("After the quote", n + 0.5, { sub: post })));
 }
 
 function renderJourneySide(n) {
@@ -62,7 +86,7 @@ function stepScreen(scr, step, n) {
     jgo(step + 1);
   };
   return [
-    h("div", { class: "page-panel" }, progress(`Step ${step + 1} of ${n}`, Math.round(((step + 1) / (n + 1)) * 100)), textBlock({ level: "h1", size: "headline-03", title: scr.ScreenTitle })),
+    h("div", { class: "page-panel" }, textBlock({ level: "h1", size: "headline-03", eyebrow: `Step ${step + 1} of ${n}`, title: scr.ScreenTitle })),
     errs ? h("div", { class: "page-panel", id: "sb-jerr", tabindex: "-1" }, alertBox("error", `Answer ${errs === 1 ? "the highlighted question" : `the ${errs} highlighted questions`} to continue`)) : null,
     h("div", { class: "page-panel sb-journey-form" }, h("form", { class: "form", onsubmit: e => { e.preventDefault(); next(); }, "aria-label": scr.ScreenTitle }, h("div", { class: "form-body" }, content),
       h("div", { class: "form-actions" }, buttonSet(btn(step === n - 1 ? "Get quote" : "Continue", { variant: "primary", onclick: next }), btn("Back", { variant: "ghost", onclick: () => jgo(step - 1) })))))].filter(Boolean);
@@ -133,7 +157,7 @@ function renderBlade(it, scope, set, path) {
     };
     kids.push(h("div", { class: "card card-secondary" }, h("div", { class: "card-body" }, h("div", { class: "form-body" },
       (it.Items || []).length ? renderItems(it.Items || [], dscope, dset, ed.errs, key) : h("p", { class: "body-01" }, "This list has no questions; its child screen wasn't converted.")),
-      buttonSet(btn(ed.idx < 0 ? "Add to list" : "Save changes", { variant: "primary", onclick: saveRow }), btn("Cancel", { variant: "ghost", onclick: () => { S.jblade = null; render(); } })))));
+      buttonSet(btn(ed.idx < 0 ? "Add to list" : "Save changes", { onclick: saveRow }), btn("Cancel", { variant: "ghost", onclick: () => { S.jblade = null; render(); } })))));
   } else kids.push(buttonSet(btn(it.AddButtonText || "Add", { icon: "fa-regular fa-plus", onclick: () => { S.jblade = { key, idx: -1, draft: {}, errs: {} }; render(); } })));
   return h("section", { class: "card sb-blade", "aria-label": it.LabelText }, h("div", { class: "card-body" }, ...kids));
 }
@@ -207,7 +231,7 @@ function quoteScreen(list) {
       kvList([["Client", clientName()], ["Client reference", ref], ["Policy duration", "12 months"], ["Status", "Prospect"], ["Cover", `${fmtDate(c.start) || "N/A"} to ${endDate(c.start) || "N/A"}`]])),
     h("div", { class: "page-panel" }, h("div", { class: "card" }, h("div", { class: "card-body" },
       textBlock({ level: "h2", size: "title-02", title: "Premium and product", body: [h("p", { class: "headline-02 mb-0" }, "£—"), product, h("p", { class: "body-01 sb-muted" }, "Premiums come from rating on the live platform; Screen Builder doesn't rate.")] }),
-      buttonSet(btn("Convert to policy", { variant: "primary", disabled: true }), btn("Amend risk", { onclick: () => jgo(n ? 0 : -1) }), btn("Select payment plan", { disabled: true }))))),
+      buttonSet(btn("Convert to policy", { disabled: true }), btn("Amend risk", { onclick: () => jgo(n ? 0 : -1) }), btn("Select payment plan", { disabled: true }))))),
     h("div", { class: "page-panel" }, h("h2", { class: "title-02" }, `Risk captured in this journey (${plural(n, "step")})`),
       h("div", { class: "card" }, h("div", { class: "card-body" }, h("h3", { class: "title-01" }, "Client details"), kvTable([["Client", clientName()], ["Cover start", fmtDate(c.start)], ["Postcode", c.postcode]]))), ...summary),
     h("div", { class: "page-panel" }, h("div", { class: "row g-3" }, ...[["Excesses", "There are no excesses applied to this policy."], ["Endorsements", "There are no endorsements applied to this policy."], ["Add-ons", "There are no quoted add-ons for this quote."], ["Policy notes", "There are no notes for this policy."]].map(([t, m]) => h("div", { class: "col-md-6" }, side(t, m))))),
