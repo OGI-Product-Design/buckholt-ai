@@ -184,8 +184,9 @@
 .tab-items-scroll, .table-content { scroll-padding: 4px; }
 .sb-side-body { padding-bottom: 1.5rem; }
 
-/* Journey progress beside the step: Buckholt Progress and List (see view-journey.js). */
-.sb-stepper { position: sticky; top: 0; padding-bottom: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+/* Journey steps beside the step: Buckholt Stepper (see view-journey.js). */
+.sb-stepper { position: sticky; top: 0; padding-bottom: 2rem; }
+.sb-stepper .sub-stepper { list-style: none; margin: 0; }
 /* Response buttons focus a hidden radio; the browser scrolls that into view,
    not the visible label below it. Room for the whole button and its ring. */
 .response-btn-input .btn-check { scroll-margin-block: 1.5rem 4.5rem; }
@@ -220,3 +221,5 @@
    (the local build's disabled colour is set for light backgrounds). */
 .sb-side-brand { flex-wrap: wrap; justify-content: flex-start; }
 .sb-sidebar .nav { --nav-link-disabled: var(--text-muted); }
+.sb-qbtn[data-type] > .sb-ids { grid-area: ids; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.sb-qbtn[data-type] { grid-template-areas: "icon label" "icon tags" "icon ids" "icon rule"; }

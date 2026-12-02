@@ -52,7 +52,7 @@ function inputLabel(id, label, o) {
     o.assist ? h("small", { class: "form-helper" }, o.assist) : null);
 }
 function helperAndError(o) {
-  return [o.helper ? h("small", { class: "form-helper" }, o.helper) : null, o.error ? h("div", { class: "invalid-feedback", style: "display:block" }, o.error) : null];
+  return [o.helper ? h("small", { class: "form-helper" }, o.helper) : null, o.error ? h("div", { class: "invalid-feedback" }, o.error) : null];
 }
 function textInput(label, o = {}) {
   const id = o.id || uid("ti");
@@ -151,7 +151,7 @@ function alertBox(kind, message, note, actions) {
       h("div", { class: "alert-body" },
         h("div", { class: "alert-message" }, h("h6", null, message)),
         note ? h("div", { class: "alert-note" }, note) : null,
-        actions && actions.length ? h("div", { class: "alert-contextbar" }, ...actions) : null)));
+        actions && actions.length ? h("div", { class: "alert-contextbar" }, actions.length === 1 ? actions[0] : h("div", { class: "button-set" }, ...actions)) : null)));
 }
 
 /* ---------- Text block (components/text-block) ---------- */

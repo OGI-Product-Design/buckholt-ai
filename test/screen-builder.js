@@ -159,12 +159,12 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('journey: starts on Client details', await txt(p, '#main h1'), 'Client details');
     await p.getByRole('button', { name: 'Next' }).click();
     is('journey: step 1', await txt(p, '#main h1'), 'Proposer Details');
-    is('progress: no pre-release Stepper markup', await p.$$eval('.stepper, .stepper-item, .sub-stepper', a => a.length), 0);
-    is('progress: Buckholt List of steps beside the step', await p.$$eval('#main .sb-stepper ul.list > li.list-item > .list-icon', a => a.length), 9);
-    is('progress: Buckholt Progress heads the step, inside its column', await p.$eval('#main .progress-container .progress', e => { const c = e.closest('[class*=col-]').getBoundingClientRect(), r = e.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; }), true);
-    is('progress: Client details done, with the List success icon', await p.$eval('#main .sb-stepper ul.list > li.list-item:first-child .list-icon', e => e.classList.contains('text-success') && !!e.querySelector('.fa-circle-check')), true);
-    is('progress: current step marked in text and aria', await p.$eval('#main .sb-stepper [aria-current=step] strong', e => e.textContent), 'Proposer Details');
-    is('progress: after the quote as a level-2 list', await p.$$eval('#main .sb-stepper ul.list > li > ul > li.list-item', a => a.length), 4);
+    is('stepper: Buckholt Stepper beside the step', await p.$$eval('#main ul.stepper > li.stepper-item > .stepper-icon', a => a.length), 9);
+    is('stepper: Client details is Success', await p.$eval('#main ul.stepper > li.stepper-item:first-child', e => e.classList.contains('success')), true);
+    is('stepper: current step is Active, with aria-current', await p.$eval('#main .stepper-item.active[aria-current=step]', e => e.innerText.split('(')[0].trim()), 'Proposer Details');
+    is('stepper: steps not reached are Disabled (Figma master)', await p.$$eval('#main ul.stepper > li.stepper-item.disabled', a => a.length), 7);
+    is('stepper: after the quote as a sub-stepper', await p.$$eval('#main .stepper-item > ul.sub-stepper > li.stepper-item', a => a.length), 4);
+    is('stepper: replaces the Progress bar', await p.$$eval('#main .progress-container', a => a.length), 0);
     await p.getByRole('button', { name: 'Continue' }).click();
     ok('journey: required questions block Continue', (await txt(p, '#main')).includes('highlighted questions to continue'));
     ok('journey: errors marked on fields', (await p.$$('.is-invalid')).length > 0);
@@ -229,12 +229,101 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
   }
 
   /* ---- Accessibility basics and narrow widths ---- */
+  /* ---- Buckholt structure ----
+     Every component Screen Builder renders, checked against its Code & specs
+     structure (components/<name>/examples.html): Button, Button set, Alert
+     and Toast context bars, Input, Form check, Tag and Tag set, Menu, Page
+     navigation and Tabs, Table, Key-value, List, Card, Versa-tile, Heading
+     attachment, Modal footer, Progress, Breadcrumb, and no inline styles. */
+  const structure = (p, label) => p.evaluate(label => {
+  const out = [], seen = new Set();
+  const root = document.querySelector('.modal.show') || document;
+  const say = (el, msg) => { const k = msg + '|' + (el.className || el.tagName); if (seen.has(k)) return; seen.add(k); out.push(`${label} | ${msg} | ${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).slice(0, 3).join('.')} "${(el.innerText || '').trim().slice(0, 30).replace(/\n/g, ' ')}"`); };
+  const kids = el => [...el.children];
+  const has = (el, c) => el.classList.contains(c);
+  const q = s => [...root.querySelectorAll(s)].filter(e => !e.closest('[hidden]'));
+  // Button: .btn-icon then .button-label, nothing else; .btn-icon holds one <i>
+  q('.btn').forEach(b => { if (b.classList.contains('btn-close') || has(b, 'btn-response') && b.tagName === 'LABEL') return;
+    const k = kids(b); if (has(b, 'btn-response') && b.tagName === 'BUTTON') { if (!k.every(c => has(c, 'button-label') || has(c, 'btn-icon'))) say(b, 'response action button children'); return; }
+    if (has(b, 'card')) return;
+    if (!k.length || !k.every(c => has(c, 'btn-icon') || has(c, 'button-label'))) say(b, 'Button children not .btn-icon/.button-label');
+    const bi = k.filter(c => has(c, 'btn-icon')); if (bi.length > 1 && !has(b, 'menu-toggle')) say(b, 'two .btn-icon'); if (k[0] && has(k[0], 'button-label') && bi.length && !has(b, 'menu-toggle')) say(b, 'icon after label');
+    if (has(b, 'menu-toggle') && bi.length > 1) say(b, 'Menu button: leading icon and caret (documented: label and caret)');
+    bi.forEach(i => { if (i.children.length !== 1 || i.children[0].tagName !== 'I') say(b, '.btn-icon not a single <i>'); });
+    if (!(b.getAttribute('aria-label') || b.innerText.trim())) say(b, 'Button without a name'); });
+  // Button set: only Buttons (or Menu button)
+  q('.button-set').forEach(s => { if (!kids(s).every(c => has(c, 'btn') || has(c, 'menu'))) say(s, 'Button set holds non-Buttons'); });
+  // Alert / Toast context bar: one Button, or one Button set
+  q('.alert-contextbar, .toast-contextbar').forEach(c => { const k = kids(c); if (!(k.length === 1 && (has(k[0], 'btn') || has(k[0], 'button-set')))) say(c, `${c.className}: ${k.length} children, want one Button or a Button set`); });
+  q('.alert').forEach(a => { const c = a.querySelector(':scope > .alert-content'); if (!c) return say(a, 'Alert without .alert-content'); if (!c.querySelector(':scope > .alert-body > .alert-message > h6')) say(a, 'Alert message not .alert-body > .alert-message > h6'); });
+  // Input
+  q('.input').forEach(i => { const k = kids(i).filter(c => !has(c, 'visually-hidden'));
+    if (!k[0] || !(has(k[0], 'input-label'))) say(i, 'Input: first child not .input-label');
+    const r = k[1]; if (!r || !(has(r, 'response') || has(r, 'input-group'))) say(i, 'Input: second child not .response/.input-group');
+    k.slice(2).forEach(c => { if (!(has(c, 'form-helper') || has(c, 'invalid-feedback'))) say(i, 'Input: unexpected child ' + c.className); });
+    const lab = i.querySelector(':scope > .input-label > label.form-label'); if (!lab) say(i, 'Input: no label.form-label'); });
+  q('.invalid-feedback').forEach(f => { if (f.getAttribute('style')) say(f, 'invalid-feedback forced visible with inline style'); });
+  // Form check / Switch
+  q('.form-check').forEach(f => { const k = kids(f); if (!k[0] || !has(k[0], 'form-check-input')) say(f, 'Form check: first child not .form-check-input');
+    if (k[1] && !(has(k[1], 'form-check-label') || has(k[1], 'input-label'))) say(f, 'Form check: second child not label'); });
+  // Tag
+  q('.tag').forEach(t => { const k = kids(t); if (!k.some(c => has(c, 'tag-label'))) say(t, 'Tag without .tag-label'); if (!k.every(c => has(c, 'tag-label') || has(c, 'icon') || has(c, 'btn-close') || c.tagName === 'INPUT')) say(t, 'Tag unexpected child'); });
+  q('.tag-set').forEach(s => { if (!kids(s).every(c => has(c, 'tag'))) say(s, 'Tag set holds non-Tags'); });
+  // Menu
+  q('.menu-item').forEach(m => { if (!(m.parentElement.tagName === 'LI' && m.parentElement.parentElement.matches('ul.menu-body, ul.submenu'))) say(m, 'Menu item not li in ul.menu-body'); });
+  // Navigation (Page navigation / Tabs)
+  q('.nav-link').forEach(n => { if (!(n.parentElement.matches('li.nav-item') && n.parentElement.parentElement.matches('ul.nav'))) say(n, 'nav-link not ul.nav > li.nav-item'); });
+  // Table
+  q('table.table').forEach(t => { if (!t.closest('.table-content') || !t.closest('.table-container')) say(t, 'Table not in .table-container > .table-content');
+    t.querySelectorAll('thead th').forEach(th => { if (!th.querySelector(':scope > .table-header-label')) say(th, 'th without .table-header-label'); });
+    const f = t.querySelector('tbody > tr'); if (!f || !has(f, 'table-gap')) say(t, 'tbody without first .table-gap row'); });
+  // Key-value
+  q('.key-value').forEach(k => { const c = kids(k); if (!(c.length === 2 && has(c[0], 'key') && has(c[1], 'value'))) say(k, 'Key-value not .key + .value'); });
+  q('.key-value-list, .key-value-table').forEach(k => { if (!kids(k).every(c => has(c, 'key-value') || c.tagName === 'HR')) say(k, 'Key-value list holds other things'); });
+  // List
+  q('ul.list, ol.list').forEach(l => { if (has(l, 'list-unstyled')) return; if (!kids(l).every(c => c.matches('li.list-item, li.list-heading'))) say(l, 'List child not .list-item'); });
+  q('.list-icon').forEach(i => { if (i.children.length !== 1 || i.children[0].tagName !== 'I') say(i, 'list-icon not a single <i>'); });
+  // Card, Versa-tile
+  q('.card').forEach(c => { if (!kids(c).every(k => has(k, 'card-body') || k.tagName === 'IMG' || has(k, 'form-check-input') || has(k, 'card-footer'))) say(c, 'Card child not .card-body'); });
+  q('.versatile').forEach(v => { if (!v.querySelector(':scope > .versatile-content > .versatile-body > .versatile-meta > .versatile-label')) say(v, 'Versa-tile structure'); const a = v.querySelector('.versatile-actions'); if (a && !a.querySelector(':scope > .button-set')) say(v, 'Versa-tile actions not a Button set'); });
+  // Text block heading attachment
+  q('.text-block .heading').forEach(hd => { if (!kids(hd)[0] || !has(kids(hd)[0], 'heading-content')) say(hd, 'heading without .heading-content first'); });
+  // Modal
+  q('.modal-footer').forEach(f => { if (kids(f).length && !(kids(f).length === 1 && has(kids(f)[0], 'button-set'))) say(f, 'Modal footer not one Button set'); });
+  // Progress
+  q('.progress-container').forEach(pc => { if (!pc.querySelector(':scope > .progress-header > label.progress-label') || !pc.querySelector(':scope > .progress[role=progressbar] > .progress-bar')) say(pc, 'Progress structure'); });
+  // Breadcrumb
+  q('.breadcrumb-item').forEach(b => { if (!has(b, 'active') && !b.querySelector(':scope > a.breadcrumb-link')) say(b, 'Breadcrumb item without .breadcrumb-link'); });
+  // Inline styles outside known layout uses
+  q('[style]').forEach(e => { const s = e.getAttribute('style'); if (e.tagName === 'BODY' || /^--(depth|columns)|^width: \d+%$|^(left|top):/.test(s) || e.closest('.sb-wf') || has(e, 'progress-bar') || e.closest('.sb-tl-path')) return; say(e, 'inline style: ' + s.slice(0, 50)); });
+  return out;
+}, label);
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    const found = [], run = async l => found.push(...await structure(p, l));
+    await run('design');
+    await p.evaluate(() => { S.dsel.prop = curObj().props.find(x => x.name === 'txtMemberNumber').id; S.dtab = 'props'; render(); }); await run('question');
+    await p.evaluate(() => enterView('home')); await run('home');
+    await p.evaluate(() => { const l = ensureList('LIST_SWEEP'); l.items = [{ id: 'A1', text: 'One', abi: false, deleted: false }]; S.lcur = 'LIST_SWEEP'; enterView('lists'); }); await run('lists');
+    await p.evaluate(() => enterView('journey')); await run('client details');
+    await p.evaluate(() => { S.jstep = 0; render(); }); await p.getByRole('button', { name: 'Continue' }).click(); await p.waitForTimeout(100); await run('step with errors');
+    await p.evaluate(() => { S.jerr = {}; S.jstep = S.jb.perScreen.length; render(); }); await run('quote summary');
+    for (const [l, fn] of [['new project', () => { S.unsaved = false; newProjectDialog(); }], ['build', () => openBuild()], ['version', () => askVersionMode()]]) {
+      await p.evaluate(fn); await modalOpen(p); await p.waitForTimeout(300); await run(l);
+      await p.evaluate(() => document.querySelector('.modal.show .btn-close').click()); await modalGone(p);
+    }
+    is('Buckholt structure: every component as documented', found.join(' | '), '');
+    is('Buckholt structure: no page errors', p.errors.join(' | '), '');
+    await p.close();
+  }
+
   /* ---- One primary action per page (OGI design standards) ----
-     Counts visible Primary Buttons outside dialogs in every view. */
+     Build in the application shell is always Primary; the page content
+     (#main, outside dialogs) has at most one Primary of its own. */
   {
     const p = await open(browser, ROOT);
-    const primaries = () => p.evaluate(() => [...document.querySelectorAll('.btn-primary')].filter(b => !b.closest('.modal') && b.offsetParent).map(b => b.innerText.trim()));
-    const one = async l => { const got = await primaries(); is(`one primary: ${l}`, got.length + (got.length === 1 ? '' : ' (' + got.join(', ') + ')'), 1); };
+    const primaries = () => p.evaluate(() => [...document.querySelectorAll('#main .btn-primary')].filter(b => !b.closest('.modal') && b.offsetParent).map(b => b.innerText.trim()));
+    const one = async l => { const got = await primaries(); is(`one primary: ${l}`, got.length <= 1 ? 'ok' : got.join(', '), 'ok'); const b = await p.$('#sb-build'); if (b) is(`one primary: ${l}, shell Build stays Primary`, await b.evaluate(x => x.classList.contains('btn-primary')), true); };
     await one('home, no project');
     await p.evaluate(() => { const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); activate(Domain.importProject(SEED.project, sc), null, null, true); });
     await one('design');

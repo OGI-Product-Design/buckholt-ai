@@ -21,42 +21,38 @@ function renderJourney() {
   const review = S.jb.notes.filter(x => x.sev !== "note").length;
   mainFrame(h("div", { class: "row" },
     h("div", { class: "col-xxl-3 col-xl-3" }, journeyStepper(list, n)),
-    h("div", { class: "col-xxl-5 col-xl-9" }, h("div", { class: "page-pane" }, journeyProgress(n),
+    h("div", { class: "col-xxl-5 col-xl-9" }, h("div", { class: "page-pane" },
       h("div", { class: "page-panel" }, alertBox("info", "Preview of the journey Mobius would show", `${plural(n, "step")} · ${totalQ} questions · ${plural(review, "item")} to review across the journey. Answers here are for trying the flow only; nothing is saved or rated.`,
         [btn("Download journey JSON", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney }), btn("Start again", { size: "sm", variant: "ghost", onclick: () => { S.ja = {}; S.jerr = {}; S.jc = null; S.jcerr = {}; jgo(-1); } })])),
       ...[].concat(body))),
     h("div", { class: "col-xxl-4 col-xl-9 offset-xl-3 offset-xxl-0" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
 }
 
-/* Journey progress, from documented Buckholt components only. Buckholt lists
-   Stepper as "Planned" (no Code & specs; its runtime CSS is pre-release), so
-   this is Progress for how far through you are, then a List with the List's
-   documented status icons: done is the success check from List's own example,
-   the current step a solid circle in the active colour, the rest an outline
-   circle, muted (Circle and Circle-solid from the icon catalogue). The state
-   is also in text, so colour and icon are not the only carriers. After the
-   quote's four screens are a documented level-2 list. */
-/* Progress has a 22rem minimum, so it heads the step's own column, not the list's. */
-function journeyProgress(n) {
-  const at = S.jstep, total = n + 2 + POST.length, pos = at < 0 ? 1 : at + 2;
-  return h("div", { class: "page-panel" }, progress("Journey progress", Math.round((pos / total) * 100), `${pos} of ${total}`));
-}
+/* Buckholt Stepper, as designed in the Buckholt Design System master Figma
+   (Stepper, node 9554:4641; read 2 December 2026). The documentation site
+   still lists it as "Planned", with no Code & specs, so the markup follows the
+   runtime CSS, which matches the Figma states: done steps Success (green
+   check, green connector), the current step Active (pencil on a tint), steps
+   not reached Disabled (grey). After the quote's screens are a sub-stepper.
+   State is also given in text for assistive technology. */
 function journeyStepper(list, n) {
   const at = S.jstep;
-  const item = (label, idx, kids) => {
-    const done = idx < at, cur = idx === at;
-    const ic = done ? ["text-success", "fa-solid fa-circle-check"] : cur ? ["text-active", "fa-solid fa-circle"] : ["text-muted", "fa-regular fa-circle"];
-    return h("li", { class: "list-item", "aria-current": cur ? "step" : null },
-      h("span", { class: "list-icon " + ic[0] }, h("i", { class: ic[1], "aria-hidden": "true" })),
-      cur ? h("strong", null, label) : label, h("span", { class: "visually-hidden" }, done ? " (done)" : cur ? " (current)" : ""), kids || null);
+  const state = idx => idx < at ? "success" : idx === at ? "active" : "disabled";
+  const item = (label, idx, sub) => {
+    const st = typeof idx === "string" ? idx : state(idx);
+    return h("li", { class: "stepper-item " + st, "aria-current": st === "active" && !sub ? "step" : null },
+      h("span", { class: "stepper-icon", "aria-hidden": "true" }),
+      h("span", null, label, h("span", { class: "visually-hidden" }, st === "success" ? " (done)" : st === "active" ? " (current)" : " (not started)")),
+      sub || null);
   };
+  const post = h("ul", { class: "sub-stepper" }, POST.map(([, t], i) => item(t, n + 1 + i)));
+  const afterState = at > n + POST.length ? "success" : at > n ? "active" : "disabled";
   return h("nav", { class: "sb-stepper", "aria-label": "Journey steps" },
-    h("ul", { class: "list" },
+    h("ul", { class: "stepper" },
       item("Client details", -1),
       list.map((p, i) => item(p.screen.ScreenTitle, i)),
       item("Quote summary", n),
-      h("li", { class: "list-item" }, h("span", { class: "list-icon " + (at > n + POST.length ? "text-success" : at > n ? "text-active" : "text-muted") }, h("i", { class: at > n ? "fa-solid fa-circle" : "fa-regular fa-circle", "aria-hidden": "true" })), "After the quote",
-        h("ul", null, POST.map(([, t], i) => item(t, n + 1 + i))))));
+      item("After the quote", afterState, post)));
 }
 
 function renderJourneySide(n) {
@@ -118,7 +114,8 @@ function renderQ(item, scope, set, errs) {
     }
     case "checkbox": {
       const c = checkbox(item.LabelText, { id, checked: !!v, disabled: dis, onchange: x => on(x ? "true" : "") });
-      return h("div", { class: "input" }, h("div", { class: "response check-input" }, c), err ? h("div", { class: "invalid-feedback", style: "display:block" }, err) : null);
+      if (err) c.control.classList.add("is-invalid");
+      return h("div", { class: "input" }, h("div", { class: "input-label visually-hidden" }, h("label", { class: "form-label" }, item.LabelText)), h("div", { class: "response check-input" }, c), err ? h("div", { class: "invalid-feedback" }, err) : null);
     }
     case "datetime": return textInput(item.LabelText, Object.assign(o, { type: "date", value: v || "", onchange: on }));
     case "moneyfield": return textInput(item.LabelText, Object.assign(o, { prefix: "£", inputmode: "decimal", value: v || "", onchange: on }));
@@ -137,7 +134,7 @@ function renderItems(items, scope, set, errs, path) {
       const pcInp = h("input", { type: "text", class: "form-control" + (err ? " is-invalid" : ""), id: pcId, value: jval(ref, scope) || "", onchange: e => { set(ref, e.target.value); render(); } });
       out.push(h("div", { class: "input" }, h("div", { class: "input-label" }, h("label", { for: pcId, class: "form-label" }, it.PostcodeLabelText || "Postcode", it.IsRequired ? [" ", h("small", null, "(required)")] : null)),
         h("div", { class: "input-group" }, h("div", { class: "response text-input" }, pcInp), h("button", { type: "button", class: "btn btn-response", disabled: true }, h("span", { class: "button-label" }, "Find address"))),
-        h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), err ? h("div", { class: "invalid-feedback", style: "display:block" }, err) : null));
+        h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), err ? h("div", { class: "invalid-feedback" }, err) : null));
       if (it.HouseApiModelReferenceId) out.push(renderQ({ ...it, Type: "question", QuestionType: "textbox", LabelText: it.LabelText || "House name or number", IsRequired: false, TargetReferenceId: it.HouseApiModelReferenceId }, scope, set, errs));
       out.push(...renderItems(it.Items || [], scope, set, errs, path));
       continue;
@@ -175,7 +172,7 @@ function repeatScreen(scr) {
   const blade = { Type: "bladearrayitem", LabelText: scr.ScreenTitle, TargetReferenceId: scr.TargetReference, Items: items, AddButtonText: `Add ${S.ja[scr.TargetReference]?.length ? "another " : "a "}${scr.ScreenTitle.toLowerCase()}`, EmptyArrayText: scr.RepeatableEmptyMessage, MulitpleDependency: {} };
   const set = (ref, v) => { S.ja[ref] = v; if (S.jerr[ref]) delete S.jerr[ref]; };
   return [h("p", { class: "body-01" }, `Repeats for each ${scr.ScreenTitle.toLowerCase()}${(scr.Screens || []).length ? `, including ${scr.Screens.map(s => s.ScreenTitle).join(", ")}` : ""}. Up to ${scr.RepeatableMaxItems || "20"}.`),
-    S.jerr[scr.TargetReference] ? h("div", { class: "invalid-feedback", style: "display:block" }, S.jerr[scr.TargetReference]) : null,
+    S.jerr[scr.TargetReference] ? alertBox("error", S.jerr[scr.TargetReference]) : null,
     renderBlade(blade, null, set, scr.ScreenId)];
 }
 function validateRepeat(scr) {
@@ -215,7 +212,7 @@ function clientScreen(n) {
       sec("Address details", inp("House name or number", "house", { required: true }),
         h("div", { class: "input" }, h("div", { class: "input-label" }, h("label", { for: "jc-postcode", class: "form-label" }, "Postcode ", h("small", null, "(required)"))),
           h("div", { class: "input-group" }, h("div", { class: "response text-input" }, h("input", { type: "text", class: "form-control" + (E.postcode ? " is-invalid" : ""), id: "jc-postcode", value: c.postcode || "", onchange: e => { c.postcode = e.target.value; delete E.postcode; } })), h("button", { type: "button", class: "btn btn-response", disabled: true }, h("span", { class: "button-label" }, "Find"))),
-          h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), E.postcode ? h("div", { class: "invalid-feedback", style: "display:block" }, E.postcode) : null),
+          h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), E.postcode ? h("div", { class: "invalid-feedback" }, E.postcode) : null),
         inp("Street", "street", { required: true }), inp("Locality", "locality"), inp("City", "city"), inp("County", "county"),
         sel("Type", "addrType", ["House", "Flat", "Bungalow", "Other"], { required: true }), sel("Status", "status", ["Homeowner", "Tenant", "Landlord", "Other"], { required: true })),
       sec("Cover details", inp("Cover start date", "start", { type: "date", required: true, helper: `Cover ends on ${endDate(c.start) || "N/A"}.` }), inp("Target premium", "target", { prefix: "£", inputmode: "decimal" }),

@@ -88,13 +88,13 @@ function questionsPane(o) {
       props.length || lists.length || searches.length ? h("ul", { class: "list list-unstyled sb-qlist", "aria-label": `Questions in ${s.title}` },
         props.map(p => questionRow(o, s, p)),
         searches.map(q => h("li", { class: "sb-qrow is-static" }, h("div", { class: "sb-qmain" }, h("span", { class: "label-02" }, q.searchType || "Search"),
-          tagSet(tag("Search", { sm: true }), h("span", { class: "body-00 sb-muted" }, Object.entries(q.map).filter(([, v]) => v).map(([k, v]) => `${k} → ${(o.props.find(p => p.name === v) || {}).label || v}`).join(", ")))))),
+          tagSet(tag("Search", { sm: true })), h("p", { class: "body-00 sb-muted mb-0" }, Object.entries(q.map).filter(([, v]) => v).map(([k, v]) => `${k} → ${(o.props.find(p => p.name === v) || {}).label || v}`).join(", "))))),
         lists.map(l => { const ch = objByFile(l.child); return h("li", { class: "sb-qrow is-static" }, h("div", { class: "sb-qmain" }, h("span", { class: "label-02" }, l.label || (ch ? ch.title : l.child)),
-          tagSet(tag("Repeating list", { sm: true, icon: "fa-regular fa-list" }), null,
-            ch ? btn(`Open ${ch.title}`, { variant: "ghost", size: "sm", icon: "fa-regular fa-arrow-right", onclick: () => { S.dsel = { obj: ch.id, prop: null }; S.dtab = "object"; render({ top: true }); } }) : tag(`${l.child} missing`, { sm: true, status: "error" })),
+          tagSet(tag("Repeating list", { sm: true, icon: "fa-regular fa-list" }), ch ? null : tag(`${l.child} missing`, { sm: true, status: "error" })),
+          ch ? buttonSet(btn(`Open ${ch.title}`, { variant: "ghost", size: "sm", icon: "fa-regular fa-arrow-right", onclick: () => { S.dsel = { obj: ch.id, prop: null }; S.dtab = "object"; render({ top: true }); } })) : null,
           l.showWhen.length ? ruleLine(`Shown when ${condText(o, l.showWhen)}`) : null)); }))
         : h("p", { class: "body-01 sb-muted" }, "No questions in this section yet."),
-      menuButton("Add question", Object.entries(Domain.TYPES).map(([k, v]) => ({ label: v.label, onclick: () => addQuestion(o, s, k) })), { size: "sm", icon: "fa-regular fa-plus" })));
+      menuButton("Add question", Object.entries(Domain.TYPES).map(([k, v]) => ({ label: v.label, onclick: () => addQuestion(o, s, k) })), { size: "sm" })));
     panel.append(card);
   });
   panel.append(buttonSet(btn("Add section", { icon: "fa-regular fa-plus", onclick: () => dmut(() => o.sections.push({ id: Domain.uid("s"), title: "New section", group: null, showWhen: [] })) })));
@@ -110,12 +110,12 @@ function questionRow(o, s, p) {
       typeIcon(p.type),
       h("span", { class: "label-02 sb-qlabel" }, p.label || "(no question text)", p.required ? h("span", { class: "sb-req", "aria-label": "required" }, " *") : null),
       tagSet(tag(TYPE_LABEL(p.type), { sm: true }),
-        p.column ? h("code", { class: "sb-code" }, p.column) : null, p.list ? h("code", { class: "sb-code" }, p.list) : null,
         p.hidden ? tag("Hidden on load", { sm: true }) : null,
         !p.created && p.type !== "info" && !p.deletedIn ? tag("New field", { sm: true, status: "info" }) : null,
         lk ? tag("Locked", { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null,
         p.deletedIn ? tag(p.deletedIn === "next" ? `Removed in v${S.gen.version}` : `Removed in v${p.deletedIn}`, { sm: true, status: "error" }) : null,
         p.grid ? tag("In parent list", { sm: true }) : null),
+      p.column || p.list ? h("p", { class: "body-00 sb-ids mb-0" }, p.column ? h("code", { class: "sb-code" }, p.column) : null, p.list ? h("code", { class: "sb-code" }, p.list) : null) : null,
       p.showWhen.length ? ruleLine(`Shown when ${condText(o, p.showWhen)}`) : null),
     p.deletedIn ? null : buttonSet(
       iconBtn("fa-regular fa-arrow-up", `Move ${p.label} up`, () => swap(-1), { disabled: pos <= 0 || lk || lockedProp(sib[pos - 1] || {}), extra: "btn-sm" }),
