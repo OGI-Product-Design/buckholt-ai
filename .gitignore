@@ -21,3 +21,4 @@ test/.vendor/
 
 # Wrangler local dev state
 .wrangler/
+.dev.vars
