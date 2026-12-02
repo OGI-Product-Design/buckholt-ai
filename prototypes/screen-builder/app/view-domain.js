@@ -2,6 +2,10 @@
    object's sections and questions in the middle, an inspector on the right. */
 
 const TYPE_LABEL = k => Domain.TYPES[k].label.replace(" (list table)", "");
+/* One icon and expressive tone per question type, so a section scans at a glance. */
+const TYPE_ICON = { text: ["fa-regular fa-input-text", ""], number: ["fa-regular fa-hashtag", ""], money: ["fa-regular fa-sterling-sign", "quaternary"], date: ["fa-regular fa-calendar-day", "quaternary"],
+  yesno: ["fa-regular fa-toggle-on", "secondary"], tick: ["fa-regular fa-square-check", "secondary"], choice: ["fa-regular fa-list", "tertiary"], info: ["fa-regular fa-circle-info", ""] };
+const typeIcon = (t, size) => { const [ic, tone] = TYPE_ICON[t] || TYPE_ICON.text; return h("div", { class: `icon-block icon-block-${size || "sm"} expressive-light${tone ? " expressive-" + tone : ""}`, "aria-hidden": "true" }, h("i", { class: ic })); };
 const sevStatus = { error: "error", warning: "warning", note: "info" };
 
 /* ---------- sidebar: object outline ---------- */
@@ -54,6 +58,10 @@ function renderDomain() {
       lockedObj(o) ? tag("Locked", { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null,
       errs ? tag(plural(errs, "error"), { sm: true, status: "error" }) : tag("Passes checks", { sm: true, status: "success" }))],
       { level: "h1", size: "headline-03", eyebrow: `${o.name} · ${o.file} · ${relLabel(o)}` }),
+    h("div", { class: "grid key-value-grid", style: "--columns: 4;" }, [
+      ["Questions", o.props.filter(p => !p.deletedIn && p.type !== "info").length], ["Sections", o.sections.length],
+      ["Repeating lists", o.lists.length], ["Database changes", o.props.filter(p => (!p.created && !p.deletedIn && p.type !== "info") || p.deletedIn === "next").length]]
+      .map(([k, v]) => h("div", { class: "key-value-item" }, h("div", { class: "key-value key-value-stacked" }, h("span", { class: "key" }, k), h("span", { class: "value headline-01" }, String(v)))))),
     isLocked() ? alertBox("warning", `New version ${S.D.lock.base + 1}`, `Everything from version ${S.D.lock.base} is locked. You can add new questions, and new list tables for them.`, [btn("Change", { size: "sm", onclick: askVersionMode })]) : null,
     tabs([["questions", "Questions"], ["screen", "Generated screen"]], S.dview, v => { S.dview = v; render(); }, { label: "Object view", prefix: "dview" }));
   const content = S.dview === "screen" ? generatedScreen(o) : questionsPane(o);
@@ -98,8 +106,9 @@ function questionRow(o, s, p) {
   const on = S.dsel.prop === p.id;
   const lk = lockedProp(p);
   return h("li", { class: "sb-qrow" + (on ? " is-current" : "") + (p.deletedIn ? " is-removed" : "") },
-    h("button", { type: "button", class: "sb-qmain sb-qbtn", "aria-pressed": String(on), "data-fk": "q-" + p.id, onclick: () => { S.dsel.prop = p.id; S.dtab = "props"; render(); } },
-      h("span", { class: "label-02" }, p.label || "(no question text)", p.required ? h("span", { class: "sb-req", "aria-label": "required" }, " *") : null),
+    h("button", { type: "button", class: "sb-qmain sb-qbtn", "data-type": p.type, "aria-pressed": String(on), "data-fk": "q-" + p.id, onclick: () => { S.dsel.prop = p.id; S.dtab = "props"; render(); } },
+      typeIcon(p.type),
+      h("span", { class: "label-02 sb-qlabel" }, p.label || "(no question text)", p.required ? h("span", { class: "sb-req", "aria-label": "required" }, " *") : null),
       tagSet(tag(TYPE_LABEL(p.type), { sm: true }),
         p.column ? h("code", { class: "sb-code" }, p.column) : null, p.list ? h("code", { class: "sb-code" }, p.list) : null,
         p.hidden ? tag("Hidden on load", { sm: true }) : null,

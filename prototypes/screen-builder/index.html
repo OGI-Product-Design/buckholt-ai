@@ -19,9 +19,12 @@
      from Joe Gardner's screen-designer-v2.8.2.html; see PROTOTYPE.md.
      ?sample=hfisland opens the sample straight away; &view=lists|journey picks a view. -->
 <a class="visually-hidden-focusable sb-skip" href="#main">Skip to main content</a>
-<div class="layout sb-app" data-layout="layout-03" data-layout-surface="flush">
+<div class="layout sb-app" data-layout="layout-01" data-layout-surface="flush">
   <header id="sb-header" class="sb-header"></header>
-  <aside id="sidebar" class="sb-sidebar" hidden></aside>
+  <aside id="sidebar" class="sb-sidebar">
+    <nav id="sb-rail" class="sb-rail" aria-label="Screen Builder"></nav>
+    <div id="sb-panel" class="sb-panel" hidden></div>
+  </aside>
   <main id="main" class="sb-main" tabindex="-1"></main>
 </div>
 <div id="sb-toasts" class="toast-container sb-toasts" aria-live="polite"></div>
@@ -42,7 +45,7 @@
 <script src="app/ui.js"></script>
 <script src="app/store.js"></script>
 <script src="app/main.js"></script>
-<script src="app/view-start.js"></script>
+<script src="app/view-home.js"></script>
 <script src="app/view-domain.js"></script>
 <script src="app/view-lists.js"></script>
 <script src="app/view-journey.js"></script>

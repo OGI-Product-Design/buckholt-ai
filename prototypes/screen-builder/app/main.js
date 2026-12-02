@@ -1,7 +1,6 @@
 /* Screen Builder: application chrome, view switching and boot. */
 
-const VIEWS = [["domain", "Design"], ["lists", "Lists"], ["journey", "Journey"]];
-const VIEW_TITLE = { domain: "Design", lists: "Lists", journey: "Journey" };
+const VIEW_TITLE = { home: "Home", domain: "Design", lists: "Lists", journey: "Journey" };
 
 function headingAttach(title, attachments, o = {}) {
   const H = o.level || "h2";
@@ -16,33 +15,43 @@ function formGroup(title, fields, o = {}) {
     h("div", { class: "form-body" }, ...fields.flat().filter(Boolean)));
 }
 
-/* ---------- header ---------- */
+/* ---------- navigation rail (Gap 1) ---------- */
+const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-regular fa-pen-ruler"], ["lists", "Lists", "fa-regular fa-list"], ["journey", "Journey", "fa-regular fa-route"]];
+function renderRail() {
+  const errs = S.D ? projectErrors().length : 0;
+  $("#sb-rail").replaceChildren(
+    h("a", { class: "sb-rail-logo", href: "./", "aria-label": "Screen Builder home" }, h("span", { class: "icon-block icon-block-sm expressive-dark" }, h("i", { class: "fa-solid fa-layer-group", "aria-hidden": "true" }))),
+    h("ul", { class: "sb-rail-nav", role: "list" }, RAIL.map(([k, t, ic]) => {
+      const off = k !== "home" && !S.D, on = S.view === k || (k === "home" && !S.D);
+      return h("li", null, h("button", { type: "button", class: "sb-rail-btn" + (on ? " is-current" : ""), "aria-current": on ? "page" : null, disabled: off, "data-fk": "rail-" + k, onclick: () => enterView(k) },
+        h("i", { class: ic, "aria-hidden": "true" }), h("span", null, t), k === "domain" && errs ? h("span", { class: "sb-rail-badge", "aria-label": plural(errs, "error") }, String(errs)) : null));
+    })),
+    h("div", { class: "sb-rail-foot" }, h("span", { class: "sb-rail-proto" }, "Prototype")));
+}
+
+/* ---------- top bar ---------- */
 function renderHeader() {
+  renderRail();
   const hd = $("#sb-header");
-  const brand = h("div", { class: "sb-brand" },
-    h("a", { class: "sb-lockup", href: "./", "aria-label": "Screen Builder home" }, h("span", { class: "icon-block icon-block-sm" }, h("i", { class: "fa-regular fa-grid-2", "aria-hidden": "true" })), h("span", { class: "title-01" }, "Screen Builder")),
-    tag("Prototype", { sm: true, expressive: "secondary", title: "A prototype: Git, Claude and the build are simulated" }));
-  if (!S.D) {
-    hd.replaceChildren(brand, h("div", { class: "sb-header-actions" }, S.lastSession ? btn(`Resume ${S.lastSession.D.project.name}`, { variant: "ghost", icon: "fa-regular fa-clock-rotate-left", onclick: resumeLast }) : null));
-    return;
-  }
+  const crumbs = [["Screen Builder", !S.D || S.view !== "home" ? () => enterView("home") : null]];
+  if (S.D) { crumbs.push([S.D.project.name, S.view !== "domain" && S.view !== "home" ? () => enterView("domain") : null]); if (S.view !== "home") crumbs.push([VIEW_TITLE[S.view], null]); }
+  const bc = h("nav", { "aria-label": "breadcrumb", class: "sb-crumbs" }, h("ol", { class: "breadcrumb" }, crumbs.map(([t, fn], i) => i === crumbs.length - 1
+    ? h("li", { class: "breadcrumb-item active", "aria-current": "page" }, t)
+    : h("li", { class: "breadcrumb-item" }, h("a", { class: "breadcrumb-link", href: "#", onclick: e => { e.preventDefault(); if (fn) fn(); } }, t)))));
+  if (!S.D) { hd.replaceChildren(bc, h("div", { class: "sb-header-actions" }, btn("Open project", { onclick: openProjectChooser, icon: "fa-regular fa-folder-open" }), btn("New project", { variant: "primary", icon: "fa-regular fa-plus", onclick: newProjectDialog }))); return; }
   const ch = S.gen.changes, P = S.D.project;
   const ver = !P.baseVersion ? (ch.any ? "First build: v1" : "Not built yet") : ch.any ? `v${P.baseVersion} → v${S.gen.version}` : `v${S.gen.version}`;
-  const proj = h("div", { class: "sb-project" },
-    h("div", { class: "sb-project-name" }, h("span", { class: "label-02" }, P.name), h("span", { class: "body-01 sb-muted sb-ellipsis" }, P.description || "")),
-    tagSet(tag(ver, { sm: true, status: ch.any ? "info" : null, title: "Version the next build creates" }), isLocked() ? tag(`Version ${S.D.lock.base + 1}: existing locked`, { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null));
-  const nav = h("nav", { class: "sb-views", "aria-label": "Views" }, tabs(VIEWS, S.view, v => enterView(v), { label: "Views", prefix: "view", controls: "sb-view" }));
+  const meta = tagSet(tag(ver, { sm: true, status: ch.any ? "info" : null, title: "Version the next build creates" }), isLocked() ? tag(`Version ${S.D.lock.base + 1}: existing locked`, { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null,
+    S.unsaved ? tag("Not downloaded", { sm: true, status: "warning", title: "Changes are kept in this browser until you download the project or save the domain" }) : null);
   const errs = projectErrors().length;
   const actions = h("div", { class: "sb-header-actions" },
-    S.unsaved ? tag("Not downloaded", { sm: true, status: "warning", title: "Changes are kept in this browser until you download the project or save the domain" }) : null,
     menuButton("Project", [
       { header: "Open" },
       { label: "New project…", icon: "fa-regular fa-plus", onclick: newProjectDialog },
       { label: "Open project…", icon: "fa-regular fa-folder-open", onclick: openProjectChooser },
       { label: "Clone a project…", icon: "fa-regular fa-copy", onclick: cloneChooser },
-      { label: "Open the HFISLAND sample", icon: "fa-regular fa-box-open", onclick: loadSample },
       { divider: true }, { header: "Add" },
-      { label: "Add object (screen)…", icon: "fa-regular fa-plus", onclick: addObjectDialog, disabled: false },
+      { label: "Add object (screen)…", icon: "fa-regular fa-plus", onclick: addObjectDialog },
       { label: "Scan a document for questions…", icon: "fa-solid fa-sparkles", onclick: scanDialog },
       { label: "Import from Excel…", icon: "fa-regular fa-file-import", onclick: () => $("#sb-xlsx").click() },
       { divider: true }, { header: "Save" },
@@ -56,7 +65,7 @@ function renderHeader() {
     ], { end: true }),
     btn("Build", { variant: "primary", icon: "fa-regular fa-rocket", onclick: openBuild, describedby: errs ? "sb-build-errs" : null }),
     errs ? h("span", { id: "sb-build-errs", class: "visually-hidden" }, `${plural(errs, "error")} to fix before building`) : null);
-  hd.replaceChildren(brand, proj, nav, actions);
+  hd.replaceChildren(h("div", { class: "sb-header-main" }, bc, meta), actions);
 }
 
 /* ---------- render ---------- */
@@ -64,7 +73,7 @@ function enterView(v) {
   if (S.view === v) return;
   S.view = v; if (v === "journey") { rebuildJourney(); S.jblade = null; }
   render({ top: true });
-  const f = $(`#view-${v}-tab`); if (f) f.focus();
+  const f = $(`[data-fk="rail-${v}"]`); if (f) f.focus();
 }
 /* A change event fires as focus leaves a field. Rendering then would rebuild
    the DOM before the browser moves focus on, so focus would drop to the page.
@@ -74,12 +83,13 @@ function render(o = {}) {
   if (ev && ev.type === "change" && !o.now) { clearTimeout(render.t); render.t = setTimeout(() => render(Object.assign({}, o, { now: true })), 0); return; }
   _uid = 0; _uidPrefix = "v";
   $$(".tooltip").forEach(t => t.remove());
-  const main = $("#main"), side = $("#sidebar");
+  const main = $("#main"), side = $("#sb-panel");
   const ae = document.activeElement, fk = ae && ae.dataset ? ae.dataset.fk : null, aid = ae && ae.id && ae.closest && ae.closest("#main, #sidebar, #sb-header") ? ae.id : null;
   const st = { main: main.scrollTop, side: side.scrollTop };
   renderHeader();
-  side.hidden = !S.D;
-  if (!S.D) renderStart();
+  const home = !S.D || S.view === "home";
+  $("#sb-panel").hidden = home; side.classList.toggle("is-home", home);
+  if (home) renderHome();
   else if (S.view === "lists") renderLists();
   else if (S.view === "journey") renderJourney();
   else renderDomain();
@@ -87,15 +97,15 @@ function render(o = {}) {
   const back = fk ? document.querySelector(`[data-fk="${CSS.escape(fk)}"]`) : aid ? document.getElementById(aid) : null;
   if (back && back !== document.activeElement) back.focus({ preventScroll: true });
   _uidPrefix = "d" + (++_uidGen);
-  document.title = S.D ? `${VIEW_TITLE[S.view]} · ${S.D.project.name} · Screen Builder` : "Screen Builder";
+  document.title = S.D && S.view !== "home" ? `${VIEW_TITLE[S.view]} · ${S.D.project.name} · Screen Builder` : "Screen Builder";
 }
 /* The shared sidebar shell: a heading, a body and an optional footer. */
 function sidebar(title, body, foot) {
-  $("#sidebar").setAttribute("aria-label", title);
-  $("#sidebar").replaceChildren(h("div", { class: "sb-side-head" }, h("h2", { class: "title-01" }, title)), h("div", { class: "sb-side-body" }, body), foot ? h("div", { class: "sb-side-foot" }, foot) : null);
+  $("#sb-panel").setAttribute("aria-label", title);
+  $("#sb-panel").replaceChildren(h("div", { class: "sb-side-head" }, h("h2", { class: "title-01" }, title)), h("div", { class: "sb-side-body" }, body), foot ? h("div", { class: "sb-side-foot" }, foot) : null);
 }
 function mainFrame(...kids) {
-  $("#main").replaceChildren(h("div", { class: "page-body", id: "sb-view", role: S.D ? "tabpanel" : null, "aria-labelledby": S.D ? `view-${S.view}-tab` : null }, h("div", { class: "page-frame" }, h("div", { class: "container-fluid" }, ...kids))));
+  $("#main").replaceChildren(h("div", { class: "page-body", id: "sb-view", "aria-label": S.D ? VIEW_TITLE[S.view] : "Home" }, h("div", { class: "page-frame" }, h("div", { class: "container-fluid" }, ...kids))));
 }
 function confirmDiscard(action, then) {
   if (!S.D || !S.unsaved) { then(); return; }

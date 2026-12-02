@@ -3,10 +3,19 @@
 > **Not Buckholt.** Application work built *with* Buckholt. Nothing here is
 > design-system guidance; see [`../README.md`](../README.md).
 
-**Status: draft, not reviewed.** Built 2 December 2026.
+**Status: draft, not reviewed.** Built 2 December 2026. Revised the same day after Laurence's feedback ("a bit boring", "doesn't feel like an application", "strange fonts"): see Revision 2.
 
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
+
+## Revision 2
+
+| Feedback | Change |
+| --- | --- |
+| Doesn't feel like an application | Layout `layout-01`: a dark navigation rail (Home, Design, Lists, Journey) runs the full height, with a slim top bar holding a Buckholt Breadcrumb, the version and status Tags, Project and Build. Each view keeps its own context panel beside the rail |
+| The homepage is agricultural | New Home: a hero with a greeting and the next action (Continue, Resume or New project), four Clickable cards with expressive Icon blocks, a Recent projects Table kept in this browser, and a "From idea to Mobius" strip showing the four stages and the files each writes |
+| A bit boring | Each question has an Icon block for its type, tinted by type. Each object opens with a Key-value grid of questions, sections, repeating lists and database changes. Section cards and the inspector use the `--shadow-xs` token instead of a border |
+| Strange fonts | Removed every monospace font. Control names, columns and list tables use Buckholt's type, set apart by weight and a light tint. The only exception is the read-only file previews (SQL, JSON, `.tst`), which are code |
 
 ## Sources
 
@@ -72,7 +81,7 @@ screen-builder/
     ├── ui.js               Buckholt component builders (one per component used)
     ├── store.js            state, persistence, checks and rules (lifted logic, re-wired)
     ├── main.js             header, view switching, render, boot
-    ├── view-start.js       start page
+    ├── view-home.js        home
     ├── view-domain.js      Design: objects, sections, questions, inspector
     ├── view-lists.js       Lists: list tables, items, SQL
     ├── view-journey.js     Journey: preview, platform screens, after the quote
@@ -127,14 +136,16 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 
 | # | Gap | Built as | Kind |
 | --- | --- | --- | --- |
-| 1 | No product header | `sb-header`: lockup, project, view Tabs, actions | System gap |
+| 1 | No application chrome (navigation rail, top bar) | `sb-rail` in `--expressive-rich`, `sb-header` with a Buckholt Breadcrumb | System gap |
 | 2 | No tree or navigation list for an outline | `sb-outline`: a Buckholt unstyled List of buttons, depth by indent | System gap |
 | 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
 | 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
 | 5 | No code or file preview | `sb-pre` | System gap |
 | 6 | No stepper | Progress plus the step list in the sidebar | Covered by existing components |
 | 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
-| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-grid-2` (lockup), `fa-folder-open`, `fa-arrow-turn-down-right` | Used as Font Awesome icons; the first three are proposals | Proposal for review |
+| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey), the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
+| 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |
+| 10 | Hero background | A gradient of three expressive pale tokens | Product-specific |
 
 ## Open questions
 
