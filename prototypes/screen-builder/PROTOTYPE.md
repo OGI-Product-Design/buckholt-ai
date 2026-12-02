@@ -40,6 +40,7 @@ Laurence replaced the illustration set ("those were terrible") with nine hand-dr
 - **Alerts go at the top** (Laurence: "Alerts should always be at the top remember"). A page-level Alert now comes before the page heading, not after it: Home's "changes you haven't downloaded" (above the banner, in its own Panel, and without its own Resume button, which repeated the banner's Primary), Design's "New version 9" lock, a live list table's lock on Lists, and the Journey's "Answer the highlighted questions". Alerts inside a dialog or the inspector were already first in their area.
 - **Scan a document: the drop zone is centred**, using the same empty-state composition, so the drawing, text and Choose file read as one target.
 - **A choice dialog doesn't focus an option on opening.** Dialogs focused their first control, so "Is this a new version?" opened with a focus ring round "Yes" while "No" was selected. Focus now goes only to a field to type in; a dialog of radios or checkboxes keeps Bootstrap's focus on the dialog itself.
+- **`form` redrawn** (Laurence, later the same day): the envelope is now filled green. Same file name, so the same spots (step 4 and Build succeeded) pick it up.
 - **Build succeeded uses the standard dialog width.** The build form needs the wide dialog; its result doesn't, and the drawing looked small in it. The dialog narrows once the build finishes.
 
 The Cloudflare deployment's `.assetsignore` excludes `**/*.png` as well as SVGs; this prototype is served from GitHub Pages, where they load.
