@@ -259,6 +259,9 @@
 .app-bar .avatar { --avatar-background: #fff200; --avatar-label: #003e14; background-color: #fff200; color: #003e14; }
 .app-bar .form-check-label { color: #ffffff; }
 
+/* Side panels (blades): shared/blade.css declares its header blue as --blade-header-background */
+.blade, :root { --blade-header-background: #038c40; }
+
 /* Buttons: square, 42px tall, DM Sans 500 (Buckholt declares --button-radius on .btn itself, so :root cannot reach it) */
 .btn {
   --button-radius: 0;
