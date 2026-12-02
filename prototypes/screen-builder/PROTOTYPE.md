@@ -8,6 +8,13 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 4
+
+| Feedback | Change |
+| --- | --- |
+| The nav is terrible: try a dark mode, using what Mark has done | The sidebar takes **Mark's menu shape** from the Mobius navigation prototype (19 October 2026): one panel inset 8px from the window with a 24px radius, on the page background. It uses **Buckholt's own dark theme** (`data-bs-theme="dark"` on the sidebar), so Page navigation, Buttons, Tags, Switches and Checkboxes take their documented dark states and no colour is set by hand. The current object, list table or journey step uses the same state as the active navigation link (`--action-05`) |
+| The bottom line throws me off | Both rules in the sidebar are gone: the one under the navigation and the one above the panel's footer. Spacing separates them instead |
+
 ## Revision 3
 
 | Feedback | Change |

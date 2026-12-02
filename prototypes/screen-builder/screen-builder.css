@@ -15,7 +15,13 @@
 .sb-app { height: 100vh; min-height: 0; grid-template-rows: auto 1fr; grid-template-columns: auto minmax(0, 1fr); }
 .sb-main { overflow: auto; min-width: 0; background: var(--ui-background-02); }
 .sb-main:focus { outline: none; }
-.sb-sidebar { width: 18.5rem; display: flex; flex-direction: column; min-height: 0; overflow: hidden; background: var(--ui-background-01); border-right: var(--border-width) solid var(--ui-border-02); }
+/* The sidebar is Buckholt's dark theme (data-bs-theme="dark" in index.html),
+   so Page navigation, Buttons, Tags and Switches take their documented dark
+   states; nothing here sets a colour of its own. Its shape is Mark's menu
+   (Mobius navigation, 19 October 2026): a panel inset 8px from the window
+   with a 24px radius, on the page background. */
+.sb-app { background: var(--ui-background-02); }
+#sidebar.sb-sidebar { width: 18.5rem; display: flex; flex-direction: column; min-height: 0; overflow: hidden; margin: 0.5rem 0 0.5rem 0.5rem; border-radius: 1.5rem; background: var(--ui-background-01); color: var(--text-primary); }
 .sb-panel { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
 .sb-panel[hidden] { display: none; }
 .sb-skip { position: absolute; z-index: 1100; left: 1rem; top: 0.5rem; }
@@ -23,7 +29,7 @@
 
 /* Navigation: Buckholt Page navigation stacked in the sidebar (see main.js).
    Only its layout is set here; every state is Page navigation's own. */
-.sb-side-nav { flex: none; padding: 1.25rem 1rem 1rem; border-bottom: var(--border-width) solid var(--ui-border-02); display: flex; flex-direction: column; gap: 1rem; }
+.sb-side-nav { flex: none; padding: 1.25rem 1rem 0.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .sb-side-brand { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 1rem; }
 .sb-lockup { color: var(--text-primary); text-decoration: none; }
 .sb-lockup:focus-visible { outline: 2px solid var(--focus-01); outline-offset: 2px; border-radius: var(--border-radius-xs); }
@@ -58,7 +64,7 @@
 .sb-side-head { padding: 1.5rem 1.5rem 0.5rem; }
 .sb-side-head h2 { margin: 0; }
 .sb-side-body { flex: 1 1 auto; overflow: auto; padding: 0.5rem 1rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
-.sb-side-foot { padding: 1rem 1.5rem 1.5rem; border-top: var(--border-width) solid var(--ui-border-02); display: flex; flex-direction: column; gap: 1rem; }
+.sb-side-foot { padding: 1rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
 .sb-side-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 0.5rem; }
 .sb-side-sub { margin: 0.5rem 0.5rem 0; color: var(--text-secondary); }
 
@@ -68,7 +74,8 @@
 .sb-outline-btn { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title tags" "meta tags"; gap: 0 0.5rem; width: 100%; text-align: left; padding: 0.5rem 0.75rem; border: 0; border-radius: var(--border-radius-md); background: transparent; color: var(--text-primary); }
 .sb-outline-btn:hover { background: var(--ui-overlay-02); }
 .sb-outline-btn:focus-visible { outline: 2px solid var(--focus-01); outline-offset: -2px; }
-.sb-outline-btn.is-current { background: var(--action-04); box-shadow: inset 3px 0 0 var(--action-01); }
+/* Current item: the same state as Page navigation's active link in the dark sidebar. */
+.sb-outline-btn.is-current { background: var(--action-05); }
 .sb-outline-btn.is-removed .sb-outline-title { text-decoration: line-through; color: var(--text-muted); }
 .sb-outline-btn:disabled { cursor: default; color: var(--text-muted); }
 .sb-outline-btn:disabled:hover { background: transparent; }
