@@ -99,6 +99,15 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     // remove an existing field = soft delete
     await p.evaluate(() => { const o = curObj(); S.dsel.prop = o.props.find(x => x.name === 'txtSecurityCode').id; render(); });
     await p.locator('#sb-insp-body').getByRole('button', { name: 'Remove field' }).click();
+    await modalOpen(p);
+    is('destructive: Remove field asks first', await p.$eval('.modal h3', e => e.textContent), 'Remove “Security Code”?');
+    is('destructive: Cancel is Ghost, action is Primary danger', await p.$$eval('.modal-footer .btn', bs => bs.map(b => b.className.replace('btn ', '')).join('|')), 'btn-ghost|btn-primary btn-danger');
+    is('destructive: action label matches the button that opened it', await p.$eval('.modal-footer .btn-danger', b => b.innerText.trim()), 'Remove field');
+    await p.locator('.modal').getByRole('button', { name: 'Cancel' }).click(); await modalGone(p);
+    is('destructive: Cancel changes nothing', await p.evaluate(() => curObj().props.find(x => x.name === 'txtSecurityCode').deletedIn), 'null');
+    ok('destructive: focus returns to Remove field', await p.evaluate(() => document.activeElement && document.activeElement.innerText.trim() === 'Remove field'));
+    await p.locator('#sb-insp-body').getByRole('button', { name: 'Remove field' }).click(); await modalOpen(p);
+    await p.locator('.modal').getByRole('button', { name: 'Remove field' }).click(); await modalGone(p);
     is('remove: soft-deleted for the next version', await p.evaluate(() => curObj().props.find(x => x.name === 'txtSecurityCode').deletedIn), 'next');
     is('remove: version goes to 9', await p.evaluate(() => S.gen.version), 9);
     ok('remove: header shows v8 → v9', (await txt(p, '#sb-header')).includes('v8 → v9'));
@@ -115,6 +124,16 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     ok('object: relationship shown', (await txt(p, '#sb-insp-body')).includes('Appears as'));
     await p.getByRole('tab', { name: /Checks/ }).click();
     ok('checks: tab renders', (await p.$$('#sb-insp-body .sb-check, #sb-insp-body .alert')).length > 0);
+    await p.getByRole('button', { name: 'Project' }).click();
+    const items = await p.$$eval('.dropdown-menu.show .menu-item', a => a.map(b => [b.innerText.trim(), b.classList.contains('menu-item-danger')]));
+    is('menu: Close project is last', items[items.length - 1][0], 'Close project');
+    ok('menu: Close project has the danger treatment', items[items.length - 1][1]);
+    is('menu: no other item is danger', items.filter(i => i[1]).length, 1);
+    ok('menu: divider before Close project', await p.$eval('.dropdown-menu.show .menu-body', ul => ul.lastElementChild.previousElementSibling.querySelector('hr.menu-divider') !== null));
+    await p.getByRole('menuitem', { name: 'Close project' }).click(); await modalOpen(p);
+    ok('menu: Close project asks first and names unsaved changes', (await txt(p, '.modal')).includes("changes you haven't downloaded"));
+    await p.locator('.modal').getByRole('button', { name: 'Cancel' }).click(); await modalGone(p);
+    ok('menu: Cancel keeps the project open', await p.evaluate(() => !!S.D));
     is('design: no page errors', p.errors.join(' | '), '');
 
     /* ---- Lists ---- */

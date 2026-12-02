@@ -111,7 +111,8 @@ function doRename(l, name) {
 function deleteList(l) {
   const use = listUsage().get(l.name) || [];
   if (use.length) { toast(`${l.name} is still used by ${plural(use.length, "field")}. Change those first.`, { kind: "warning" }); return; }
-  S.lists.delete(l.name); S.lcur = null; saveLists(); render(); toast(`Deleted ${l.name}`);
+  confirmDanger({ title: `Delete ${l.name}?`, action: "Delete list table", body: `Its ${plural(l.items.length, "item")} and SQL are deleted. It isn't used by any field and isn't live yet.`,
+    onconfirm: () => { S.lists.delete(l.name); S.lcur = null; saveLists(); render(); toast(`Deleted ${l.name}`); } });
 }
 function downloadAllSql() {
   const defined = [...S.lists.values()].filter(l => l.items.length || l.isNew);

@@ -61,7 +61,7 @@ function renderHeader() {
       { label: "Export to Excel", icon: "fa-regular fa-file-export", onclick: () => offer(`${S.D.project.name}_domain.xlsx`, DomainXl.exportWorkbook(S.D, S.lists, S.gen)) },
       { label: "Version settings…", icon: "fa-regular fa-gear", onclick: askVersionMode, disabled: !S.D.project.baseVersion },
       { divider: true },
-      { label: "Close project", icon: "fa-regular fa-xmark", onclick: closeProject },
+      { label: "Close project", icon: "fa-regular fa-xmark", onclick: closeProject, danger: true },
     ], { end: true }),
     btn("Build", { variant: "primary", icon: "fa-regular fa-rocket", onclick: openBuild, describedby: errs ? "sb-build-errs" : null }),
     errs ? h("span", { id: "sb-build-errs", class: "visually-hidden" }, `${plural(errs, "error")} to fix before building`) : null);

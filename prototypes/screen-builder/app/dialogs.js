@@ -7,6 +7,20 @@ function viewText(name, text) {
   const copy = btn("Copy", { icon: "fa-regular fa-copy", onclick: e => copyText(text, e.currentTarget) });
   const m = modal({ title: name, size: "xl", body: [pre], footer: [copy, btn("Close", { variant: "primary", onclick: () => m.close() })] });
 }
+/* Every destructive action confirms first, in a Modal: the consequence in
+   plain words, Cancel (Ghost) and the action itself as a Primary danger
+   Button with the same label, carrying the Bin icon when it deletes.
+   Focus goes back to the control that opened it on Cancel. */
+function confirmDanger({ title, body, action, icon, onconfirm }) {
+  const from = document.activeElement;
+  let done = false;
+  const m = modal({ title, body: [textBlock({ body: [].concat(body) })],
+    footer: [btn("Cancel", { variant: "ghost", onclick: () => m.close() }),
+      btn(action, { variant: "primary", danger: true, icon: icon === undefined ? "fa-regular fa-trash-can" : icon, onclick: () => { done = true; m.close(); onconfirm(); } })],
+    onclose: () => { if (!done && from && from.isConnected) from.focus(); } });
+  return m;
+}
+
 /* Runs a list of [label, fn] steps one after another, ticking each off. */
 function runSteps(m, title, steps, then) {
   m.lock(true); m.setTitle(title); m.setFooter();

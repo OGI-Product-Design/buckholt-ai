@@ -81,11 +81,14 @@ function activate(D, lists, note, noAsk) {
 }
 function closeProject() {
   if (!S.D) return;
-  confirmDiscard("close", () => {
-    const name = S.D.project.name;
+  const name = S.D.project.name;
+  confirmDanger({ title: `Close ${name}?`, action: "Close project", icon: "fa-regular fa-xmark",
+    body: S.unsaved ? [`${name} has changes you haven't downloaded. Closing removes them from this browser and they can't be recovered.`, "Save the domain or download the project first if you want to keep them."]
+      : [`${name} closes and is removed from this browser. Open it again from its folder or Git.`],
+    onconfirm: () => {
     Object.assign(S, { D: null, gen: null, lists: new Map(), jexcluded: new Set(), ja: {}, jc: null, jstep: -1, screens: new Map(), proj: null, jb: null, unsaved: false, view: "domain" });
     save(); render(); toast(`Closed ${name}`);
-  });
+  } });
 }
 function loadSample() {
   confirmDiscard("open another project", () => {

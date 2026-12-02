@@ -17,6 +17,15 @@ Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 | A bit boring | Each question has an Icon block for its type, tinted by type. Each object opens with a Key-value grid of questions, sections, repeating lists and database changes. Section cards and the inspector use the `--shadow-xs` token instead of a border |
 | Strange fonts | Removed every monospace font. Control names, columns and list tables use Buckholt's type, set apart by weight and a light tint. The only exception is the read-only file previews (SQL, JSON, `.tst`), which are code |
 
+### Destructive actions
+
+Following Buckholt's Menu ("use `.menu-item-danger` only for significant or destructive actions") and the Common actions pattern (destructive actions use the documented danger treatment and make the consequence clear):
+
+- **In a Menu:** Close project is the Project menu's only `menu-item-danger`, last, after a `menu-divider`. Buckholt documents this as a danger *hover*, so it is red on hover and focus, not at rest.
+- **Every destructive action confirms first in a Modal.** The heading is a question naming the thing ("Remove “Security Code”?"), the body says what happens and whether it can be undone, and the footer has Cancel (Ghost) then the action as a Primary danger Button with the same label as the control that opened it. It carries the Bin icon when it deletes. Cancel puts focus back on that control.
+- **Covered:** Close project (it names unsaved changes when there are any), Delete question, Remove field, Delete or Remove object, Delete section, Delete list table, and Discard and continue when opening another project over unsaved work.
+- **Not confirmed:** removing a row the user has just added and can add straight back (a list item, a rule condition, a telephone number). These keep the Ghost danger icon button.
+
 ## Sources
 
 | ID | Source | Date | Used for |
