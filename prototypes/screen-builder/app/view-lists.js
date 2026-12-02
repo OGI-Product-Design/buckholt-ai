@@ -66,18 +66,22 @@ function renderLists() {
   // right: checks and SQL
   const sql = l ? listSql(l) : "";
   const copy = btn("Copy", { size: "sm", icon: "fa-regular fa-copy", onclick: e => copyText(sql, e.currentTarget) });
-  const right = h("aside", { class: "sb-inspector", "aria-label": "List checks and SQL" },
+  /* Checks and SQL sit below the items, side by side: beside them, the items
+     table (about 710px) would not fit its column at laptop widths. */
+  const checks = h("section", { class: "sb-inspector", "aria-label": "List checks" },
     h("div", { class: "page-panel" },
       h("h2", { class: "title-02" }, "Checks"),
       !l ? h("p", { class: "body-01 sb-muted" }, "Nothing to check until items are added here.")
         : issues.length ? h("ul", { class: "list list-unstyled sb-checks" }, issues.map(i => h("li", { class: "sb-check" }, tag(i.sev === "note" ? "Note" : i.sev === "warning" ? "Warning" : "Error", { sm: true, status: sevStatus[i.sev] }), h("p", { class: "body-01 mb-0" }, i.msg))))
-        : alertBox("success", "Ready to script"),
+        : alertBox("success", "Ready to script")));
+  const right = h("section", { class: "sb-inspector", "aria-label": "SQL script" },
+    h("div", { class: "page-panel" },
       h("h2", { class: "title-02" }, "SQL script"),
       l ? [textInput("Database", { value: S.db, mono: true, onchange: v => { S.db = v.trim() || "CAS_HX01_QA"; saveLists(); render(); } }),
         h("p", { class: "body-01" }, "Creates both tables if they don't exist, then inserts or updates each item by ID. Safe to run more than once."),
         buttonSet(copy, btn("Download", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: () => offer(`${n}.zip`, Zip.build([{ name: `${n}.sql`, text: sql }])) })),
         h("pre", { class: "sb-pre", tabindex: "0", "aria-label": `SQL for ${n}` }, sql)] : h("p", { class: "body-01 sb-muted" }, "Add items to this list to generate its SQL.")));
-  mainFrame(h("div", { class: "row" }, h("div", { class: "col-xxl-7 col-xl-7" }, h("div", { class: "page-pane" }, ...left)), h("div", { class: "col-xxl-5 col-xl-5" }, right)));
+  mainFrame(h("div", { class: "page-pane" }, ...left, h("div", { class: "row g-4" }, h("div", { class: "col-lg-5" }, checks), h("div", { class: "col-lg-7" }, right))));
 }
 
 /* ---------- actions ---------- */

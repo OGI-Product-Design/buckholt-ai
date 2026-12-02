@@ -66,8 +66,8 @@ function renderDomain() {
     tabs([["questions", "Questions"], ["screen", "Generated screen"]], S.dview, v => { S.dview = v; render(); }, { label: "Object view", prefix: "dview" }));
   const content = S.dview === "screen" ? generatedScreen(o) : questionsPane(o);
   mainFrame(h("div", { class: "row" },
-    h("div", { class: "col-xxl-8 col-xl-7" }, h("div", { class: "page-pane" }, head, content)),
-    h("div", { class: "col-xxl-4 col-xl-5" }, h("aside", { class: "sb-inspector", "aria-label": "Inspector" }, inspector(o, checks)))));
+    h("div", { class: "col-xl-7" }, h("div", { class: "page-pane" }, head, content)),
+    h("div", { class: "col-xl-5" }, h("aside", { class: "sb-inspector", "aria-label": "Inspector" }, inspector(o, checks)))));
 }
 
 function questionsPane(o) {

@@ -32,10 +32,11 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const p = await open(browser, ROOT);
     is('start: title', await p.title(), 'Screen Builder');
     is('start: one h1 in the app', await p.$$eval('#main h1', a => a.length), 1);
-    ok('start: prototype label in the rail', (await txt(p, '#sb-rail')).includes('Prototype'));
+    ok('start: prototype label in the sidebar', (await txt(p, '#sb-rail')).includes('Prototype'));
     ok('start: context panel hidden with no project', await p.$eval('#sb-panel', e => e.hidden));
-    is('start: rail has Home current', await p.$eval('.sb-rail-btn.is-current', e => e.innerText.trim()), 'Home');
-    ok('start: Design disabled with no project', await p.locator('.sb-rail-btn', { hasText: 'Design' }).isDisabled());
+    is('start: navigation is Buckholt Page navigation, stacked', await p.$$eval('#sb-rail ul.nav.flex-column > li.nav-item > a.nav-link > i', a => a.length), 4);
+    is('start: Home is the active page', await p.$eval('#sb-rail .nav-link.active[aria-current=page]', e => e.innerText.trim()), 'Home');
+    is('start: Design disabled with no project', await p.$eval('#sb-rail a.nav-link[href="#domain"]', e => e.classList.contains('disabled') && e.getAttribute('aria-disabled') === 'true' && e.tabIndex === -1), true);
     is('start: four quick actions', await p.$$eval('.sb-action', a => a.length), 4);
     ok('start: recent projects table', (await txt(p, '#main')).includes('Recent projects'));
     is('start: no monospace fonts outside file previews', await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('pre') && /mono/i.test(getComputedStyle(e).fontFamily)).length), 0);
@@ -137,7 +138,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('design: no page errors', p.errors.join(' | '), '');
 
     /* ---- Lists ---- */
-    await p.locator('.sb-rail-btn', { hasText: 'Lists' }).click();
+    await p.locator('#sb-rail .nav-link', { hasText: 'Lists' }).click();
     is('lists: heading', await txt(p, '#main h1'), 'LIST_COUNTRY');
     is('lists: 19 list tables', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 19);
     await p.getByRole('button', { name: 'New list' }).first().click(); await modalOpen(p);
@@ -152,7 +153,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('lists: no page errors', p.errors.join(' | '), '');
 
     /* ---- Journey ---- */
-    await p.locator('.sb-rail-btn', { hasText: 'Journey' }).click();
+    await p.locator('#sb-rail .nav-link', { hasText: 'Journey' }).click();
     is('journey: starts on Client details', await txt(p, '#main h1'), 'Client details');
     await p.getByRole('button', { name: 'Next' }).click();
     is('journey: step 1', await txt(p, '#main h1'), 'Proposer Details');
@@ -218,6 +219,51 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
   }
 
   /* ---- Accessibility basics and narrow widths ---- */
+  /* ---- Focus rings are never cut off ----
+     Focuses every control in each view and dialog, measures its real ring
+     (box-shadow spread, outline) and fails if any ancestor that clips
+     (overflow other than visible) cuts it. */
+  const clipped = (p, label) => p.evaluate(label => {
+    const sel = 'a[href]:not(.disabled), button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const scope = document.querySelector('.modal.show') || document;
+    const ringOf = el => { const cs = getComputedStyle(el); let r = 0;
+      (cs.boxShadow.match(/(-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px (-?[\d.]+)px/g) || []).forEach(m => { const n = m.split(/px ?/).map(Number); r = Math.max(r, n[3] + Math.max(Math.abs(n[0]), Math.abs(n[1])) + n[2]); });
+      if (cs.outlineStyle !== 'none') r = Math.max(r, parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset || 0)); return r; };
+    const out = [];
+    for (const el of scope.querySelectorAll(sel)) {
+      if (!(el.offsetParent || el.getClientRects().length) || el.closest('[hidden]')) continue;
+      el.focus(); if (document.activeElement !== el) continue;
+      const target = el.classList.contains('btn-check') ? el.nextElementSibling : el;
+      const ring = Math.max(ringOf(el), ringOf(target)); if (!ring) continue;
+      const r = target.getBoundingClientRect();
+      for (let a = target.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+        const s = getComputedStyle(a), cx = s.overflowX !== 'visible', cy = s.overflowY !== 'visible'; if (!cx && !cy) continue;
+        const ar = a.getBoundingClientRect(), cl = ar.left + parseFloat(s.borderLeftWidth), ct = ar.top + parseFloat(s.borderTopWidth), cr = cl + a.clientWidth, cb = ct + a.clientHeight;
+        const cut = (cx && (r.left - ring < cl - 0.5 || r.right + ring > cr + 0.5)) || (cy && r.top >= ct && r.bottom <= cb && (r.top - ring < ct - 0.5 || r.bottom + ring > cb + 0.5));
+        if (cut) { out.push(`${label}: ${(el.getAttribute('aria-label') || el.innerText || el.id).trim().slice(0, 30)}`); break; }
+      }
+    }
+    if (document.activeElement) document.activeElement.blur();
+    return out;
+  }, label);
+  for (const w of [1024, 1440]) {
+    const p = await open(browser, ROOT + '?sample=hfisland', { width: w, height: 900 });
+    const cuts = [];
+    const check = async l => cuts.push(...await clipped(p, l));
+    await check('design');
+    await p.evaluate(() => { S.dsel.prop = curObj().props.find(x => x.name === 'txtMemberNumber').id; S.dtab = 'props'; render(); }); await check('question');
+    await p.evaluate(() => { const l = ensureList('LIST_FOCUS'); l.items = [{ id: 'A1', text: 'One', abi: false, deleted: false }]; S.lcur = 'LIST_FOCUS'; enterView('lists'); }); await check('lists');
+    await p.evaluate(() => enterView('journey')); await check('client details');
+    await p.evaluate(() => { S.jstep = 0; render(); }); await check('journey step');
+    for (const [l, fn] of [['new project', () => { S.unsaved = false; newProjectDialog(); }], ['build', () => openBuild()], ['clone', () => cloneDialog(S.D, S.lists, 'test')]]) {
+      await p.evaluate(fn); await modalOpen(p); await check(l);
+      await p.evaluate(() => document.querySelector('.modal.show .btn-close').click()); await modalGone(p);
+    }
+    is(`focus rings at ${w}px: none cut off`, cuts.join(' | '), '');
+    is(`focus rings at ${w}px: no page errors`, p.errors.join(' | '), '');
+    await p.close();
+  }
+
   /* ---- Minimum window width ---- */
   for (const [w, small] of [[1024, false], [1023, true], [768, true], [375, true]]) {
     const p = await open(browser, ROOT + '?sample=hfisland', { width: w, height: 800 });

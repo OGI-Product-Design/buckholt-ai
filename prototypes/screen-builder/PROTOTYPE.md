@@ -8,6 +8,14 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 3
+
+| Feedback | Change |
+| --- | --- |
+| The menu's icons sit in strange rounded boxes; it doesn't feel Buckholt, and we already have a navigation to use | The dark rail is gone. Navigation is Buckholt **Page navigation, stacked** (`ul.nav.flex-column > li.nav-item > a.nav-link`, the icon directly inside the link, Page navigation's own `.active` and `aria-current="page"`), as the Mobius navigation prototype uses, in a light sidebar above each view's own panel. Design shows its error count as a small error Tag at the end of its link |
+| Focus states on inputs are still clipping | Every control in every view and dialog was focused and measured at 1024, 1280, 1440 and 1920px. Three Buckholt containers scroll with no inner room (Modal body, the Tabs scroller, the Table container), so rings at their edges were cut; each now has 4px of room (Gap 12). Two real overflows were fixed at source: the journey inspector's tabs no longer carry a count Tag, and in Lists the checks and SQL sit below the items table instead of beside it. The browser suite now fails on any clipped focus ring |
+| "From idea to Mobius" wraps | A fixed row of four, since the app's minimum width is 1024px |
+
 ## Revision 2
 
 | Feedback | Change |
@@ -149,17 +157,18 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 
 | # | Gap | Built as | Kind |
 | --- | --- | --- | --- |
-| 1 | No application chrome (navigation rail, top bar) | `sb-rail` in `--expressive-rich`, `sb-header` with a Buckholt Breadcrumb | System gap |
+| 1 | No application top bar | `sb-header` with a Buckholt Breadcrumb. The sidebar navigation is Buckholt Page navigation, not a gap | System gap |
 | 2 | No tree or navigation list for an outline | `sb-outline`: a Buckholt unstyled List of buttons, depth by indent | System gap |
 | 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
 | 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
 | 5 | No code or file preview | `sb-pre` | System gap |
 | 6 | No stepper | Progress plus the step list in the sidebar | Covered by existing components |
 | 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
-| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey), the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
+| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey) in the navigation, the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
 | 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |
 | 10 | Hero background | A gradient of three expressive pale tokens | Product-specific |
 | 11 | No minimum-width message | `sb-too-small`: a Card with Text block and Icon block, shown by media query | Product-specific |
+| 12 | Focus rings cut off by Buckholt's scrolling containers (Modal body in a scrollable Modal, `.tab-items-scroll`, `.table-content`): none has inner room, so a ring at the edge is clipped | 4px of padding inside each, taken back by an equal negative margin; a spacer after the last tab; scroll padding so the browser doesn't scroll a focused field flush to an edge. Seen in the local build; not yet checked against the live build, so unclassified | Possible Buckholt issue: feed back |
 
 ## Open questions
 

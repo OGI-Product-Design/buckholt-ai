@@ -20,11 +20,11 @@ function renderJourney() {
   const totalQ = S.jb.mapping.filter(m => m.item && m.item.Type === "question").length;
   const review = S.jb.notes.filter(x => x.sev !== "note").length;
   mainFrame(h("div", { class: "row" },
-    h("div", { class: "col-xxl-8 col-xl-7" }, h("div", { class: "page-pane" },
+    h("div", { class: "col-xl-7" }, h("div", { class: "page-pane" },
       h("div", { class: "page-panel" }, alertBox("info", "Preview of the journey Mobius would show", `${plural(n, "step")} · ${totalQ} questions · ${plural(review, "item")} to review across the journey. Answers here are for trying the flow only; nothing is saved or rated.`,
         [btn("Download journey JSON", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney }), btn("Start again", { size: "sm", variant: "ghost", onclick: () => { S.ja = {}; S.jerr = {}; S.jc = null; S.jcerr = {}; jgo(-1); } })])),
       ...[].concat(body))),
-    h("div", { class: "col-xxl-4 col-xl-5" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
+    h("div", { class: "col-xl-5" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
 }
 
 function renderJourneySide(n) {
@@ -292,11 +292,11 @@ function journeyInspector(n) {
   const nv = notes.filter(x => x.sev !== "note").length;
   let body;
   if (S.jtab === "json") { const txt = JSON.stringify(p.screen, null, 2); body = [h("p", { class: "body-01" }, `${p.screen.ScreenTitle}, as it appears in the downloaded journey file.`), buttonSet(btn("Copy", { size: "sm", icon: "fa-regular fa-copy", onclick: e => copyText(txt, e.currentTarget) })), h("pre", { class: "sb-pre", tabindex: "0", "aria-label": "Screen JSON" }, txt)]; }
-  else if (S.jtab === "notes") body = notes.length ? [h("ul", { class: "list list-unstyled sb-checks" }, notes.map(x => h("li", { class: "sb-check" }, tag(x.sev === "note" ? "Note" : x.sev === "warning" ? "Rebuild" : "Error", { sm: true, status: sevStatus[x.sev] }), h("div", null, h("p", { class: "body-01 mb-0" }, (x.screen !== p.name ? `${x.screen.replace(/\.tst$/i, "")}: ` : "") + x.msg), x.ctl ? h("code", { class: "sb-code" }, x.ctl) : null))))] : [alertBox("success", "Converted cleanly")];
+  else if (S.jtab === "notes") body = notes.length ? [h("p", { class: "body-01" }, `${plural(nv, "item")} to rebuild or fix, ${plural(notes.length - nv, "note")}.`), h("ul", { class: "list list-unstyled sb-checks" }, notes.map(x => h("li", { class: "sb-check" }, tag(x.sev === "note" ? "Note" : x.sev === "warning" ? "Rebuild" : "Error", { sm: true, status: sevStatus[x.sev] }), h("div", null, h("p", { class: "body-01 mb-0" }, (x.screen !== p.name ? `${x.screen.replace(/\.tst$/i, "")}: ` : "") + x.msg), x.ctl ? h("code", { class: "sb-code" }, x.ctl) : null))))] : [alertBox("success", "Converted cleanly")];
   else body = [h("p", { class: "body-01" }, "How each designer control became a journey item."), table(["Control", "Became"], rows.map(m => h("tr", null,
     h("td", null, h("code", { class: "sb-code" }, m.ctl), m.note ? h("span", { class: "data-secondary" }, m.note) : null),
     h("td", null, describe(m.item), m.item && m.item.LabelText ? h("span", { class: "data-secondary" }, m.item.LabelText) : null,
       m.item && (m.item.TargetReferenceId || m.item.PostcodeApiModelReferenceId) ? h("span", { class: "data-secondary" }, h("code", { class: "sb-code" }, m.item.TargetReferenceId || m.item.PostcodeApiModelReferenceId)) : null))), { label: "Mapping" })];
-  return [tabs([["map", "Mapping"], ["notes", "Review", nv || null], ["json", "JSON"]], S.jtab, k => { S.jtab = k; render(); }, { label: "Conversion", prefix: "jtab" }), h("div", { class: "sb-insp-body", role: "tabpanel" }, body)];
+  return [tabs([["map", "Mapping"], ["notes", "Review"], ["json", "JSON"]], S.jtab, k => { S.jtab = k; render(); }, { label: "Conversion", prefix: "jtab" }), h("div", { class: "sb-insp-body", role: "tabpanel" }, body)];
 }
 function downloadJourney() { rebuildJourney(); offer(`${S.project}_journey.json`, new Blob([JSON.stringify(S.jb.product)], { type: "application/json" })); }
