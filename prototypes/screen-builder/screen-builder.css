@@ -201,7 +201,7 @@
 
 /* Open GI logo, white, at the head of the dark sidebar ("just for now"). */
 .sb-lockup { display: flex; align-items: center; gap: 0.625rem; }
-.sb-logo { display: block; width: 5rem; height: auto; }
+.sb-logo { display: block; width: 7.5rem; height: auto; }
 
 /* Home: "From idea to Mobius" timeline. One row of four (the app is 1024px
    minimum). The dotted path runs behind the stops; each illustration sits on
