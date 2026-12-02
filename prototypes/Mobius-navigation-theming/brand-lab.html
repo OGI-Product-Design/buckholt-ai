@@ -259,6 +259,35 @@
 .app-bar .avatar { --avatar-background: #fff200; --avatar-label: #003e14; background-color: #fff200; color: #003e14; }
 .app-bar .form-check-label { color: #ffffff; }
 
+/* Nav row: Canaries lists its areas along the bar. Mobius already has them, in the Work areas menu,
+   so on wide screens that menu's real links are shown inline instead of in a dropdown. */
+@media (min-width: 1500px) {
+  .app-bar-right { display: contents; }
+  .app-bar .menu-toggle.mob-avatar-toggle { order: 8; }
+  .app-bar .mob-user-menu { order: 8; margin-left: 0.5rem; }
+  .app-bar-clock { order: 7; }
+  .app-bar .mob-app-create { order: 6; }
+  .app-bar .mob-search-btn-set { order: 5; }
+  .app-bar .mob-app-search { order: 4; }
+  .app-bar .mob-terms { display: none; }
+  .app-bar .mob-systems { order: 3; margin-right: auto; flex: 0 0 auto; align-self: stretch; }
+  .app-bar .mob-systems > .menu-toggle { display: none; }
+  .app-bar .mob-area-panel {
+    display: flex !important; position: static !important; transform: none !important; inset: auto !important;
+    height: 100%; min-width: 0; margin: 0; padding: 0;
+    background: transparent; border: 0; box-shadow: none;
+  }
+  .app-bar .mob-area-panel nav, .app-bar .mob-area-nav { height: 100%; }
+  .app-bar .mob-area-nav { flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; gap: 1.25rem; padding: 0 0.5rem; }
+  .app-bar .mob-area-nav .nav-link {
+    padding: 0; background: transparent; border-radius: 0; box-shadow: none;
+    color: #ffffff; font-size: 1rem; font-weight: 500; line-height: 1.5; white-space: nowrap;
+  }
+  .app-bar .mob-area-nav .nav-link i, .app-bar .mob-area-nav .mob-menu-help { display: none; }
+  .app-bar .mob-area-nav .nav-link:hover,
+  .app-bar .mob-area-nav .nav-link.active { color: #fff200; background: transparent; }
+}
+
 /* Side panels (blades): shared/blade.css declares its header blue as --blade-header-background */
 .blade, :root { --blade-header-background: #038c40; }
 
