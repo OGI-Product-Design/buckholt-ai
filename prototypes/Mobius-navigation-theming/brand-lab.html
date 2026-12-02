@@ -50,6 +50,18 @@
   .bar select { width: auto; }
   .stage { flex: 1; display: flex; justify-content: center; background: #d7dae0; overflow: auto; }
   iframe { border: 0; background: #fff; height: 100%; width: 100%; }
+  dialog { width: min(760px, 92vw); max-height: 86vh; padding: 0; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+  dialog::backdrop { background: rgba(20,24,30,.5); }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog header, dialog footer { display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: #fff; }
+  dialog header { border-bottom: 1px solid var(--line); }
+  dialog header #cssmeta { flex: 1; color: var(--mute); }
+  dialog footer { border-top: 1px solid var(--line); justify-content: flex-end; }
+  .dlgbody { padding: 4px 16px 16px; overflow-y: auto; }
+  .dlgbody h2 { font-size: 13px; margin: 14px 0 2px; }
+  .dlgbody h2 small { color: var(--mute); font-weight: 400; }
+  .dlgbody pre { margin: 6px 0 0; padding: 10px; background: #f6f7f9; border: 1px solid var(--line); border-radius: 6px; font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; max-height: 34vh; overflow: auto; }
+  button.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
   #css { display: none; }
   #css.open { display: block; }
 </style>
@@ -59,7 +71,7 @@
   <header>
     <h1>Brand lab</h1>
     <div class="ctl" style="margin-bottom:8px"><select id="preset" aria-label="Preset"></select></div>
-    <div class="row"><button id="reset">Reset</button><button id="copy">Copy CSS</button><button id="dl">Download</button></div>
+    <div class="row"><button id="reset">Reset</button><button id="view">View CSS</button><button id="dl">Download</button></div>
   </header>
 
   <details open><summary>Colour: brand</summary><div class="grp">
@@ -102,7 +114,10 @@
     <textarea id="raw" spellcheck="false"></textarea>
   </div></details>
 
-  <details><summary>Generated CSS</summary><div class="grp"><textarea id="out" readonly></textarea></div></details>
+  <details><summary>Beyond tokens: extra CSS</summary><div class="grp">
+    <p class="note">Rules that tokens cannot express (for example a clip-path or a layout tweak). Applied after the tokens, and listed separately in View CSS.</p>
+    <textarea id="extra" spellcheck="false"></textarea>
+  </div></details>
 </aside>
 
 <main>
@@ -114,6 +129,19 @@
   </div>
   <div class="stage"><iframe id="f" src="index.html" title="Mobius prototype"></iframe></div>
 </main>
+
+<dialog id="cssdlg">
+  <header><strong>Brand CSS</strong><span id="cssmeta"></span><button id="cssclose" aria-label="Close">Close</button></header>
+  <div class="dlgbody">
+    <h2>Design tokens <small id="ntok"></small></h2>
+    <p class="note">Custom properties only, redefined on <code>:root</code>. Anything equal to Buckholt's default is left out.</p>
+    <pre id="tokcss"></pre>
+    <h2>CSS outside the tokens <small id="nextra"></small></h2>
+    <p class="note">Rules added to reach the brand where a token cannot. Empty means tokens alone were enough.</p>
+    <pre id="extracss"></pre>
+  </div>
+  <footer><button id="cssdl">Download</button><button id="csscopy" class="primary">Copy CSS</button></footer>
+</dialog>
 
 <script>
 (function () {
@@ -166,7 +194,7 @@
     skin: 'buckholt', preset: 'Buckholt (default)',
     primary: '#1748d0', secondary: '#5731d6', tertiary: '#db1256', quaternary: '#0e80a4', danger: '#d7050c',
     nh: 0, ns: 0, font: '', root: 16, ts: 1, bw: 300, lh: 1.5,
-    rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: ''
+    rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: '', extra: ''
   };
 
   var FONTS = [
@@ -302,6 +330,13 @@
     if (raw.length) lines.push('  /* raw overrides */'); lines = lines.concat(raw);
     return lines.length ? ':root:root, [data-bs-theme=buckholt]:root {\n' + lines.join('\n') + '\n}\n' : '';
   }
+  function extraCss(s) { return (s.extra || '').trim() ? (s.extra.trim() + '\n') : ''; }
+  function fullCss(s) {
+    var t = css(s), x = extraCss(s), out = '';
+    if (t) out += '/* Design tokens */\n' + t;
+    if (x) out += (out ? '\n' : '') + '/* CSS outside the tokens */\n' + x;
+    return out;
+  }
 
   /* ---------- state + UI ---------- */
   var S = Object.assign({}, DEFAULTS);
@@ -316,7 +351,7 @@
   function sync() {
     COLOURS.forEach(function (c) { $(c).value = S[c]; $(c + '_t').value = S[c]; });
     Object.keys(RANGES).forEach(function (r) { $(r).value = S[r]; $('o_' + (r === 'nh' ? 'nh' : r === 'ns' ? 'ns' : r === 'root' ? 'root' : r)).textContent = (+S[r]).toFixed(RANGES[r][1]) + RANGES[r][0]; });
-    $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw;
+    $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw; $('extra').value = S.extra;
     var fi = FONTS.findIndex(function (f) { return f[0] === S.font; }); $('font').value = fi < 0 ? 0 : fi;
     var p = ramp(S.primary), n = neutrals(S.nh, S.ns);
     $('sw_primary').innerHTML = Object.keys(p).map(function (k) { return '<i style="background:' + p[k] + '" title="primary-' + k + ' ' + p[k] + '"></i>'; }).join('');
@@ -331,7 +366,7 @@
     l.href = 'https://fonts.googleapis.com/css2?family=' + f[2] + '&display=swap'; doc.head.appendChild(l);
   }
   function apply() {
-    var text = css(S); $('out').value = text || '/* no overrides: plain Buckholt */';
+    var text = fullCss(S);
     try {
       var doc = frame.contentDocument; if (!doc || !doc.head) return;
       var el = doc.getElementById('brand-lab-style');
@@ -339,7 +374,7 @@
       doc.head.appendChild(el);                       /* keep it last so it wins */
       el.textContent = text; loadFont(doc);
       if (S.skin === 'mobius') doc.documentElement.setAttribute('data-skin', 'mobius'); else doc.documentElement.removeAttribute('data-skin');
-    } catch (e) { $('out').value = 'Cannot reach the frame. Serve this folder over http (not file://).\n' + e; }
+    } catch (e) { console.error('Cannot reach the frame. Serve this folder over http (not file://).', e); }
     try { localStorage.setItem('brand-lab', JSON.stringify(S)); } catch (e) {}
   }
   function set(k, v) { S[k] = v; sync(); apply(); }
@@ -351,12 +386,33 @@
   Object.keys(RANGES).forEach(function (r) { $(r).addEventListener('input', function () { set(r, +this.value); }); });
   $('pill').addEventListener('change', function () { set('pill', this.checked); });
   $('font').addEventListener('change', function () { set('font', FONTS[this.value][0]); });
+  $('extra').addEventListener('input', function () { S.extra = this.value; apply(); });
   $('raw').addEventListener('input', function () { S.raw = this.value; apply(); });
   $('preset').addEventListener('change', function () { S = Object.assign({}, DEFAULTS, PRESETS[this.value], { preset: this.value }); sync(); apply(); });
   $('reset').addEventListener('click', function () { S = Object.assign({}, DEFAULTS); sync(); apply(); });
-  $('copy').addEventListener('click', function () { navigator.clipboard.writeText(css(S)); this.textContent = 'Copied'; var b = this; setTimeout(function () { b.textContent = 'Copy CSS'; }, 1200); });
+  function countRules(t) { return (t.match(/{/g) || []).length; }
+  function openCss() {
+    var t = css(S), x = extraCss(S), n = t ? t.split('\n').filter(function (l) { return /^\s+--/.test(l); }).length : 0;
+    var preset = $('preset').value;
+    $('cssmeta').textContent = preset;
+    $('ntok').textContent = '(' + n + ' ' + (n === 1 ? 'token' : 'tokens') + ')';
+    $('nextra').textContent = x ? '(' + countRules(x) + ' ' + (countRules(x) === 1 ? 'rule' : 'rules') + ')' : '(none)';
+    $('tokcss').textContent = t || '/* no token overrides: plain Buckholt */';
+    $('extracss').textContent = x || '/* none */';
+    $('cssdlg').showModal();
+  }
+  $('view').addEventListener('click', openCss);
+  $('cssclose').addEventListener('click', function () { $('cssdlg').close(); });
+  $('cssdlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  $('csscopy').addEventListener('click', function () {
+    var b = this; navigator.clipboard.writeText(fullCss(S) || '/* plain Buckholt */');
+    b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy CSS'; }, 1200);
+  });
+  $('cssdl').addEventListener('click', function () {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullCss(S)], { type: 'text/css' })); a.download = 'brand.css'; a.click();
+  });
   $('dl').addEventListener('click', function () {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([css(S)], { type: 'text/css' })); a.download = 'brand-tokens.css'; a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullCss(S)], { type: 'text/css' })); a.download = 'brand.css'; a.click();
   });
   $('width').addEventListener('change', function () { frame.style.width = this.value; });
 
