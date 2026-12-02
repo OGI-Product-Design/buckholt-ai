@@ -36,7 +36,7 @@ function renderLists() {
     const b = baseOf(n), lk = lockedList(n);
     const upd = fn => { fn(); saveLists(); render(); };
     const rows = l.items.map((it, i) => h("tr", null,
-      h("td", null, h("div", { class: "response text-input" }, h("input", { class: "form-control sb-mono", value: it.id, maxlength: 8, "aria-label": `ID of item ${i + 1}`, disabled: lk, "data-fk": `li-id-${i}`, onchange: e => upd(() => { const old = it.id; it.id = e.target.value.trim().toUpperCase(); if (l.link.defaultId === old) l.link.defaultId = it.id; }) }))),
+      h("td", null, h("div", { class: "response text-input" }, h("input", { class: "form-control", value: it.id, maxlength: 8, "aria-label": `ID of item ${i + 1}`, disabled: lk, "data-fk": `li-id-${i}`, onchange: e => upd(() => { const old = it.id; it.id = e.target.value.trim().toUpperCase(); if (l.link.defaultId === old) l.link.defaultId = it.id; }) }))),
       h("td", null, h("div", { class: "response text-input" }, h("input", { class: "form-control", value: it.text, maxlength: 255, "aria-label": `Text of item ${i + 1}`, disabled: lk, "data-fk": `li-tx-${i}`, onchange: e => upd(() => { it.text = e.target.value; }) }))),
       h("td", { class: "col-fit" }, h("div", { class: "form-check" }, h("input", { class: "form-check-input", type: "radio", name: "ldef", checked: l.link.defaultId === it.id, disabled: lk, "aria-label": `Make ${it.id} the default`, onchange: () => upd(() => { l.link.defaultId = it.id; }) }))),
       h("td", { class: "col-fit" }, h("div", { class: "form-check" }, h("input", { class: "form-check-input", type: "checkbox", checked: it.abi, disabled: lk, "aria-label": `${it.id} is an ABI value`, onchange: e => upd(() => { it.abi = e.target.checked; }) }))),
@@ -111,7 +111,8 @@ function doRename(l, name) {
 function deleteList(l) {
   const use = listUsage().get(l.name) || [];
   if (use.length) { toast(`${l.name} is still used by ${plural(use.length, "field")}. Change those first.`, { kind: "warning" }); return; }
-  S.lists.delete(l.name); S.lcur = null; saveLists(); render(); toast(`Deleted ${l.name}`);
+  confirmDanger({ title: `Delete ${l.name}?`, action: "Delete list table", body: `Its ${plural(l.items.length, "item")} and SQL are deleted. It isn't used by any field and isn't live yet.`,
+    onconfirm: () => { S.lists.delete(l.name); S.lcur = null; saveLists(); render(); toast(`Deleted ${l.name}`); } });
 }
 function downloadAllSql() {
   const defined = [...S.lists.values()].filter(l => l.items.length || l.isNew);

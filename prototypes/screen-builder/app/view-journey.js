@@ -269,7 +269,7 @@ function postScreen(kind, n) {
       C.items.length ? table(["Question", "Type", "Reference", ["Required", "col-fit"], ["", "col-fit"]], C.items.map((it, i) => h("tr", null,
         h("td", null, h("div", { class: "response text-input" }, h("input", { class: "form-control", value: it.label, "aria-label": "Question", onchange: e => postMut(() => { it.label = e.target.value; }) }))),
         h("td", null, selectInput(null, [["text", "Text"], ["tick", "Tick box"], ["yesno", "Yes/No"]], { value: it.type, ariaLabel: "Type", onchange: v => postMut(() => { it.type = v; }) })),
-        h("td", null, h("div", { class: "response text-input" }, h("input", { class: "form-control sb-mono", value: it.key, "aria-label": "Reference", onchange: e => postMut(() => { it.key = e.target.value.trim() || it.key; }) }))),
+        h("td", null, h("div", { class: "response text-input" }, h("input", { class: "form-control", value: it.key, "aria-label": "Reference", onchange: e => postMut(() => { it.key = e.target.value.trim() || it.key; }) }))),
         h("td", { class: "col-fit" }, h("div", { class: "form-check" }, h("input", { class: "form-check-input", type: "checkbox", checked: it.required, "aria-label": `${it.label} is required`, onchange: e => postMut(() => { it.required = e.target.checked; }) }))),
         h("td", { class: "col-fit cell-data-right" }, delRow(`Remove ${it.label}`, () => postMut(() => C.items.splice(i, 1)))))), { label: "Checklist questions" }) : null,
       buttonSet(btn("Add checklist question", { icon: "fa-regular fa-plus", onclick: () => postMut(() => C.items.push({ id: pid(), label: "Documents checked", type: "tick", key: "documentsChecked" + (C.items.length + 1), required: true })) })))];

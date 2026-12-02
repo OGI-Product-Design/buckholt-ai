@@ -47,8 +47,21 @@ function rebuildJourney() {
 function save() {
   clearTimeout(save.t);
   save.t = setTimeout(() => {
+    recentTouch();
     try { localStorage.setItem(STORE, JSON.stringify(S.D ? { D: S.D, lists: [...S.lists.values()], db: S.db, jexcluded: [...S.jexcluded], unsaved: S.unsaved } : { closed: true })); } catch (e) { /* storage unavailable: this tab only */ }
   }, 250);
+}
+/* Recent projects: what the home page lists. Only the last session can be
+   reopened from the browser; others are reopened from their folder or Git. */
+const RECENT = "screenBuilder.recent";
+function recentList() { try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch (e) { return []; } }
+function recentTouch() {
+  if (!S.D || !S.gen) return;
+  const P = S.D.project, live = S.D.objects.filter(o => !o.deleted);
+  const row = { name: P.name, description: P.description || "", version: S.gen.version, base: P.baseVersion, objects: live.length,
+    questions: live.reduce((n, o) => n + o.props.filter(p => !p.deletedIn && p.type !== "info").length, 0), errors: projectErrors().length,
+    kind: (P.source || {}).kind || "local", at: new Date().toISOString() };
+  try { localStorage.setItem(RECENT, JSON.stringify([row, ...recentList().filter(r => r.name !== P.name)].slice(0, 6))); } catch (e) {}
 }
 function loadSaved() {
   try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); return s && s.D && s.D.v === 2 ? s : null; } catch (e) { return null; }
@@ -68,11 +81,14 @@ function activate(D, lists, note, noAsk) {
 }
 function closeProject() {
   if (!S.D) return;
-  confirmDiscard("close", () => {
-    const name = S.D.project.name;
+  const name = S.D.project.name;
+  confirmDanger({ title: `Close ${name}?`, action: "Close project", icon: "fa-regular fa-xmark",
+    body: S.unsaved ? [`${name} has changes you haven't downloaded. Closing removes them from this browser and they can't be recovered.`, "Save the domain or download the project first if you want to keep them."]
+      : [`${name} closes and is removed from this browser. Open it again from its folder or Git.`],
+    onconfirm: () => {
     Object.assign(S, { D: null, gen: null, lists: new Map(), jexcluded: new Set(), ja: {}, jc: null, jstep: -1, screens: new Map(), proj: null, jb: null, unsaved: false, view: "domain" });
     save(); render(); toast(`Closed ${name}`);
-  });
+  } });
 }
 function loadSample() {
   confirmDiscard("open another project", () => {

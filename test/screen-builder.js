@@ -31,11 +31,14 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
   {
     const p = await open(browser, ROOT);
     is('start: title', await p.title(), 'Screen Builder');
-    is('start: one h1', await p.$$eval('h1', a => a.length), 1);
-    ok('start: prototype label in header', (await txt(p, '#sb-header')).includes('Prototype'));
-    ok('start: sidebar hidden with no project', await p.$eval('#sidebar', e => e.hidden));
-    for (const n of ['Create', 'Clone', 'Open']) ok(`start: ${n} action`, await p.getByRole('button', { name: n }).first().isVisible());
-    ok('start: Buckholt Versa-tiles', (await p.$$('.versatile')).length >= 6);
+    is('start: one h1 in the app', await p.$$eval('#main h1', a => a.length), 1);
+    ok('start: prototype label in the rail', (await txt(p, '#sb-rail')).includes('Prototype'));
+    ok('start: context panel hidden with no project', await p.$eval('#sb-panel', e => e.hidden));
+    is('start: rail has Home current', await p.$eval('.sb-rail-btn.is-current', e => e.innerText.trim()), 'Home');
+    ok('start: Design disabled with no project', await p.locator('.sb-rail-btn', { hasText: 'Design' }).isDisabled());
+    is('start: four quick actions', await p.$$eval('.sb-action', a => a.length), 4);
+    ok('start: recent projects table', (await txt(p, '#main')).includes('Recent projects'));
+    is('start: no monospace fonts outside file previews', await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.closest('pre') && /mono/i.test(getComputedStyle(e).fontFamily)).length), 0);
     is('start: no page errors', p.errors.join(' | '), '');
     await p.close();
   }
@@ -54,7 +57,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     ok('new: empty state offers Add object', await p.locator('#main').getByRole('button', { name: 'Add object' }).isVisible());
     await p.locator('#main').getByRole('button', { name: 'Add object' }).click(); await modalOpen(p);
     await p.getByLabel('Object name').fill('Item'); await p.keyboard.press('Enter'); await modalGone(p);
-    is('new: object heading', await txt(p, 'h1'), 'Item');
+    is('new: object heading', await txt(p, '#main h1'), 'Item');
     await p.getByRole('button', { name: 'Add question' }).click();
     await p.getByRole('menuitem', { name: 'Money' }).click();
     await p.waitForSelector('#p-label');
@@ -81,8 +84,8 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     ok('lock: banner shown', (await txt(p, '#main')).includes('New version 9'));
     ok('lock: existing question settings frozen', await p.evaluate(() => { S.dsel.prop = S.D.objects[0].props[0].id; S.dtab = 'props'; render(); return [...document.querySelectorAll('#sb-insp-body input, #sb-insp-body textarea')].every(x => x.disabled); }));
     await p.evaluate(() => { setLock(false); S.dsel.prop = null; render(); });
-    is('sample: 14 objects in the outline', await p.$$eval('#sidebar .sb-outline-btn', a => a.length), 14);
-    is('sample: Proposer selected first', await txt(p, 'h1'), 'Proposer Details');
+    is('sample: 14 objects in the outline', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 14);
+    is('sample: Proposer selected first', await txt(p, '#main h1'), 'Proposer Details');
     await p.getByRole('button', { name: /Membership Number/ }).first().click();
     is('select: question row pressed', await p.$eval('.sb-qbtn[aria-pressed=true]', e => e.innerText.split('\n')[0].trim().replace(' *', '')), 'Membership Number');
     is('select: inspector shows the control', await p.$eval('#sb-insp-body code', e => e.textContent), 'txtMemberNumber');
@@ -96,6 +99,15 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     // remove an existing field = soft delete
     await p.evaluate(() => { const o = curObj(); S.dsel.prop = o.props.find(x => x.name === 'txtSecurityCode').id; render(); });
     await p.locator('#sb-insp-body').getByRole('button', { name: 'Remove field' }).click();
+    await modalOpen(p);
+    is('destructive: Remove field asks first', await p.$eval('.modal h3', e => e.textContent), 'Remove “Security Code”?');
+    is('destructive: Cancel is Ghost, action is Primary danger', await p.$$eval('.modal-footer .btn', bs => bs.map(b => b.className.replace('btn ', '')).join('|')), 'btn-ghost|btn-primary btn-danger');
+    is('destructive: action label matches the button that opened it', await p.$eval('.modal-footer .btn-danger', b => b.innerText.trim()), 'Remove field');
+    await p.locator('.modal').getByRole('button', { name: 'Cancel' }).click(); await modalGone(p);
+    is('destructive: Cancel changes nothing', await p.evaluate(() => curObj().props.find(x => x.name === 'txtSecurityCode').deletedIn), 'null');
+    ok('destructive: focus returns to Remove field', await p.evaluate(() => document.activeElement && document.activeElement.innerText.trim() === 'Remove field'));
+    await p.locator('#sb-insp-body').getByRole('button', { name: 'Remove field' }).click(); await modalOpen(p);
+    await p.locator('.modal').getByRole('button', { name: 'Remove field' }).click(); await modalGone(p);
     is('remove: soft-deleted for the next version', await p.evaluate(() => curObj().props.find(x => x.name === 'txtSecurityCode').deletedIn), 'next');
     is('remove: version goes to 9', await p.evaluate(() => S.gen.version), 9);
     ok('remove: header shows v8 → v9', (await txt(p, '#sb-header')).includes('v8 → v9'));
@@ -107,33 +119,43 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.keyboard.press('Escape'); await modalGone(p);
     // object editor and checks
     await p.getByRole('tab', { name: 'Questions' }).click();
-    await p.click('#sidebar .sb-outline-btn >> nth=1');
-    is('object: child selected', await txt(p, 'h1'), 'Additional Proposer');
+    await p.click('#sb-panel .sb-outline-btn >> nth=1');
+    is('object: child selected', await txt(p, '#main h1'), 'Additional Proposer');
     ok('object: relationship shown', (await txt(p, '#sb-insp-body')).includes('Appears as'));
     await p.getByRole('tab', { name: /Checks/ }).click();
     ok('checks: tab renders', (await p.$$('#sb-insp-body .sb-check, #sb-insp-body .alert')).length > 0);
+    await p.getByRole('button', { name: 'Project' }).click();
+    const items = await p.$$eval('.dropdown-menu.show .menu-item', a => a.map(b => [b.innerText.trim(), b.classList.contains('menu-item-danger')]));
+    is('menu: Close project is last', items[items.length - 1][0], 'Close project');
+    ok('menu: Close project has the danger treatment', items[items.length - 1][1]);
+    is('menu: no other item is danger', items.filter(i => i[1]).length, 1);
+    ok('menu: divider before Close project', await p.$eval('.dropdown-menu.show .menu-body', ul => ul.lastElementChild.previousElementSibling.querySelector('hr.menu-divider') !== null));
+    await p.getByRole('menuitem', { name: 'Close project' }).click(); await modalOpen(p);
+    ok('menu: Close project asks first and names unsaved changes', (await txt(p, '.modal')).includes("changes you haven't downloaded"));
+    await p.locator('.modal').getByRole('button', { name: 'Cancel' }).click(); await modalGone(p);
+    ok('menu: Cancel keeps the project open', await p.evaluate(() => !!S.D));
     is('design: no page errors', p.errors.join(' | '), '');
 
     /* ---- Lists ---- */
-    await p.getByRole('tab', { name: 'Lists' }).click();
-    is('lists: heading', await txt(p, 'h1'), 'LIST_COUNTRY');
-    is('lists: 19 list tables', await p.$$eval('#sidebar .sb-outline-btn', a => a.length), 19);
+    await p.locator('.sb-rail-btn', { hasText: 'Lists' }).click();
+    is('lists: heading', await txt(p, '#main h1'), 'LIST_COUNTRY');
+    is('lists: 19 list tables', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 19);
     await p.getByRole('button', { name: 'New list' }).first().click(); await modalOpen(p);
     await p.getByLabel('List table name').fill('LIST_HFISLAND_PETS'); await p.locator('.modal').getByRole('button', { name: 'Save' }).click(); await modalGone(p);
-    is('lists: new list selected', await txt(p, 'h1'), 'LIST_HFISLAND_PETS');
+    is('lists: new list selected', await txt(p, '#main h1'), 'LIST_HFISLAND_PETS');
     await p.getByLabel('Paste several items').fill('DOG00001,Dog\nCat');
     await p.getByRole('button', { name: 'Add pasted items' }).click();
     is('lists: two items', await p.evaluate(() => S.lists.get('LIST_HFISLAND_PETS').items.length), 2);
     ok('lists: SQL generated', (await txt(p, 'pre.sb-pre')).includes("MERGE [dbo].[LIST_HFISLAND_PETS]"));
     await p.getByLabel('Filter list tables').fill('PETS');
-    is('lists: filter', await p.$$eval('#sidebar .sb-outline-btn', a => a.length), 1);
+    is('lists: filter', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 1);
     is('lists: no page errors', p.errors.join(' | '), '');
 
     /* ---- Journey ---- */
-    await p.getByRole('tab', { name: 'Journey' }).click();
-    is('journey: starts on Client details', await txt(p, 'h1'), 'Client details');
+    await p.locator('.sb-rail-btn', { hasText: 'Journey' }).click();
+    is('journey: starts on Client details', await txt(p, '#main h1'), 'Client details');
     await p.getByRole('button', { name: 'Next' }).click();
-    is('journey: step 1', await txt(p, 'h1'), 'Proposer Details');
+    is('journey: step 1', await txt(p, '#main h1'), 'Proposer Details');
     await p.getByRole('button', { name: 'Continue' }).click();
     ok('journey: required questions block Continue', (await txt(p, '#main')).includes('highlighted questions to continue'));
     ok('journey: errors marked on fields', (await p.$$('.is-invalid')).length > 0);
@@ -147,13 +169,13 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const dl = p.waitForEvent('download');
     await p.getByRole('button', { name: 'Download journey JSON' }).click();
     is('journey: download name', (await dl).suggestedFilename(), 'HFISLAND_journey.json');
-    await p.locator('#sidebar').getByRole('button', { name: /Quote summary/ }).click();
-    is('journey: quote summary', await txt(p, 'h1'), 'Quote summary');
-    await p.locator('#sidebar').getByRole('button', { name: /Checklist/ }).click();
-    is('journey: checklist config', await txt(p, 'h1'), 'Checklist');
+    await p.locator('#sb-panel').getByRole('button', { name: /Quote summary/ }).click();
+    is('journey: quote summary', await txt(p, '#main h1'), 'Quote summary');
+    await p.locator('#sb-panel').getByRole('button', { name: /Checklist/ }).click();
+    is('journey: checklist config', await txt(p, '#main h1'), 'Checklist');
     await p.getByRole('button', { name: 'Add checklist question' }).click();
     is('journey: checklist JSON updated', await p.evaluate(() => S.jb.product.Checklist.Questions.length), 2);
-    await p.locator('#sidebar input[type=checkbox]').nth(3).uncheck(); await p.waitForTimeout(100);
+    await p.locator('#sb-panel input[type=checkbox]').nth(3).uncheck(); await p.waitForTimeout(100);
     is('journey: unticked step left out', await p.evaluate(() => S.jb.perScreen.length), 5);
     is('journey: no page errors', p.errors.join(' | '), '');
 
@@ -188,14 +210,29 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.waitForTimeout(400);
     await p.goto(ROOT); await p.waitForFunction(() => document.querySelector('#main').children.length > 0);
     ok('resume: offered on the start page', (await p.innerText('#main')).includes('Resume HFISLAND'));
-    await p.locator('#main').getByRole('button', { name: 'Resume HFISLAND' }).click();
-    is('resume: edit kept', await p.innerText('h1'), 'Renamed proposer');
+    ok('resume: listed in recent projects', (await p.innerText('#main table')).includes('HFISLAND'));
+    await p.locator('#main').getByRole('button', { name: 'Resume HFISLAND' }).first().click();
+    is('resume: edit kept', await p.innerText('#main h1'), 'Renamed proposer');
     is('resume: no page errors', p.errors.join(' | '), '');
     await context.close();
   }
 
   /* ---- Accessibility basics and narrow widths ---- */
-  for (const w of [1920, 1280, 768, 375]) {
+  /* ---- Minimum window width ---- */
+  for (const [w, small] of [[1024, false], [1023, true], [768, true], [375, true]]) {
+    const p = await open(browser, ROOT + '?sample=hfisland', { width: w, height: 800 });
+    is(`width ${w}: ${small ? 'asks for a wider window' : 'shows the app'}`, await p.isVisible('.sb-too-small'), small);
+    is(`width ${w}: app ${small ? 'hidden' : 'visible'}`, await p.isVisible('.sb-app'), !small);
+    if (small) {
+      is(`width ${w}: one heading, the message`, await p.$$eval('h1', hs => hs.filter(x => x.offsetParent).map(x => x.textContent).join()), 'Make your window wider');
+      await p.setViewportSize({ width: 1280, height: 800 });
+      ok(`width ${w}: widening brings the app back, still open`, await p.isVisible('.sb-app') && (await p.innerText('#sb-header')).includes('HFISLAND'));
+    }
+    is(`width ${w}: no page errors`, p.errors.join(' | '), '');
+    await p.close();
+  }
+
+  for (const w of [1920, 1280, 1024]) {
     const p = await open(browser, ROOT + '?sample=hfisland', { width: w, height: 900 });
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(`width ${w}: no page-level horizontal scroll`, over <= 0);

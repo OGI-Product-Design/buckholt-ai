@@ -2,6 +2,10 @@
    object's sections and questions in the middle, an inspector on the right. */
 
 const TYPE_LABEL = k => Domain.TYPES[k].label.replace(" (list table)", "");
+/* One icon and expressive tone per question type, so a section scans at a glance. */
+const TYPE_ICON = { text: ["fa-regular fa-input-text", ""], number: ["fa-regular fa-hashtag", ""], money: ["fa-regular fa-sterling-sign", "quaternary"], date: ["fa-regular fa-calendar-day", "quaternary"],
+  yesno: ["fa-regular fa-toggle-on", "secondary"], tick: ["fa-regular fa-square-check", "secondary"], choice: ["fa-regular fa-list", "tertiary"], info: ["fa-regular fa-circle-info", ""] };
+const typeIcon = (t, size) => { const [ic, tone] = TYPE_ICON[t] || TYPE_ICON.text; return h("div", { class: `icon-block icon-block-${size || "sm"} expressive-light${tone ? " expressive-" + tone : ""}`, "aria-hidden": "true" }, h("i", { class: ic })); };
 const sevStatus = { error: "error", warning: "warning", note: "info" };
 
 /* ---------- sidebar: object outline ---------- */
@@ -54,6 +58,10 @@ function renderDomain() {
       lockedObj(o) ? tag("Locked", { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null,
       errs ? tag(plural(errs, "error"), { sm: true, status: "error" }) : tag("Passes checks", { sm: true, status: "success" }))],
       { level: "h1", size: "headline-03", eyebrow: `${o.name} · ${o.file} · ${relLabel(o)}` }),
+    h("div", { class: "grid key-value-grid", style: "--columns: 4;" }, [
+      ["Questions", o.props.filter(p => !p.deletedIn && p.type !== "info").length], ["Sections", o.sections.length],
+      ["Repeating lists", o.lists.length], ["Database changes", o.props.filter(p => (!p.created && !p.deletedIn && p.type !== "info") || p.deletedIn === "next").length]]
+      .map(([k, v]) => h("div", { class: "key-value-item" }, h("div", { class: "key-value key-value-stacked" }, h("span", { class: "key" }, k), h("span", { class: "value headline-01" }, String(v)))))),
     isLocked() ? alertBox("warning", `New version ${S.D.lock.base + 1}`, `Everything from version ${S.D.lock.base} is locked. You can add new questions, and new list tables for them.`, [btn("Change", { size: "sm", onclick: askVersionMode })]) : null,
     tabs([["questions", "Questions"], ["screen", "Generated screen"]], S.dview, v => { S.dview = v; render(); }, { label: "Object view", prefix: "dview" }));
   const content = S.dview === "screen" ? generatedScreen(o) : questionsPane(o);
@@ -74,7 +82,7 @@ function questionsPane(o) {
         iconBtn("fa-regular fa-pencil", `Rename ${s.title}`, () => renameSection(o, s), { disabled: locked, extra: "btn-sm" }),
         iconBtn("fa-regular fa-arrow-up", `Move ${s.title} up`, () => dmut(() => o.sections.splice(si - 1, 0, o.sections.splice(si, 1)[0])), { disabled: si === 0 || locked, extra: "btn-sm" }),
         iconBtn("fa-regular fa-arrow-down", `Move ${s.title} down`, () => dmut(() => o.sections.splice(si + 1, 0, o.sections.splice(si, 1)[0])), { disabled: si === o.sections.length - 1 || locked, extra: "btn-sm" }),
-        iconBtn("fa-regular fa-trash-can", empty ? `Delete ${s.title}` : "Only an empty section can be deleted", () => dmut(() => o.sections.splice(si, 1)), { disabled: !empty || o.sections.length < 2 || locked, danger: true, extra: "btn-sm" }))],
+        iconBtn("fa-regular fa-trash-can", empty ? `Delete ${s.title}` : "Only an empty section can be deleted", () => confirmDanger({ title: `Delete ${s.title}?`, action: "Delete section", body: "The section is empty, so nothing else changes.", onconfirm: () => dmut(() => o.sections.splice(si, 1)) }), { disabled: !empty || o.sections.length < 2 || locked, danger: true, extra: "btn-sm" }))],
         { size: "title-02", id: sid, level: "h2",
           body: [s.showWhen.length ? ruleLine(`Shown when ${condText(o, s.showWhen)}`) : null, locked ? tagSet(tag("Locked", { sm: true, status: "warning", icon: "fa-solid fa-lock" })) : null].filter(Boolean) }),
       props.length || lists.length || searches.length ? h("ul", { class: "list list-unstyled sb-qlist", "aria-label": `Questions in ${s.title}` },
@@ -98,8 +106,9 @@ function questionRow(o, s, p) {
   const on = S.dsel.prop === p.id;
   const lk = lockedProp(p);
   return h("li", { class: "sb-qrow" + (on ? " is-current" : "") + (p.deletedIn ? " is-removed" : "") },
-    h("button", { type: "button", class: "sb-qmain sb-qbtn", "aria-pressed": String(on), "data-fk": "q-" + p.id, onclick: () => { S.dsel.prop = p.id; S.dtab = "props"; render(); } },
-      h("span", { class: "label-02" }, p.label || "(no question text)", p.required ? h("span", { class: "sb-req", "aria-label": "required" }, " *") : null),
+    h("button", { type: "button", class: "sb-qmain sb-qbtn", "data-type": p.type, "aria-pressed": String(on), "data-fk": "q-" + p.id, onclick: () => { S.dsel.prop = p.id; S.dtab = "props"; render(); } },
+      typeIcon(p.type),
+      h("span", { class: "label-02 sb-qlabel" }, p.label || "(no question text)", p.required ? h("span", { class: "sb-req", "aria-label": "required" }, " *") : null),
       tagSet(tag(TYPE_LABEL(p.type), { sm: true }),
         p.column ? h("code", { class: "sb-code" }, p.column) : null, p.list ? h("code", { class: "sb-code" }, p.list) : null,
         p.hidden ? tag("Hidden on load", { sm: true }) : null,
@@ -230,8 +239,8 @@ function questionEditor(o, p) {
   out.push(h("div", { class: "sb-danger-zone" }, buttonSet(btn(removable ? "Remove field" : "Delete question", { danger: true, icon: "fa-regular fa-trash-can", onclick: () => {
     const deps = o.props.filter(x => x.showWhen.some(c => c.prop === p.name) && !x.deletedIn).length + o.sections.filter(s => s.showWhen.some(c => c.prop === p.name)).length;
     if (deps) { toast(`${deps} other question${deps > 1 ? "s depend" : " depends"} on this one. Remove those rules first.`, { kind: "warning" }); return; }
-    if (!removable) dmut(() => { o.props.splice(o.props.indexOf(p), 1); S.dsel.prop = null; });
-    else dmut(() => { p.deletedIn = "next"; });
+    if (!removable) confirmDanger({ title: `Delete “${p.label}”?`, action: "Delete question", body: "It isn't in the database yet, so it's deleted outright.", onconfirm: () => dmut(() => { o.props.splice(o.props.indexOf(p), 1); S.dsel.prop = null; }) });
+    else confirmDanger({ title: `Remove “${p.label}”?`, action: "Remove field", body: [`It comes off the screen and is marked deleted in the schema for version ${S.gen.version}. The column stays in the database.`, "You can restore it until you build."], onconfirm: () => dmut(() => { p.deletedIn = "next"; }) });
   } })), removable ? h("small", { class: "form-helper" }, "Existing fields are soft-deleted: marked deleted in the .tsd, never dropped from the database.") : null));
   return out;
 }
@@ -263,7 +272,10 @@ function objectEditor(o) {
   const hasKids = S.D.objects.some(x => x.parent === o.file && !x.deleted);
   out.push(h("div", { class: "sb-danger-zone" },
     o.deleted ? buttonSet(btn("Restore object", { onclick: () => dmut(() => { o.deleted = false; }) }))
-      : buttonSet(btn(o.isNew ? "Delete object" : "Remove object", { danger: true, icon: "fa-regular fa-trash-can", disabled: hasKids, onclick: () => dmut(() => { removeParentList(o); if (o.isNew) S.D.objects.splice(S.D.objects.indexOf(o), 1); else o.deleted = true; S.dsel = { obj: (S.D.objects.find(x => !x.deleted) || {}).id, prop: null }; }) })),
+      : buttonSet(btn(o.isNew ? "Delete object" : "Remove object", { danger: true, icon: "fa-regular fa-trash-can", disabled: hasKids, onclick: () => confirmDanger({
+        title: `${o.isNew ? "Delete" : "Remove"} ${o.title || o.name}?`, action: o.isNew ? "Delete object" : "Remove object",
+        body: o.isNew ? `Nothing is live yet, so ${o.file} and its ${plural(o.props.filter(p => p.type !== "info").length, "question")} are deleted outright.` : [`${o.file} is marked deleted in the project and schema for version ${S.gen.version}. Its table stays in the database.`, "You can restore it until you build."],
+        onconfirm: () => dmut(() => { removeParentList(o); if (o.isNew) S.D.objects.splice(S.D.objects.indexOf(o), 1); else o.deleted = true; S.dsel = { obj: (S.D.objects.find(x => !x.deleted) || {}).id, prop: null }; }) }) })),
     h("small", { class: "form-helper" }, hasKids ? "Move or remove its child objects first." : o.isNew ? "Nothing is live yet, so it is deleted outright." : "Marked deleted in the project and schema, never dropped.")));
   return out;
 }

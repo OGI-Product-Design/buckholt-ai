@@ -3,10 +3,32 @@
 > **Not Buckholt.** Application work built *with* Buckholt. Nothing here is
 > design-system guidance; see [`../README.md`](../README.md).
 
-**Status: draft, not reviewed.** Built 2 December 2026.
+**Status: draft, not reviewed.** Built 2 December 2026. Revised the same day after Laurence's feedback ("a bit boring", "doesn't feel like an application", "strange fonts"): see Revision 2.
 
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
+
+## Revision 2
+
+| Feedback | Change |
+| --- | --- |
+| Doesn't feel like an application | Layout `layout-01`: a dark navigation rail (Home, Design, Lists, Journey) runs the full height, with a slim top bar holding a Buckholt Breadcrumb, the version and status Tags, Project and Build. Each view keeps its own context panel beside the rail |
+| The homepage is agricultural | New Home: a hero with a greeting and the next action (Continue, Resume or New project), four Clickable cards with expressive Icon blocks, a Recent projects Table kept in this browser, and a "From idea to Mobius" strip showing the four stages and the files each writes |
+| A bit boring | Each question has an Icon block for its type, tinted by type. Each object opens with a Key-value grid of questions, sections, repeating lists and database changes. Section cards and the inspector use the `--shadow-xs` token instead of a border |
+| Strange fonts | Removed every monospace font. Control names, columns and list tables use Buckholt's type, set apart by weight and a light tint. The only exception is the read-only file previews (SQL, JSON, `.tst`), which are code |
+
+### Minimum window width
+
+Below 1024px wide, the app is replaced by a Card asking for a wider window ("Make your window wider"), with the catalogue's Expand icon in an Icon block. The workspace doesn't adapt well to narrow screens, so this is clearer than a broken layout. It's CSS only: the app stays in the page with its state, hidden so it can't be read out or focused, and comes straight back when the window is widened. 1024px is the narrowest width the three-column Design view was checked at.
+
+### Destructive actions
+
+Following Buckholt's Menu ("use `.menu-item-danger` only for significant or destructive actions") and the Common actions pattern (destructive actions use the documented danger treatment and make the consequence clear):
+
+- **In a Menu:** Close project is the Project menu's only `menu-item-danger`, last, after a `menu-divider`. Buckholt documents this as a danger *hover*, so it is red on hover and focus, not at rest.
+- **Every destructive action confirms first in a Modal.** The heading is a question naming the thing ("Remove “Security Code”?"), the body says what happens and whether it can be undone, and the footer has Cancel (Ghost) then the action as a Primary danger Button with the same label as the control that opened it. It carries the Bin icon when it deletes. Cancel puts focus back on that control.
+- **Covered:** Close project (it names unsaved changes when there are any), Delete question, Remove field, Delete or Remove object, Delete section, Delete list table, and Discard and continue when opening another project over unsaved work.
+- **Not confirmed:** removing a row the user has just added and can add straight back (a list item, a rule condition, a telephone number). These keep the Ghost danger icon button.
 
 ## Sources
 
@@ -72,7 +94,7 @@ screen-builder/
     ├── ui.js               Buckholt component builders (one per component used)
     ├── store.js            state, persistence, checks and rules (lifted logic, re-wired)
     ├── main.js             header, view switching, render, boot
-    ├── view-start.js       start page
+    ├── view-home.js        home
     ├── view-domain.js      Design: objects, sections, questions, inspector
     ├── view-lists.js       Lists: list tables, items, SQL
     ├── view-journey.js     Journey: preview, platform screens, after the quote
@@ -127,14 +149,17 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 
 | # | Gap | Built as | Kind |
 | --- | --- | --- | --- |
-| 1 | No product header | `sb-header`: lockup, project, view Tabs, actions | System gap |
+| 1 | No application chrome (navigation rail, top bar) | `sb-rail` in `--expressive-rich`, `sb-header` with a Buckholt Breadcrumb | System gap |
 | 2 | No tree or navigation list for an outline | `sb-outline`: a Buckholt unstyled List of buttons, depth by indent | System gap |
 | 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
 | 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
 | 5 | No code or file preview | `sb-pre` | System gap |
 | 6 | No stepper | Progress plus the step list in the sidebar | Covered by existing components |
 | 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
-| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-grid-2` (lockup), `fa-folder-open`, `fa-arrow-turn-down-right` | Used as Font Awesome icons; the first three are proposals | Proposal for review |
+| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey), the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
+| 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |
+| 10 | Hero background | A gradient of three expressive pale tokens | Product-specific |
+| 11 | No minimum-width message | `sb-too-small`: a Card with Text block and Icon block, shown by media query | Product-specific |
 
 ## Open questions
 
@@ -150,7 +175,7 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 ## Assumptions
 
 - ASM-01: Mariusz and Camille's step list (SRC-01, 20:07) matches Joe's HTML. Not seen; unavailable.
-- ASM-02: Desktop is the main use; narrow widths work but aren't designed for.
+- ASM-02: Desktop only. Below 1024px the app asks for a wider window.
 
 ## Files needed to test with Joe's line of business
 
@@ -187,8 +212,9 @@ The browser suite follows [`../../test/README.md`](../../test/README.md)
 naming a question, focus after an edit, the version lock, reordering, soft
 delete and versioning, the generated screen, Lists, the journey (validation,
 rules, JSON, after the quote, leaving a step out), the build and the mock
-commit, resuming a session, and at four widths: no horizontal scroll, named
-buttons, labels with controls, unique ids.
+commit, resuming a session, the minimum-width message at 1024, 1023, 768 and 375px, and at
+1920, 1280 and 1024px: no horizontal scroll, named buttons, labels with controls,
+unique ids.
 
 **Mocked**: Git, the build pipeline and the commit; Claude scan (only inside
 Claude); address lookup; premiums. Everything else, including every file

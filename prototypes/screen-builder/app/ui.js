@@ -56,7 +56,7 @@ function helperAndError(o) {
 }
 function textInput(label, o = {}) {
   const id = o.id || uid("ti");
-  const inp = h("input", { type: o.type || "text", class: "form-control" + (o.mono ? " sb-mono" : "") + (o.error ? " is-invalid" : ""), id, value: o.value ?? "", placeholder: o.placeholder, maxlength: o.maxLength, min: o.min, inputmode: o.inputmode, readonly: o.readonly, disabled: o.disabled, autocomplete: o.autocomplete || "off", "aria-describedby": o.describedby, spellcheck: o.mono ? "false" : null });
+  const inp = h("input", { type: o.type || "text", class: "form-control" + (o.error ? " is-invalid" : ""), id, value: o.value ?? "", placeholder: o.placeholder, maxlength: o.maxLength, min: o.min, inputmode: o.inputmode, readonly: o.readonly, disabled: o.disabled, autocomplete: o.autocomplete || "off", "aria-describedby": o.describedby, spellcheck: o.mono ? "false" : null });
   if (o.onchange) inp.addEventListener("change", e => o.onchange(e.target.value, e));
   if (o.oninput) inp.addEventListener("input", e => o.oninput(e.target.value, e));
   if (o.onenter) inp.addEventListener("keydown", e => { if (e.key === "Enter") o.onenter(e); });

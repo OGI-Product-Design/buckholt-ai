@@ -4,7 +4,7 @@
    a Buckholt token; no component is restyled here.
 
    Gaps built here:
-     1. Application header (Buckholt documents no product header)
+     1. Application chrome: navigation rail and top bar (Buckholt documents neither)
      2. Outline list for objects, list tables and journey steps (no tree/nav list)
      3. Selectable question rows (no selectable list row)
      4. Read-only drawing of a generated legacy .tst screen
@@ -15,21 +15,46 @@
 .sb-app { height: 100vh; min-height: 0; grid-template-rows: auto 1fr; grid-template-columns: auto minmax(0, 1fr); }
 .sb-main { overflow: auto; min-width: 0; background: var(--ui-background-02); }
 .sb-main:focus { outline: none; }
-.sb-sidebar { width: 18.5rem; overflow: hidden; display: flex; flex-direction: column; border-right: var(--border-width) solid var(--ui-border-02); background: var(--ui-background-01); }
-.sb-sidebar[hidden] { display: none; }
+.sb-sidebar { display: flex; min-height: 0; overflow: hidden; background: var(--ui-background-01); }
+.sb-panel { width: 18.5rem; display: flex; flex-direction: column; min-height: 0; border-right: var(--border-width) solid var(--ui-border-02); }
+.sb-panel[hidden] { display: none; }
 .sb-skip { position: absolute; z-index: 1100; left: 1rem; top: 0.5rem; }
 .sb-toasts { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1090; }
 
-/* Gap 1: application header */
-.sb-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 1.5rem; min-height: 4rem; background: var(--ui-background-01); border-bottom: var(--border-width) solid var(--ui-border-02); flex-wrap: wrap; }
-.sb-brand { display: flex; align-items: center; gap: 0.75rem; flex: none; }
-.sb-lockup { display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); text-decoration: none; }
-.sb-lockup:focus-visible { outline: 2px solid var(--focus-01); outline-offset: 2px; border-radius: var(--border-radius-sm); }
-.sb-project { display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex: 0 1 auto; padding-left: 1.5rem; border-left: var(--border-width) solid var(--ui-border-02); }
-.sb-project-name { display: flex; flex-direction: column; min-width: 0; }
-.sb-views { flex: 1 1 auto; min-width: 12rem; }
-.sb-views .tabs, .sb-views .tab-items { margin: 0; }
+/* Gap 1a: navigation rail. Dark, in the expressive rich token. */
+.sb-rail { width: 5.5rem; flex: none; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 1rem 0.5rem; background: var(--expressive-rich); color: var(--text-light); }
+.sb-rail-logo { display: block; border-radius: var(--border-radius-md); }
+.sb-rail-logo .icon-block { --icon-block-background: var(--expressive-deep); }
+.sb-rail-logo:focus-visible, .sb-rail-btn:focus-visible { outline: 2px solid var(--text-light); outline-offset: 2px; }
+.sb-rail-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; width: 100%; }
+.sb-rail-btn { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.625rem 0.25rem; border: 0; border-radius: var(--border-radius-md); background: transparent; color: rgba(255, 255, 255, 0.72); font-size: 0.75rem; line-height: 1rem; font-weight: 500; letter-spacing: 0.25px; }
+.sb-rail-btn i { font-size: 1.25rem; }
+.sb-rail-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: var(--text-light); }
+.sb-rail-btn.is-current { background: rgba(255, 255, 255, 0.14); color: var(--text-light); box-shadow: inset 3px 0 0 var(--text-light); }
+.sb-rail-btn:disabled { opacity: 0.4; cursor: default; }
+.sb-rail-badge { position: absolute; top: 0.25rem; right: 0.75rem; min-width: 1.125rem; height: 1.125rem; padding: 0 0.25rem; border-radius: var(--border-radius-full); background: var(--error-01); color: var(--text-light); font-size: 0.6875rem; line-height: 1.125rem; }
+.sb-rail-foot { margin-top: auto; }
+.sb-rail-proto { display: block; padding: 0.125rem 0.5rem; border-radius: var(--border-radius-full); background: rgba(255, 255, 255, 0.14); font-size: 0.6875rem; line-height: 1rem; font-weight: 500; }
+
+/* Gap 1b: top bar */
+.sb-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 2rem; min-height: 4.5rem; background: var(--ui-background-01); border-bottom: var(--border-width) solid var(--ui-border-02); flex-wrap: wrap; }
+.sb-header-main { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; min-width: 0; }
+.sb-crumbs .breadcrumb { margin: 0; }
 .sb-header-actions { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+
+/* Home */
+.sb-hero { overflow: hidden; border: 0; background: linear-gradient(120deg, var(--expressive-pale) 0%, var(--expressive-secondary-pale) 55%, var(--expressive-quaternary-pale) 100%); }
+.sb-hero .card-body { flex-direction: row; align-items: center; gap: 2rem; padding: 3rem; }
+.sb-hero-text { flex: 1 1 28rem; display: flex; flex-direction: column; gap: 2rem; max-width: 40rem; }
+.sb-hero-art { flex: 0 0 18rem; display: grid; grid-template-columns: repeat(2, 5rem); gap: 1.5rem; justify-content: center; }
+.sb-hero-tile { padding: 0.75rem; border-radius: var(--border-radius-xl); background: var(--ui-background-01); box-shadow: var(--shadow-md); width: fit-content; }
+.sb-hero-tile-2, .sb-hero-tile-4 { transform: translateY(1.5rem); }
+@media (max-width: 991.98px) { .sb-hero-art { display: none; } .sb-hero .card-body { padding: 2rem; } }
+.sb-action { width: 100%; text-align: left; }
+.sb-action .card-body { gap: 1.5rem; }
+.sb-proj-cell { display: flex; align-items: center; gap: 1rem; }
+.sb-stages { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem; counter-reset: none; }
+.sb-stage { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; border-radius: var(--border-radius-lg); background: var(--ui-background-01); border: var(--border-width) solid var(--ui-border-02); }
 
 /* ---------- sidebar ---------- */
 .sb-side-head { padding: 1.5rem 1.5rem 0.5rem; }
@@ -64,8 +89,8 @@
 .sb-muted { color: var(--text-tertiary); }
 .sb-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 20rem; }
 .sb-break { overflow-wrap: anywhere; }
-.sb-mono, .sb-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.sb-code { font-size: 0.75rem; color: var(--text-secondary); background: var(--ui-background-04); border-radius: var(--border-radius-xs); padding: 0.0625rem 0.375rem; overflow-wrap: anywhere; }
+/* Identifiers (control names, columns, list tables): Buckholt type, set apart by colour and weight, not a code font. */
+.sb-code { font-family: inherit; font-size: 0.75rem; line-height: 1rem; font-weight: 500; letter-spacing: 0.25px; color: var(--text-secondary); background: var(--ui-overlay-02); border-radius: var(--border-radius-xs); padding: 0.125rem 0.375rem; overflow-wrap: anywhere; }
 .sb-req { color: var(--text-error); }
 .sb-danger-zone { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1.5rem; border-top: var(--border-width) solid var(--ui-border-02); }
 .sb-rule .input { margin: 0; }
@@ -116,8 +141,12 @@
 .sb-wf-list { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 500; }
 
 @media (max-width: 991.98px) {
-  .layout.sb-app[data-layout] { height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "sidebar" "main"; grid-template-rows: auto auto 1fr; }
-  .sb-sidebar { width: auto; max-height: 40vh; border-right: 0; border-bottom: var(--border-width) solid var(--ui-border-02); }
+  .layout.sb-app[data-layout] { height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-areas: "sidebar" "header" "main"; grid-template-rows: auto auto 1fr; }
+  .sb-sidebar { flex-direction: column; max-height: none; }
+  .sb-rail { width: 100%; flex-direction: row; padding: 0.5rem 1rem; }
+  .sb-rail-nav { flex-direction: row; }
+  .sb-rail-foot { margin: 0 0 0 auto; }
+  .sb-panel { width: auto; max-height: 40vh; border-right: 0; border-bottom: var(--border-width) solid var(--ui-border-02); }
   .sb-main { overflow: visible; }
   .sb-project { border-left: 0; padding-left: 0; }
 }
@@ -128,3 +157,22 @@
 .sb-rule-line { color: var(--text-secondary); overflow-wrap: anywhere; }
 .sb-qrow .tag-set, .sb-qrow .tag { max-width: 100%; }
 .sb-qrow .tag-label { overflow: hidden; text-overflow: ellipsis; }
+
+/* Question rows with a type icon (Design) */
+.sb-qbtn[data-type] { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon label" "icon tags" "icon rule"; column-gap: 1rem; row-gap: 0.375rem; align-items: center; }
+.sb-qbtn[data-type] > .icon-block { grid-area: icon; align-self: start; }
+.sb-qbtn[data-type] > .sb-qlabel { grid-area: label; }
+.sb-qbtn[data-type] > .tag-set { grid-area: tags; }
+.sb-qbtn[data-type] > .sb-rule-line { grid-area: rule; }
+.sb-section { border: 0; box-shadow: var(--shadow-xs); }
+.sb-inspector { box-shadow: var(--shadow-xs); border: 0; }
+
+/* Gap 11: minimum window width. Below 1024px the app is replaced by a
+   message asking for a wider window; the app stays in the page (its state is
+   kept) but is hidden, so it isn't read out or focusable. */
+.sb-too-small { display: none; }
+@media (max-width: 1023.98px) {
+  .sb-too-small { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem 1rem; background: var(--ui-background-02); }
+  .sb-too-small .card { max-width: 32rem; }
+  .sb-app, .sb-skip, .sb-toasts, .modal, .modal-backdrop { display: none !important; }
+}
