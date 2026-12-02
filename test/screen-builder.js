@@ -21,6 +21,23 @@ async function open(browser, url, viewport) {
   return page;
 }
 const modalOpen = p => p.waitForSelector('.modal.show', { state: 'visible' });
+/* Illustrations never cut off: every visible drawing lies inside each
+   ancestor that clips (any overflow but visible), to the pixel. */
+const illusCut = p => p.evaluate(async () => {
+  const imgs = [...document.querySelectorAll('img.sb-illus')].filter(i => i.offsetParent);
+  imgs.forEach(i => i.loading = 'eager'); await Promise.all(imgs.map(i => i.decode().catch(() => null)));
+  const bad = [];
+  for (const i of imgs) { const r = i.getBoundingClientRect();
+    for (let a = i.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const cs = getComputedStyle(a); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const c = a.getBoundingClientRect(), bt = parseFloat(cs.borderTopWidth), bl = parseFloat(cs.borderLeftWidth);
+      const top = c.top + bt, left = c.left + bl, bottom = top + a.clientHeight, right = left + a.clientWidth;
+      /* only what scrolling cannot reach: compare with the scrolled content box */
+      const st = a.scrollTop, sl = a.scrollLeft;
+      if (r.top + st < top - 1 && st === 0 || r.left < left - 1 || r.right > right + 1 || (r.bottom > bottom + 1 && a.scrollHeight <= a.clientHeight + 1)) { bad.push(i.src.split('/').pop() + ' in ' + (a.id || a.className.split(' ')[0])); break; }
+    } }
+  return bad.join(', ');
+});
 const modalGone = p => p.waitForFunction(() => !document.querySelector('.modal'));
 const txt = (p, sel) => p.$eval(sel, e => e.innerText);
 
@@ -40,6 +57,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('start: four quick actions', await p.$$eval('.sb-action', a => a.length), 4);
     is('start: timeline of four stages, each with its illustration', await p.$$eval('.sb-timeline .sb-tl-stop img.sb-illus', a => a.filter(i => i.alt === '').length), 4);
     is('start: every illustration loads', await p.evaluate(async () => { const imgs = [...document.querySelectorAll('img.sb-illus')]; imgs.forEach(i => i.loading = 'eager'); await Promise.all(imgs.map(i => i.decode().catch(() => null))); return imgs.filter(i => !i.naturalWidth).length; }), 0);
+    is('illustrations: none cut off on Home', await illusCut(p), '');
     is('start: Home uses each drawing once', await p.$$eval('#main img.sb-illus', a => { const n = a.map(i => i.src.split('/').pop()); return n.length + '/' + new Set(n).size; }), '9/9');
     is('start: timeline steps take the full width', await p.evaluate(() => Math.round(document.querySelector('.sb-tl-stops').getBoundingClientRect().width) === Math.round(document.querySelector('.sb-timeline').parentElement.getBoundingClientRect().width)), true);
     is('start: the dotted path runs from the first step to the last, no trail', await p.evaluate(() => { const s = document.querySelector('.sb-tl-path').getBoundingClientRect(); const c = [...document.querySelectorAll('.sb-tl-art')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }); return Math.abs(s.left - c[0]) < 2 && Math.abs(s.right - c[3]) < 2; }), true);
@@ -85,6 +103,8 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const p = await open(browser, ROOT + '?sample=hfisland&ask=1');
     await modalOpen(p);
     ok('sample: asked whether this is a new version', (await txt(p, '.modal')).includes('Is this a new version of HFISLAND?'));
+    await p.waitForTimeout(400);
+    is('illustrations: not cut off in the new-version dialog', await illusCut(p), '');
     await p.locator('.modal .card-selectable').first().locator('input').check();
     await p.locator('.modal').getByRole('button', { name: 'Continue' }).click(); await modalGone(p);
     ok('lock: banner shown', (await txt(p, '#main')).includes('New version 9'));
@@ -146,12 +166,17 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.locator('#sb-rail .nav-link', { hasText: 'Lists' }).click();
     is('lists: heading', await txt(p, '#main h1'), 'LIST_COUNTRY');
     is('lists: 19 list tables', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 19);
+    is('empty state: list whose items are elsewhere has its drawing and next step', await p.$$eval('#main .sb-empty img.sb-illus', a => a.length) + '|' + await txt(p, '#main .sb-empty .btn-primary'), '1|Add items here');
+    is('empty state: no empty Checks or SQL cards under it', await p.$$eval('#main .sb-inspector', a => a.length), 0);
+    is('illustrations: not cut off in the list empty state', await illusCut(p), '');
     await p.getByRole('button', { name: 'New list' }).first().click(); await modalOpen(p);
     await p.getByLabel('List table name').fill('LIST_HFISLAND_PETS'); await p.locator('.modal').getByRole('button', { name: 'Save' }).click(); await modalGone(p);
     is('lists: new list selected', await txt(p, '#main h1'), 'LIST_HFISLAND_PETS');
+    is('empty state: a list with no items has its drawing', await p.$$eval('#main .sb-empty-sm img.sb-illus', a => a.length), 1);
     await p.getByLabel('Paste several items').fill('DOG00001,Dog\nCat');
     await p.getByRole('button', { name: 'Add pasted items' }).click();
     is('lists: two items', await p.evaluate(() => S.lists.get('LIST_HFISLAND_PETS').items.length), 2);
+    is('empty state: gone once items are added', await p.$$eval('#main .sb-empty', a => a.length), 0);
     ok('lists: SQL generated', (await txt(p, 'pre.sb-pre')).includes("MERGE [dbo].[LIST_HFISLAND_PETS]"));
     await p.getByLabel('Filter list tables').fill('PETS');
     is('lists: filter', await p.$$eval('#sb-panel .sb-outline-btn', a => a.length), 1);
@@ -208,6 +233,8 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.locator('.modal').getByRole('button', { name: 'Download build' }).click();
     is('build: zip name', (await bdl).suggestedFilename(), 'HFISLAND_v9_build.zip');
     is('build: one primary in the succeeded dialog', await p.$$eval('.modal.show .btn-primary', b => b.map(x => x.innerText.trim()).join()), 'Commit to Git');
+    is('illustrations: not cut off in Build succeeded', await illusCut(p), '');
+    ok('build: the result uses the standard dialog width, not the wide one', await p.evaluate(() => !document.querySelector('.modal.show .modal-dialog').classList.contains('modal-lg')));
     ok('build: illustration shown, decorative', await p.$eval('.modal.show img.sb-illus', i => i.complete && i.naturalWidth > 0 && i.alt === '' && i.getAttribute('aria-hidden') === 'true'));
     await p.locator('.modal').getByRole('button', { name: 'Commit to Git' }).click();
     ok('build: commit is marked a mock-up', (await txt(p, '.modal')).includes('Mock-up only'));
@@ -388,6 +415,47 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     }
     is(`focus rings at ${w}px: none cut off`, cuts.join(' | '), '');
     is(`focus rings at ${w}px: no page errors`, p.errors.join(' | '), '');
+    await p.close();
+  }
+
+  /* ---- A tab's count: the count badge, centred on the label ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    await p.evaluate(() => { S.dsel = { obj: S.D.objects.find(o => o.file === 'frmProperty.tst').id, prop: null }; render(); });
+    const m = await p.evaluate(() => { const b = document.querySelector('.sb-inspector .nav-link .sb-count'); if (!b) return null; const t = b.closest('.nav-link'); const tn = [...t.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); const rg = document.createRange(); rg.selectNodeContents(tn); const tr = rg.getBoundingClientRect(), r = b.getBoundingClientRect();
+      return { tag: !!t.querySelector('.tag'), off: Math.abs((tr.top + tr.bottom) / 2 - (r.top + r.bottom) / 2), said: t.textContent.replace(/\s+/g, ' ').trim(), hidden: b.getAttribute('aria-hidden') }; });
+    ok('tab count: a count badge, not a Tag', m && !m.tag);
+    ok('tab count: centred on the label (within 1px)', m && m.off <= 1);
+    ok('tab count: read out with what it counts', m && m.hidden === 'true' && /^Checks\d+, \d+ to fix or review$/.test(m.said));
+    await p.close();
+  }
+
+  /* ---- Page-level alerts come first, above the page heading ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    const first = () => p.evaluate(() => { const a = document.querySelector('#main .alert'); if (!a) return null; const h1 = document.querySelector('#main h1'); return !!h1 && !!(a.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING); });
+    await p.evaluate(() => { setLock(true); S.dsel = { obj: S.D.objects[0].id, prop: null }; enterView('domain'); });
+    ok('alerts first: Design version alert above the object heading', await first());
+    await p.evaluate(() => { enterView('lists'); S.D.lock.lists = [S.lcur]; render(); });
+    ok('alerts first: Lists live alert above the list heading', await first());
+    await p.evaluate(() => enterView('journey'));
+    await p.locator('#main form .form-actions .btn-primary').click();
+    ok('alerts first: Journey error above the step heading', await first());
+    await p.evaluate(() => { setLock(false); askVersionMode(); });
+    await p.waitForSelector('.modal.show');
+    ok('choice dialog: no option takes focus on opening', await p.evaluate(() => !document.activeElement.matches('input[type=radio]')));
+    await p.close();
+  }
+
+  /* ---- Empty states have their drawing ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland');
+    await p.getByRole('button', { name: 'Add section' }).click(); await p.waitForTimeout(150);
+    is('empty state: a new section has its drawing and says what to do', await p.evaluate(() => { const e = [...document.querySelectorAll('#main .sb-empty-sm')].pop(); return e ? e.querySelectorAll('img.sb-illus').length + '|' + e.innerText.replace(/\s+/g, ' ').trim() : 'none'; }), '1|No questions yet Add the first with Add question, below.');
+    await p.evaluate(() => { S.D.objects.forEach(o => o.deleted = true); S.D.objects = []; S.dsel = { obj: null, prop: null }; render(); });
+    is('empty state: a project with no screens has its drawing', await p.$$eval('#main .sb-empty img.sb-illus', a => a.length), 1);
+    is('illustrations: none cut off in empty states', await illusCut(p), '');
+    is('empty state: no page errors', p.errors.join(' | '), '');
     await p.close();
   }
 

@@ -45,13 +45,14 @@ function renderDomain() {
   renderDomainSide();
   const o = curObj();
   if (!o) {
-    mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel sb-empty" }, illus("screen-builder-no-screens-yet", 240, { eager: true }),
-      textBlock({ level: "h1", size: "headline-03", title: `${S.D.project.name} has no screens yet`, body: ["Add screens one at a time, or scan a proposal form to suggest screens and questions for you to review."] }),
-      buttonSet(btn("Add object", { variant: "primary", icon: "fa-regular fa-plus", onclick: addObjectDialog }), btn("Scan a document", { icon: "fa-solid fa-sparkles", onclick: scanDialog })))));
+    mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel" }, emptyState({ art: "screen-builder-no-screens-yet", level: "h1",
+      title: `${S.D.project.name} has no screens yet`, body: "Add screens one at a time, or scan a proposal form to suggest screens and questions for you to review.",
+      actions: [btn("Add object", { variant: "primary", icon: "fa-regular fa-plus", onclick: addObjectDialog }), btn("Scan a document", { icon: "fa-solid fa-sparkles", onclick: scanDialog })] }))));
     return;
   }
   const checks = domainChecks(o), errs = checks.filter(c => c.sev === "error").length;
   const head = h("div", { class: "page-panel" },
+    isLocked() ? alertBox("warning", `New version ${S.D.lock.base + 1}`, `Everything from version ${S.D.lock.base} is locked. You can add new questions, and new list tables for them.`, [btn("Change", { size: "sm", onclick: askVersionMode })]) : null,
     headingAttach(o.title || o.name, [tagSet(
       o.isNew ? tag("New object", { sm: true, status: "info" }) : null,
       o.instance === "M" ? tag("Repeats", { sm: true }) : null, o.risk ? tag("Risk", { sm: true }) : null,
@@ -62,7 +63,6 @@ function renderDomain() {
       ["Questions", o.props.filter(p => !p.deletedIn && p.type !== "info").length], ["Sections", o.sections.length],
       ["Repeating lists", o.lists.length], ["Database changes", o.props.filter(p => (!p.created && !p.deletedIn && p.type !== "info") || p.deletedIn === "next").length]]
       .map(([k, v]) => h("div", { class: "key-value-item" }, h("div", { class: "key-value key-value-stacked" }, h("span", { class: "key" }, k), h("span", { class: "value headline-01" }, String(v)))))),
-    isLocked() ? alertBox("warning", `New version ${S.D.lock.base + 1}`, `Everything from version ${S.D.lock.base} is locked. You can add new questions, and new list tables for them.`, [btn("Change", { size: "sm", onclick: askVersionMode })]) : null,
     tabs([["questions", "Questions"], ["screen", "Generated screen"]], S.dview, v => { S.dview = v; render(); }, { label: "Object view", prefix: "dview" }));
   const content = S.dview === "screen" ? generatedScreen(o) : questionsPane(o);
   mainFrame(h("div", { class: "row" },
@@ -93,7 +93,7 @@ function questionsPane(o) {
           tagSet(tag("Repeating list", { sm: true, icon: "fa-regular fa-list" }), ch ? null : tag(`${l.child} missing`, { sm: true, status: "error" })),
           ch ? buttonSet(btn(`Open ${ch.title}`, { variant: "ghost", size: "sm", icon: "fa-regular fa-arrow-right", onclick: () => { S.dsel = { obj: ch.id, prop: null }; S.dtab = "object"; render({ top: true }); } })) : null,
           l.showWhen.length ? ruleLine(`Shown when ${condText(o, l.showWhen)}`) : null)); }))
-        : h("p", { class: "body-01 sb-muted" }, "No questions in this section yet."),
+        : emptyState({ sm: true, art: "screen-builder-empty-section", level: "h3", title: "No questions yet", body: "Add the first with Add question, below." }),
       menuButton("Add question", Object.entries(Domain.TYPES).map(([k, v]) => ({ label: v.label, onclick: () => addQuestion(o, s, k) })), { size: "sm" })));
     panel.append(card);
   });
@@ -174,7 +174,7 @@ function inspector(o, checks) {
   if (which === "checks") body = checksPanel(o, checks);
   else if (which === "question") body = lockedProp(p) ? [alertBox("warning", `Live in version ${S.D.lock.base}`, "Locked for this version."), ...freeze(questionEditor(o, p))] : questionEditor(o, p);
   else body = lockedObj(o) ? [alertBox("warning", `Live in version ${S.D.lock.base}`, "Settings are locked. You can still add questions."), ...freeze(objectEditor(o))] : objectEditor(o);
-  return [tabs(tabsList, S.dtab, k => { S.dtab = k; render(); }, { label: "Inspector", prefix: "insp", controls: "sb-insp-body" }),
+  return [tabs(tabsList, S.dtab, k => { S.dtab = k; render(); }, { label: "Inspector", prefix: "insp", controls: "sb-insp-body", countNoun: ["to fix or review", "to fix or review"] }),
     h("div", { class: "sb-insp-body", id: "sb-insp-body", role: "tabpanel" }, body)];
 }
 function freeze(nodes) { nodes.forEach(n => n && n.querySelectorAll && n.querySelectorAll("input,select,textarea,button").forEach(x => { x.disabled = true; })); return nodes; }

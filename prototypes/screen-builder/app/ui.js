@@ -207,9 +207,20 @@ function menuButton(label, items, o = {}) {
 }
 
 /* ---------- Tabs (components/tabs), driven by the app rather than Bootstrap pills ---------- */
+/* A count beside a label: Mark's count badge as the Mobius navigation built it
+   (prototypes/Mobius-navigation, `.mob-count-inline`; Laurence, 9 and 27
+   October 2026), on Buckholt's runtime `.badge`, grey, in secondary text,
+   the number trimmed to its cap height so it sits optically centred. A Tag
+   (used before, 2 December 2026) sat low beside the label: it is a label,
+   not a count. The number is hidden from assistive technology and what it
+   counts is read out instead. */
+function countBadge(n, noun = ["item", "items"]) {
+  return [h("span", { class: "badge sb-count support-01", "aria-hidden": "true" }, n > 999 ? "999+" : String(n)),
+    h("span", { class: "visually-hidden" }, `, ${n} ${noun[n === 1 ? 0 : 1]}`)];
+}
 function tabs(items, current, onpick, o = {}) {
   const ul = h("ul", { class: "nav nav-underline", role: "tablist", "aria-label": o.label }, items.map(([k, t, badge]) => h("li", { class: "nav-item", role: "presentation" },
-    h("button", { class: "nav-link" + (k === current ? " active" : ""), id: `${o.prefix || "tab"}-${k}-tab`, type: "button", role: "tab", "aria-selected": String(k === current), "aria-controls": o.controls || null, tabindex: k === current ? null : "-1", onclick: () => onpick(k) }, t, badge != null ? [" ", tag(String(badge), { sm: true })] : null))));
+    h("button", { class: "nav-link" + (k === current ? " active" : ""), id: `${o.prefix || "tab"}-${k}-tab`, type: "button", role: "tab", "aria-selected": String(k === current), "aria-controls": o.controls || null, tabindex: k === current ? null : "-1", onclick: () => onpick(k) }, t, badge != null ? countBadge(badge, o.countNoun) : null))));
   ul.addEventListener("keydown", e => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     const bs = $$("button.nav-link", ul), i = bs.indexOf(document.activeElement); if (i < 0) return;
@@ -235,6 +246,7 @@ function modal(o) {
   const api = {
     el,
     setTitle(t) { title.textContent = t; },
+    setSize(sz) { dialog.className = "modal-dialog modal-dialog-scrollable modal-dialog-centered" + (sz ? " modal-" + sz : ""); },
     setBody(...nodes) { body.replaceChildren(...nodes.flat().filter(Boolean)); },
     setFooter(...nodes) { const n = nodes.flat().filter(Boolean); footer.replaceChildren(...(n.length ? [h("div", { class: "button-set" }, ...n)] : [])); footer.hidden = !n.length; },
     lock(on) { close.disabled = on; inst._config.keyboard = !on; inst._config.backdrop = on ? "static" : true; },
@@ -244,7 +256,10 @@ function modal(o) {
   document.body.append(el);
   const inst = new bootstrap.Modal(el, { backdrop: o.static ? "static" : true, keyboard: !o.static });
   el.addEventListener("hidden.bs.modal", () => { inst.dispose(); el.remove(); if (o.onclose) o.onclose(); });
-  el.addEventListener("shown.bs.modal", () => { const f = el.querySelector("[data-autofocus]") || el.querySelector(".modal-body input:not([type=hidden]):not([disabled]), .modal-body select, .modal-body textarea, .modal-body button"); if (f) f.focus(); });
+  /* Focus goes to the first field to type in. A dialog that asks for a choice
+     (radios, checkboxes) keeps Bootstrap's focus on the dialog itself, so no
+     option looks picked before the person has read them. */
+  el.addEventListener("shown.bs.modal", () => { const f = el.querySelector("[data-autofocus]") || el.querySelector(".modal-body input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]):not([disabled]), .modal-body select:not([disabled]), .modal-body textarea:not([disabled])"); if (f) f.focus(); });
   inst.show();
   return api;
 }
@@ -266,19 +281,31 @@ function toast(message, o = {}) {
 }
 
 /* ---------- Illustrations (assets/illustrations) ----------
-   Laurence's experimental set (2 December 2026): nine hand-drawn PNGs,
+   Laurence's experimental set (2 December 2026): hand-drawn PNGs,
    1000px square. Each place in the app names its spot; ILLUS says which
    drawing fills it until more are drawn. On Home each drawing is used once.
    Decorative: the text beside each says what matters, so alt="" and hidden. */
 const ILLUS = {
   "home-home-banner": "screen-builder",
-  "home-new-project": "thinking", "home-open-from-computer": "laptop-hands", "home-open-from-git": "search", "home-clone-project": "puzzle",
+  "home-new-project": "thinking", "home-open-from-computer": "documents", "home-open-from-git": "search", "home-clone-project": "puzzle",
   "home-stage-1-design": "process", "home-stage-2-validate": "empty-shelf", "home-stage-3-build": "lost", "home-stage-4-launch": "form",
   "screen-builder-no-screens-yet": "empty-shelf", "screen-builder-no-list-tables": "empty-shelf",
   "screen-builder-build-succeeded": "form", "screen-builder-committed-to-git": "process", "screen-builder-start-new-version": "thinking",
   "screen-builder-scan-document": "search", "screen-builder-make-window-wider": "laptop-hands",
   "screen-builder-page-not-found": "lost", "screen-builder-something-went-wrong": "lost",
+  "screen-builder-list-items-elsewhere": "search", "screen-builder-no-items": "empty-shelf", "screen-builder-empty-section": "empty-shelf",
 };
+/* An empty state (Laurence, 2 December 2026: "be nice if empty states had
+   images"): the drawing, a Text block, and the next step if there is one.
+   Buckholt has no empty-state component, so this is local composition of
+   Text block and Button set. Full size fills an empty page; `md` sits in a
+   page under its heading; `sm` is inside a card or section. */
+function emptyState(o) {
+  return h("div", { class: "sb-empty" + (o.sm ? " sb-empty-sm" : o.md ? " sb-empty-md" : "") },
+    illus(o.art, o.sm ? 128 : o.md ? 176 : 240, { eager: !o.sm }),
+    textBlock({ level: o.level || "h2", size: o.size || (o.sm ? "title-02" : o.md ? "headline-01" : "headline-03"), title: o.title, body: [].concat(o.body || []) }),
+    o.actions && o.actions.length ? buttonSet(...o.actions) : null);
+}
 const illus = (name, size, o = {}) => h("img", { class: "sb-illus" + (o.extra ? " " + o.extra : ""), src: `assets/illustrations/${ILLUS[name] || name}.png`, alt: "", "aria-hidden": "true", width: size, height: size, loading: o.eager ? null : "lazy", decoding: "async" });
 
 /* ---------- Files ---------- */

@@ -46,6 +46,7 @@ function renderHome() {
 
   mainFrame(
     h("div", { class: "page-pane" },
+      s && !open && s.unsaved ? h("div", { class: "page-panel" }, alertBox("warning", `${s.D.project.name} has changes you haven't downloaded`, "They're kept in this browser. Resume to download the project or save the domain.")) : null,
       h("div", { class: "page-panel" },
         h("div", { class: "card sb-hero" }, h("div", { class: "card-body" },
           h("div", { class: "sb-hero-text" },
@@ -56,8 +57,7 @@ function renderHome() {
                 : s ? btn(`Resume ${s.D.project.name}`, { variant: "primary", icon: "fa-regular fa-clock-rotate-left", onclick: resumeLast })
                   : btn("New project", { variant: "primary", icon: "fa-regular fa-plus", onclick: newProjectDialog }),
               btn("Open the HFISLAND sample", { icon: "fa-regular fa-box-open", onclick: loadSample, id: "sb-start-sample" }))),
-          h("div", { class: "sb-hero-art" }, illus("home-home-banner", 448, { eager: true })))),
-        s && !open && s.unsaved ? alertBox("warning", `${s.D.project.name} has changes you haven't downloaded`, "They're kept in this browser. Resume to download the project or save the domain.", [btn(`Resume ${s.D.project.name}`, { size: "sm", onclick: resumeLast })]) : null),
+          h("div", { class: "sb-hero-art" }, illus("home-home-banner", 448, { eager: true }))))),
 
       h("div", { class: "page-panel" },
         h("h2", { class: "headline-01" }, "Start"),

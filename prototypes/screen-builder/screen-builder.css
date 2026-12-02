@@ -48,9 +48,9 @@
 .sb-hero { overflow: hidden; border: 0; background: linear-gradient(120deg, var(--expressive-pale) 0%, var(--expressive-secondary-pale) 55%, var(--expressive-quaternary-pale) 100%); }
 .sb-hero .card-body { flex-direction: row; align-items: center; gap: 2rem; padding: 3rem; }
 .sb-hero-text { flex: 1 1 28rem; display: flex; flex-direction: column; gap: 2rem; max-width: 40rem; }
-/* The banner's drawing fills the card's height (Laurence, 2 December 2026:
-   "make it bigger in the card"): 28rem, bleeding into the card's padding. */
-.sb-hero-art { flex: 0 1 28rem; display: flex; justify-content: center; align-self: stretch; align-items: center; margin-block: -2.5rem; }
+/* The banner's drawing is larger (Laurence, 2 December 2026: "make it bigger
+   in the card"): 28rem, inside the card's padding so nothing is cut off. */
+.sb-hero-art { flex: 0 1 28rem; display: flex; justify-content: center; align-self: stretch; align-items: center; }
 .sb-hero-art .sb-illus { width: 28rem; height: auto; }
 @media (max-width: 991.98px) { .sb-hero-art { display: none; } .sb-hero .card-body { padding: 2rem; } }
 .sb-action { width: 100%; text-align: left; }
@@ -195,11 +195,20 @@
 
 /* Illustrations (assets/illustrations, from the Buckholt illustration brief). */
 .sb-illus { display: block; max-width: 100%; height: auto; }
-.sb-action .sb-illus { width: 7rem; margin: -0.5rem 0 -0.5rem -0.75rem; }
+.sb-action .sb-illus { width: 7rem; }
+/* Empty states: centred, the drawing above a Text block and its next step. */
+.sb-empty { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; padding-block: 1rem; }
+.sb-empty .text-block { align-items: center; max-width: 36rem; }
+.sb-empty .button-set { justify-content: center; }
 .sb-empty .sb-illus { width: 15rem; }
+.sb-empty-md .sb-illus { width: 11rem; }
+.sb-empty-sm { gap: 0.75rem; padding-block: 0.5rem; }
+.sb-empty-sm .sb-illus { width: 8rem; }
 .sb-dialog-illus { display: flex; justify-content: center; }
-.sb-dialog-illus .sb-illus { width: 15rem; margin-block: -1.5rem; }
-.sb-drop .sb-illus { width: 10rem; }
+/* No negative margins: the new drawings (Revision 12) carry their own white
+   space, 4 to 15% each side, so pulling them into the padding clipped them
+   (Laurence, 2 December 2026: the thinking figure's head in a dialog). */
+.sb-dialog-illus .sb-illus { width: 15rem; }
 .sb-too-small .sb-illus { width: 12.5rem; }
 
 /* Open GI logo, white, at the head of the dark sidebar ("just for now"). */
@@ -263,3 +272,16 @@
 /* Below the xxl breakpoint the Journey's inspector sits under the step, in
    the flow, where sticking does nothing: no height limit there. */
 @media (max-width: 1399.98px) { .sb-inspector.sb-inspector-below-xxl { position: static; max-height: none; overflow: visible; } }
+
+/* Count badge beside a tab's label: Mark's count badge, as in the Mobius
+   navigation (`.mob-count-inline`), copied rather than borrowed. Buckholt's
+   runtime `.badge`, in the flow, grey with secondary text; `text-box` trims
+   the number to its cap height so it sits centred in the badge. */
+.sb-count {
+  --badge-position: static; --badge-position-top: auto; --badge-position-end: auto; --badge-translate-y: 0;
+  --badge-background: var(--ui-background-04); --badge-border: var(--ui-border-02); --badge-label: var(--text-secondary);
+  --badge-radius: var(--border-radius-full); --badge-padding-x: var(--padding-02);
+  display: inline-flex; justify-content: center; vertical-align: middle;
+  min-width: 1.5rem; margin-left: 0.5rem;   /* height: Buckholt's own 20px (.badge:not(:empty)) */
+  text-box: trim-both cap alphabetic;
+}
