@@ -226,7 +226,8 @@
        the 15px chamfered corner on buttons, the crest, the line icon set, photography. */
     'Canaries (canaries.co.uk)': { skin: 'buckholt', primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
       nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.35, sh: 1, pg: 0.6,
-      extra: `/* Top bar: Canaries' green bar, white type and icons (shared/app-shell.css hard-codes these) */
+      extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
+   blue and black) and to Button variables declared in buckholt.css. Canaries' green bar, white type and icons. */
 .app-bar {
   --app-brand-blue: #ffffff;
   --app-chrome-border: rgba(255, 255, 255, 0.28);
@@ -252,15 +253,16 @@
   --button-border: #fff200;
   --button-border-hover: #ffffff;
 }
-/* The OGI mark's paths carry a hard-coded fill attribute; CSS fill overrides it */
+/* Overrides the fill="#2249B1" attribute on the OGI mark's <path>s in index.html (a CSS fill beats an attribute) */
 .app-bar-logo path { fill: currentColor; }
 .app-bar-time { color: #ffffff; }
 .app-bar-date { color: rgba(255, 255, 255, 0.8); }
 .app-bar .avatar { --avatar-background: #fff200; --avatar-label: #003e14; background-color: #fff200; color: #003e14; }
 .app-bar .form-check-label { color: #ffffff; }
 
-/* Nav row: Canaries lists its areas along the bar. Mobius already has them, in the Work areas menu,
-   so on wide screens that menu's real links are shown inline instead of in a dropdown. */
+/* Overrides to rules in buckholt.css (.dropdown-menu, .nav, .nav-link) and prototypes/Mobius-navigation-theming/
+   mobius-navigation.css (.app-bar-right, .mob-systems, .mob-area-nav). Canaries lists its areas along the bar;
+   Mobius already has them in the Work areas menu, so on wide screens that menu's real links are shown inline. */
 @media (min-width: 1500px) {
   .app-bar-right { display: contents; }
   .app-bar .menu-toggle.mob-avatar-toggle { order: 8; }
@@ -288,10 +290,11 @@
   .app-bar .mob-area-nav .nav-link.active { color: #fff200; background: transparent; }
 }
 
-/* Side panels (blades): shared/blade.css declares its header blue as --blade-header-background */
+/* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
 .blade, :root { --blade-header-background: #038c40; }
 
-/* Buttons: square, 42px tall, DM Sans 500 (Buckholt declares --button-radius on .btn itself, so :root cannot reach it) */
+/* Overrides to rules in buckholt.css: .btn declares --button-radius, --button-height and --button-padding-x on
+   itself, so a :root token cannot reach them. Square, 42px tall, DM Sans 500. */
 .btn {
   --button-radius: 0;
   --button-height: 2.625rem;
@@ -299,7 +302,8 @@
   font-weight: 500;
 }
 .btn-sm { --button-height: 2rem; }
-/* Buttons: the 15px chamfered top-right corner, on every solid and outlined Button */
+/* New rule, not overriding any existing file: the chamfered top-right corner (clip-path) on every solid and
+   outlined Button. Buckholt has no token for it. */
 .btn:not(.btn-ghost):not(.btn-icon-only) {
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
 }
@@ -410,7 +414,7 @@
     if (raw.length) lines.push('  /* raw overrides */'); lines = lines.concat(raw);
     var out = lines.length ? ':root:root, [data-bs-theme=buckholt]:root {\n' + lines.join('\n') + '\n}\n' : '';
     var comp = literalRules(s, true);
-    if (comp) out += (out ? '\n' : '') + '/* Component tokens: Buckholt hard-codes its brand colours inside these */\n' + comp.split('\n').join('\n') + '\n';
+    if (comp) out += (out ? '\n' : '') + '/* Overrides to component tokens declared in buckholt.css (e.g. --form-input-border-focus on .form-control), which hard-code Buckholt blue/red and so cannot be reached from :root */\n' + comp.split('\n').join('\n') + '\n';
     return out;
   }
 
@@ -485,14 +489,14 @@
   }
   function extraCss(s) {
     var plain = literalRules(s, false), x = (s.extra || '').trim(), out = '';
-    if (plain) out += '/* Hard-coded brand colours in Buckholt component rules, re-stated */\n' + plain + '\n';
+    if (plain) out += '/* Overrides to rules in buckholt.css that hard-code Buckholt blue/red outside any token (focus rings, nested-input rule, tooltip underline) */\n' + plain + '\n';
     if (x) out += (out ? '\n' : '') + x + '\n';
     return out;
   }
   function fullCss(s) {
     var t = css(s), x = extraCss(s), out = '';
-    if (t) out += '/* Design tokens */\n' + t;
-    if (x) out += (out ? '\n' : '') + '/* CSS outside the tokens */\n' + x;
+    if (t) out += '/* Design tokens: overrides to custom properties declared on :root in buckholt.css */\n' + t;
+    if (x) out += (out ? '\n' : '') + '/* CSS outside the tokens: each block below says which file it overrides */\n' + x;
     return out;
   }
 
