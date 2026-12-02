@@ -118,7 +118,8 @@ function renderQ(item, scope, set, errs) {
     }
     case "checkbox": {
       const c = checkbox(item.LabelText, { id, checked: !!v, disabled: dis, onchange: x => on(x ? "true" : "") });
-      return h("div", { class: "input" }, h("div", { class: "response check-input" }, c), err ? h("div", { class: "invalid-feedback", style: "display:block" }, err) : null);
+      if (err) c.control.classList.add("is-invalid");
+      return h("div", { class: "input" }, h("div", { class: "input-label visually-hidden" }, h("label", { class: "form-label" }, item.LabelText)), h("div", { class: "response check-input" }, c), err ? h("div", { class: "invalid-feedback" }, err) : null);
     }
     case "datetime": return textInput(item.LabelText, Object.assign(o, { type: "date", value: v || "", onchange: on }));
     case "moneyfield": return textInput(item.LabelText, Object.assign(o, { prefix: "£", inputmode: "decimal", value: v || "", onchange: on }));
@@ -137,7 +138,7 @@ function renderItems(items, scope, set, errs, path) {
       const pcInp = h("input", { type: "text", class: "form-control" + (err ? " is-invalid" : ""), id: pcId, value: jval(ref, scope) || "", onchange: e => { set(ref, e.target.value); render(); } });
       out.push(h("div", { class: "input" }, h("div", { class: "input-label" }, h("label", { for: pcId, class: "form-label" }, it.PostcodeLabelText || "Postcode", it.IsRequired ? [" ", h("small", null, "(required)")] : null)),
         h("div", { class: "input-group" }, h("div", { class: "response text-input" }, pcInp), h("button", { type: "button", class: "btn btn-response", disabled: true }, h("span", { class: "button-label" }, "Find address"))),
-        h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), err ? h("div", { class: "invalid-feedback", style: "display:block" }, err) : null));
+        h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), err ? h("div", { class: "invalid-feedback" }, err) : null));
       if (it.HouseApiModelReferenceId) out.push(renderQ({ ...it, Type: "question", QuestionType: "textbox", LabelText: it.LabelText || "House name or number", IsRequired: false, TargetReferenceId: it.HouseApiModelReferenceId }, scope, set, errs));
       out.push(...renderItems(it.Items || [], scope, set, errs, path));
       continue;
@@ -175,7 +176,7 @@ function repeatScreen(scr) {
   const blade = { Type: "bladearrayitem", LabelText: scr.ScreenTitle, TargetReferenceId: scr.TargetReference, Items: items, AddButtonText: `Add ${S.ja[scr.TargetReference]?.length ? "another " : "a "}${scr.ScreenTitle.toLowerCase()}`, EmptyArrayText: scr.RepeatableEmptyMessage, MulitpleDependency: {} };
   const set = (ref, v) => { S.ja[ref] = v; if (S.jerr[ref]) delete S.jerr[ref]; };
   return [h("p", { class: "body-01" }, `Repeats for each ${scr.ScreenTitle.toLowerCase()}${(scr.Screens || []).length ? `, including ${scr.Screens.map(s => s.ScreenTitle).join(", ")}` : ""}. Up to ${scr.RepeatableMaxItems || "20"}.`),
-    S.jerr[scr.TargetReference] ? h("div", { class: "invalid-feedback", style: "display:block" }, S.jerr[scr.TargetReference]) : null,
+    S.jerr[scr.TargetReference] ? alertBox("error", S.jerr[scr.TargetReference]) : null,
     renderBlade(blade, null, set, scr.ScreenId)];
 }
 function validateRepeat(scr) {
@@ -215,7 +216,7 @@ function clientScreen(n) {
       sec("Address details", inp("House name or number", "house", { required: true }),
         h("div", { class: "input" }, h("div", { class: "input-label" }, h("label", { for: "jc-postcode", class: "form-label" }, "Postcode ", h("small", null, "(required)"))),
           h("div", { class: "input-group" }, h("div", { class: "response text-input" }, h("input", { type: "text", class: "form-control" + (E.postcode ? " is-invalid" : ""), id: "jc-postcode", value: c.postcode || "", onchange: e => { c.postcode = e.target.value; delete E.postcode; } })), h("button", { type: "button", class: "btn btn-response", disabled: true }, h("span", { class: "button-label" }, "Find"))),
-          h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), E.postcode ? h("div", { class: "invalid-feedback", style: "display:block" }, E.postcode) : null),
+          h("small", { class: "form-helper" }, "Address lookup runs on the live platform."), E.postcode ? h("div", { class: "invalid-feedback" }, E.postcode) : null),
         inp("Street", "street", { required: true }), inp("Locality", "locality"), inp("City", "city"), inp("County", "county"),
         sel("Type", "addrType", ["House", "Flat", "Bungalow", "Other"], { required: true }), sel("Status", "status", ["Homeowner", "Tenant", "Landlord", "Other"], { required: true })),
       sec("Cover details", inp("Cover start date", "start", { type: "date", required: true, helper: `Cover ends on ${endDate(c.start) || "N/A"}.` }), inp("Target premium", "target", { prefix: "£", inputmode: "decimal" }),

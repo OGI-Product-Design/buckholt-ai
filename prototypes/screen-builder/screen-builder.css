@@ -220,3 +220,5 @@
    (the local build's disabled colour is set for light backgrounds). */
 .sb-side-brand { flex-wrap: wrap; justify-content: flex-start; }
 .sb-sidebar .nav { --nav-link-disabled: var(--text-muted); }
+.sb-qbtn[data-type] > .sb-ids { grid-area: ids; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.sb-qbtn[data-type] { grid-template-areas: "icon label" "icon tags" "icon ids" "icon rule"; }

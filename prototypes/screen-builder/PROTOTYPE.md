@@ -8,6 +8,12 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 8
+
+| Feedback | Change |
+| --- | --- |
+| The journey alert's buttons stack; sweep to make sure nothing breaks Buckholt | A structural check now renders every view and the main dialogs and tests each component's DOM against its Code & specs structure (now part of `test/screen-builder.js`). It found and these were fixed: two loose Buttons in an Alert context bar (now a Button set, so they sit in a row); a plus icon as well as the caret on the "Add question" Menu button (Menu button documents label and caret only); Tag sets holding identifiers, text and Buttons (identifiers now on their own line, "Used by" a Button set); validation messages forced visible with inline styles (Buckholt shows `.invalid-feedback` itself when the field has `.is-invalid`); and a repeating-step error shown as field feedback with no field (now an error Alert) |
+
 ## Revision 7
 
 | Feedback | Change |

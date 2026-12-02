@@ -22,7 +22,7 @@ function renderLists() {
   const l = S.lists.get(n), usage = use.get(n) || [];
   const issues = l ? listIssues(l) : [];
   const usedBy = h("div", { class: "page-panel" }, h("h2", { class: "title-02" }, `Used by ${plural(usage.length, "field")}`),
-    usage.length ? tagSet(...usage.map(u => { const o = objByFile(u.screen); const p = o && o.props.find(x => x.name === u.ctl);
+    usage.length ? buttonSet(...usage.map(u => { const o = objByFile(u.screen); const p = o && o.props.find(x => x.name === u.ctl);
       return btn(`${o ? o.title : u.screen} › ${p ? p.label : u.ctl}`, { variant: "ghost", size: "sm", icon: "fa-regular fa-arrow-right", onclick: () => { if (o) { S.dsel = { obj: o.id, prop: p ? p.id : null }; S.dtab = "props"; } enterView("domain"); } }); }))
       : h("p", { class: "body-01 sb-muted" }, "Pick this list on a Choice question in Design."));
   const head = h("div", { class: "page-panel" },
@@ -87,7 +87,7 @@ function renderLists() {
 /* ---------- actions ---------- */
 function askListName(def, title, done) {
   const inp = textInput("List table name", { value: def || "LIST_", mono: true, helper: "Starts with LIST_; capitals, numbers and underscores.", onenter: () => ok() });
-  const err = h("div", { class: "invalid-feedback", style: "display:block", role: "alert" });
+  const err = h("div", { class: "invalid-feedback", role: "alert" });
   inp.append(err);
   const ok = () => {
     const v = inp.control.value.trim().toUpperCase().replace(/\s+/g, "_"), name = v.startsWith("LIST_") ? v : "LIST_" + v;
