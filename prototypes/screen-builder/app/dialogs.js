@@ -245,6 +245,7 @@ function askVersionMode() {
   const v = S.D.project.baseVersion;
   let choice = isLocked() ? "yes" : "no";
   const m = modal({ title: `Is this a new version of ${S.D.project.name}?`, body: [
+    h("div", { class: "sb-dialog-illus" }, illus("screen-builder-start-new-version", 180, { eager: true })),
     h("p", { class: "body-01" }, `Version ${v} is the latest in the project. A new version builds on what's already live.`),
     h("div", { class: "content-group", role: "radiogroup", "aria-label": "Version" }, [["yes", `Yes, start version ${v + 1}`, `Everything already in version ${v} is locked. You can only add new questions, and new list tables for them.`], ["no", "No, carry on editing", "Everything stays editable, except the type of fields already live in the database."]].map(([k, t, d]) => {
       const id = uid("vm");
@@ -302,9 +303,9 @@ function openBuild() {
   const built = () => {
     const s = out.stats;
     m.setTitle(`Build succeeded: ${S.D.project.name} v${S.gen.version}`);
-    m.setBody(alertBox("success", `${s.tables} USER_ tables, ${s.columns} columns, ${s.procs} procedures and ${out.files.length} files`, opt.ratings ? "Ratings domain: required. Recorded in build-manifest.json for the Ratings team." : "Ratings domain: not required."),
+    m.setBody(h("div", { class: "sb-dialog-illus" }, illus("screen-builder-build-succeeded", 200, { eager: true })), alertBox("success", `${s.tables} USER_ tables, ${s.columns} columns, ${s.procs} procedures and ${out.files.length} files`, opt.ratings ? "Ratings domain: required. Recorded in build-manifest.json for the Ratings team." : "Ratings domain: not required."),
       s.skipped.length ? h("p", { class: "body-01" }, `Left out (no database column): ${s.skipped.join(", ")}.`) : null,
-      buttonSet(btn("Download build", { variant: "primary", icon: "fa-regular fa-arrow-down-to-bracket", onclick: () => { S.unsaved = false; save(); offer(out.zipName, out.zip); render(); } }), btn("View script", { icon: "fa-regular fa-file-lines", onclick: () => viewText(`${S.lastBuild.lob}_Build.sql`, out.text) })),
+      buttonSet(btn("Download build", { icon: "fa-regular fa-arrow-down-to-bracket", onclick: () => { S.unsaved = false; save(); offer(out.zipName, out.zip); render(); } }), btn("View script", { icon: "fa-regular fa-file-lines", onclick: () => viewText(`${S.lastBuild.lob}_Build.sql`, out.text) })),
       h("div", { class: "card card-secondary" }, h("div", { class: "card-body" }, textBlock({ level: "h3", size: "title-01", title: "Commit this build to Git?", body: ["Committing puts the files where the release pipeline picks them up and brings them into Mobius."] }))));
     m.setFooter(btn("No, thanks", { variant: "ghost", onclick: () => m.close() }), btn("Commit to Git", { variant: "primary", icon: "fa-regular fa-code-branch", onclick: gitForm }));
   };
@@ -319,7 +320,7 @@ function openBuild() {
       runSteps(m, "Committing to Git (mock-up)", [["Authenticating with the access token (simulated)"], [`Creating branch ${br}`], [`Staging ${out.files.length} files`], ["Committing"], ["Pushing to origin"]], () => {
         const hash = Array.from({ length: 7 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
         m.setTitle("Committed (simulated)");
-        m.setBody(alertBox("success", `Would have pushed commit ${hash} to ${br}`, `“${message}”`), alertBox("info", "Simulated", "No network request was made and no token was used."), kvTable([["Repository", S.gitRepo], ["Files", out.files.length]]));
+        m.setBody(h("div", { class: "sb-dialog-illus" }, illus("screen-builder-committed-to-git", 200, { eager: true })), alertBox("success", `Would have pushed commit ${hash} to ${br}`, `“${message}”`), alertBox("info", "Simulated", "No network request was made and no token was used."), kvTable([["Repository", S.gitRepo], ["Files", out.files.length]]));
         m.setFooter(btn("Done", { variant: "primary", onclick: () => m.close() }));
       });
     } });
@@ -366,7 +367,7 @@ function scanDialog() {
   const step1 = (busy, error) => {
     m.setTitle("Scan a document for questions");
     const drop = h("div", { class: "card card-secondary sb-drop", ondragover: e => e.preventDefault(), ondrop: e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) { const dt = new DataTransfer(); dt.items.add(f); pickFile.files = dt.files; pickFile.dispatchEvent(new Event("change")); } } },
-      h("div", { class: "card-body" }, busy ? progress(busy, 50) : [textBlock({ level: "h3", size: "title-01", title: "Choose a proposal form or statement of fact", body: ["Word (.docx), PDF or text. You can also drop the file here."] }), buttonSet(btn("Choose file", { variant: "primary", icon: "fa-regular fa-arrow-up-from-bracket", onclick: () => pickFile.click() }))]));
+      h("div", { class: "card-body" }, busy ? progress(busy, 50) : [illus("screen-builder-scan-document", 160, { eager: true }), textBlock({ level: "h3", size: "title-01", title: "Choose a proposal form or statement of fact", body: ["Word (.docx), PDF or text. You can also drop the file here."] }), buttonSet(btn("Choose file", { variant: "primary", icon: "fa-regular fa-arrow-up-from-bracket", onclick: () => pickFile.click() }))]));
     m.setBody(h("p", { class: "body-01" }, "Questions are found and suggested for you to review before anything is added."), error ? alertBox("error", error) : null, drop,
       h("p", { class: "body-01 sb-muted" }, "Files are read in your browser. Only Scan with Claude sends the text to Claude."), pickFile);
     m.setFooter(btn("Cancel", { variant: "ghost", onclick: () => m.close() }));
@@ -375,7 +376,7 @@ function scanDialog() {
     m.setTitle(`Scan ${fname}`);
     m.setBody(h("p", { class: "body-01" }, `${plural(text.split(/\n/).filter(x => x.trim()).length, "line")} of text read.`), h("div", { class: "content-group" },
       versatile("Quick scan", "Pattern-based, in your browser. Finds lines that look like questions, options and headings. Fast, but expect to tidy the results.", { icon: "fa-regular fa-magnifying-glass", actions: [btn("Quick scan", { onclick: () => review(quickScan(text), "Quick scan") })] }),
-      versatile("Scan with Claude", sampleFn ? "Claude reads the document and suggests sections, questions, types and answer lists. Takes up to a minute." : "Available when Screen Builder runs inside Claude. In this prototype, use Quick scan.", { icon: "fa-solid fa-sparkles", actions: [btn("Scan with Claude", { disabled: !sampleFn, onclick: runClaude })] })));
+      versatile("Scan with Claude", sampleFn ? "Claude reads the document and suggests sections, questions, types and answer lists. Takes up to a minute." : "Available when Screen Builder runs inside Claude. For now, use Quick scan.", { icon: "fa-solid fa-sparkles", actions: [btn("Scan with Claude", { disabled: !sampleFn, onclick: runClaude })] })));
     m.setFooter(btn("Back", { variant: "ghost", onclick: () => step1() }));
   };
   const runClaude = () => {

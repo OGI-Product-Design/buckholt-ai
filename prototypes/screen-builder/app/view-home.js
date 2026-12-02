@@ -12,14 +12,21 @@ function renderHome() {
   const action = (title, text, ic, tone, fn, id) => h("div", { class: "col-sm-6 col-xxl-3 d-flex" },
     h("button", { type: "button", class: "card card-clickable sb-action", id, onclick: fn },
       h("div", { class: "card-body" },
-        h("div", { class: `icon-block icon-block-lg expressive-light${tone ? " expressive-" + tone : ""}` }, h("i", { class: ic, "aria-hidden": "true" })),
+        illus(ic, 112),
         h("div", { class: "text-block" }, h("h3", { class: "title-02" }, title), h("p", { class: "body-01" }, text)))));
 
   /* How it works: the four stages, with the files each one writes. */
-  const stage = (n, title, text, ic, tone, files) => h("li", { class: "sb-stage" },
-    h("div", { class: `icon-block expressive-dark${tone ? " expressive-" + tone : ""}` }, h("i", { class: ic, "aria-hidden": "true" })),
-    h("div", { class: "text-block" }, h("span", { class: "eyebrow" }, `Step ${n}`), h("h3", { class: "title-01" }, title), h("p", { class: "body-01" }, text)),
+  /* "From idea to Mobius": a timeline across the page. The four stage
+     illustrations sit on one hand-drawn dotted path (the same dotted line the
+     illustrations use), ending in a flag; each stage's text sits below its stop. */
+  const stage = (n, title, text, ic, tone, files) => h("li", { class: "sb-tl-stop" },
+    h("div", { class: "sb-tl-art" }, illus(ic, 152)),
+    h("div", { class: "text-block" }, h("span", { class: "eyebrow" }, `Step ${n}`), h("h3", { class: "title-02" }, title), h("p", { class: "body-01" }, text)),
     tagSet(...files.map(f => tag(f, { sm: true }))));
+  const NS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+  const path = svgEl("svg", { class: "sb-tl-path", viewBox: "0 0 1000 160", preserveAspectRatio: "none", "aria-hidden": "true", focusable: "false" });
+  path.append(svgEl("path", { d: "M-10 104 C 60 60, 120 128, 190 92 S 300 40, 380 84 S 520 136, 610 88 S 760 34, 840 82 S 950 120, 1010 70", fill: "none", stroke: "currentColor", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-dasharray": "2 11", "vector-effect": "non-scaling-stroke" }));
 
   const resumeRow = r => {
     const isOpen = open && open.project.name === r.name, isLast = s && s.D.project.name === r.name, isSample = r.kind === "sample";
@@ -47,18 +54,16 @@ function renderHome() {
                 : s ? btn(`Resume ${s.D.project.name}`, { variant: "primary", icon: "fa-regular fa-clock-rotate-left", onclick: resumeLast })
                   : btn("New project", { variant: "primary", icon: "fa-regular fa-plus", onclick: newProjectDialog }),
               btn("Open the HFISLAND sample", { icon: "fa-regular fa-box-open", onclick: loadSample, id: "sb-start-sample" }))),
-          h("div", { class: "sb-hero-art", "aria-hidden": "true" },
-            ...[["fa-regular fa-pen-ruler", ""], ["fa-regular fa-list", "quaternary"], ["fa-regular fa-route", "secondary"], ["fa-regular fa-rocket", "tertiary"]].map(([ic, tone], i) =>
-              h("div", { class: `sb-hero-tile sb-hero-tile-${i + 1}` }, h("div", { class: `icon-block icon-block-xl expressive-dark${tone ? " expressive-" + tone : ""}` }, h("i", { class: ic }))))))),
+          h("div", { class: "sb-hero-art" }, illus("home-home-banner", 320, { eager: true })))),
         s && !open && s.unsaved ? alertBox("warning", `${s.D.project.name} has changes you haven't downloaded`, "They're kept in this browser. Resume to download the project or save the domain.", [btn(`Resume ${s.D.project.name}`, { size: "sm", onclick: resumeLast })]) : null),
 
       h("div", { class: "page-panel" },
         h("h2", { class: "headline-01" }, "Start"),
         h("div", { class: "row g-4" },
-          action("New project", "Name a new line of business and its product type.", "fa-regular fa-plus", "", newProjectDialog, "sb-start-new"),
-          action("Open from this computer", "A folder with the .tpj, .tsd, .trv and .tst files.", "fa-regular fa-folder-open", "quaternary", () => $("#sb-folder").click()),
-          action("Open from Git", "Clone a branch from Azure DevOps. Mock-up.", "fa-regular fa-code-branch", "secondary", gitOpenForm),
-          action("Clone a project", "Start from another line of business's screens and rules.", "fa-regular fa-copy", "tertiary", cloneChooser))),
+          action("New project", "Name a new line of business and its product type.", "home-new-project", "", newProjectDialog, "sb-start-new"),
+          action("Open from this computer", "A folder with the .tpj, .tsd, .trv and .tst files.", "home-open-from-computer", "", () => $("#sb-folder").click()),
+          action("Open from Git", "Clone a branch from Azure DevOps. Mock-up.", "home-open-from-git", "", gitOpenForm),
+          action("Clone a project", "Start from another line of business's screens and rules.", "home-clone-project", "", cloneChooser))),
 
       h("div", { class: "page-panel" },
         headingAttach("Recent projects", [btn("Open a saved domain", { variant: "ghost", size: "sm", icon: "fa-regular fa-file-import", onclick: () => $("#sb-files").click() })], { size: "headline-01" }),
@@ -67,9 +72,9 @@ function renderHome() {
 
       h("div", { class: "page-panel" },
         h("h2", { class: "headline-01" }, "From idea to Mobius"),
-        h("ol", { class: "list list-unstyled sb-stages" },
-          stage(1, "Design the domain", "Objects, sections and questions. Rules show questions when an answer needs them.", "fa-regular fa-pen-ruler", "", [".tst", ".tpj"]),
-          stage(2, "Add list tables", "Drop-down answers and where they're available.", "fa-regular fa-list", "quaternary", ["LIST_ SQL"]),
-          stage(3, "Try the journey", "Answer it as a broker would, between Client details and the quote.", "fa-regular fa-route", "secondary", ["Journey JSON"]),
-          stage(4, "Build and commit", "Version, database script, and a commit for the release pipeline.", "fa-regular fa-rocket", "tertiary", [".tsd", "_Build.sql"])))));
+        h("div", { class: "sb-timeline" }, path, h("ol", { class: "list list-unstyled sb-tl-stops" },
+          stage(1, "Design the domain", "Objects, sections and questions. Rules show questions when an answer needs them.", "home-stage-1-design", "", [".tst", ".tpj"]),
+          stage(2, "Add list tables", "Drop-down answers and where they're available.", "home-stage-2-validate", "", ["LIST_ SQL"]),
+          stage(3, "Try the journey", "Answer it as a broker would, between Client details and the quote.", "home-stage-3-build", "", ["Journey JSON"]),
+          stage(4, "Build and commit", "Version, database script, and a commit for the release pipeline.", "home-stage-4-launch", "", [".tsd", "_Build.sql"]))))));
 }

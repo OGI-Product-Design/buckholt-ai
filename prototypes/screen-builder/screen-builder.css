@@ -48,17 +48,12 @@
 .sb-hero { overflow: hidden; border: 0; background: linear-gradient(120deg, var(--expressive-pale) 0%, var(--expressive-secondary-pale) 55%, var(--expressive-quaternary-pale) 100%); }
 .sb-hero .card-body { flex-direction: row; align-items: center; gap: 2rem; padding: 3rem; }
 .sb-hero-text { flex: 1 1 28rem; display: flex; flex-direction: column; gap: 2rem; max-width: 40rem; }
-.sb-hero-art { flex: 0 0 18rem; display: grid; grid-template-columns: repeat(2, 5rem); gap: 1.5rem; justify-content: center; }
-.sb-hero-tile { padding: 0.75rem; border-radius: var(--border-radius-xl); background: var(--ui-background-01); box-shadow: var(--shadow-md); width: fit-content; }
-.sb-hero-tile-2, .sb-hero-tile-4 { transform: translateY(1.5rem); }
+.sb-hero-art { flex: 0 0 20rem; display: flex; justify-content: center; }
+.sb-hero-art .sb-illus { width: 20rem; height: auto; }
 @media (max-width: 991.98px) { .sb-hero-art { display: none; } .sb-hero .card-body { padding: 2rem; } }
 .sb-action { width: 100%; text-align: left; }
 .sb-action .card-body { gap: 1.5rem; }
 .sb-proj-cell { display: flex; align-items: center; gap: 1rem; }
-/* Always one row of four: the app has a 1024px minimum width, so this never needs to wrap. */
-.sb-stages { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
-.sb-stage .tag-set { margin-top: auto; }
-.sb-stage { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; border-radius: var(--border-radius-lg); background: var(--ui-background-01); border: var(--border-width) solid var(--ui-border-02); }
 
 /* ---------- sidebar ---------- */
 .sb-side-head { padding: 1.5rem 1.5rem 0.5rem; }
@@ -195,3 +190,34 @@
 /* Response buttons focus a hidden radio; the browser scrolls that into view,
    not the visible label below it. Room for the whole button and its ring. */
 .response-btn-input .btn-check { scroll-margin-block: 1.5rem 4.5rem; }
+
+/* Illustrations (assets/illustrations, from the Buckholt illustration brief). */
+.sb-illus { display: block; max-width: 100%; height: auto; }
+.sb-action .sb-illus { width: 7rem; margin: -0.5rem 0 -0.5rem -0.75rem; }
+.sb-empty .sb-illus { width: 15rem; }
+.sb-dialog-illus { display: flex; justify-content: center; }
+.sb-dialog-illus .sb-illus { width: 15rem; margin-block: -1.5rem; }
+.sb-drop .sb-illus { width: 10rem; }
+.sb-too-small .sb-illus { width: 12.5rem; }
+
+/* Open GI logo, white, at the head of the dark sidebar ("just for now"). */
+.sb-lockup { display: flex; align-items: center; gap: 0.625rem; }
+.sb-logo { display: block; width: 5rem; height: auto; }
+
+/* Home: "From idea to Mobius" timeline. One row of four (the app is 1024px
+   minimum). The dotted path runs behind the stops; each illustration sits on
+   a disc of the page background so the path stops at its edge. */
+.sb-timeline { position: relative; padding-top: 0.5rem; }
+.sb-tl-path { position: absolute; left: 0; right: 0; top: 0.5rem; width: 100%; height: 10rem; color: var(--expressive-rich); opacity: 0.55; pointer-events: none; }
+.sb-tl-stops { position: relative; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+.sb-tl-stop { display: flex; flex-direction: column; align-items: center; gap: 1rem; text-align: center; }
+.sb-tl-art { width: 10rem; height: 10rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle, var(--ui-background-02) 62%, transparent 63%); }
+.sb-tl-art .sb-illus { width: 9.5rem; }
+.sb-tl-stop .text-block { align-items: center; }
+.sb-tl-stop .text-block p { max-width: 16rem; }
+.sb-tl-stop .tag-set { justify-content: center; }
+
+/* Sidebar brand on two lines; disabled links readable on the dark panel
+   (the local build's disabled colour is set for light backgrounds). */
+.sb-side-brand { flex-wrap: wrap; justify-content: flex-start; }
+.sb-sidebar .nav { --nav-link-disabled: var(--text-muted); }

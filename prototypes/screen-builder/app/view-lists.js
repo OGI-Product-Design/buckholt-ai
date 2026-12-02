@@ -18,7 +18,7 @@ function renderLists() {
     kvList([["List tables", all.length], ["With items here", S.lists.size], ["New", [...S.lists.values()].filter(x => x.isNew).length]]));
 
   const n = S.lcur;
-  if (!n) { mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel" }, textBlock({ level: "h1", size: "headline-03", title: "No list tables yet", body: ["Create one with New list, then pick it on a Choice question in Design."] }), buttonSet(btn("New list", { variant: "primary", icon: "fa-regular fa-plus", onclick: () => newList() }))))); return; }
+  if (!n) { mainFrame(h("div", { class: "page-pane" }, h("div", { class: "page-panel sb-empty" }, illus("screen-builder-no-list-tables", 240, { eager: true }), textBlock({ level: "h1", size: "headline-03", title: "No list tables yet", body: ["Create one with New list, then pick it on a Choice question in Design."] }), buttonSet(btn("New list", { variant: "primary", icon: "fa-regular fa-plus", onclick: () => newList() }))))); return; }
   const l = S.lists.get(n), usage = use.get(n) || [];
   const issues = l ? listIssues(l) : [];
   const usedBy = h("div", { class: "page-panel" }, h("h2", { class: "title-02" }, `Used by ${plural(usage.length, "field")}`),

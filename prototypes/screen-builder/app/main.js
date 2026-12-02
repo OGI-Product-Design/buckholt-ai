@@ -24,7 +24,7 @@ const RAIL = [["home", "Home", "fa-regular fa-house"], ["domain", "Design", "fa-
 function renderRail() {
   const errs = S.D ? projectErrors().length : 0;
   $("#sb-rail").replaceChildren(
-    h("div", { class: "sb-side-brand" }, h("a", { class: "sb-lockup title-01", href: "./" }, "Screen Builder"), tag("Prototype", { sm: true })),
+    h("div", { class: "sb-side-brand" }, h("a", { class: "sb-lockup", href: "./", "aria-label": "Open GI Screen Builder, home" }, h("img", { class: "sb-logo", src: "assets/open-gi-logo.svg", alt: "", width: 72, height: 22 }))),
     h("nav", { "aria-label": "Views" }, h("ul", { class: "nav flex-column sb-nav" }, RAIL.map(([k, t, ic]) => {
       const off = k !== "home" && !S.D, on = S.view === k || (k === "home" && !S.D);
       return h("li", { class: "nav-item" }, h("a", { class: "nav-link" + (on ? " active" : "") + (off ? " disabled" : ""), href: "#" + k, "aria-current": on ? "page" : null, "aria-disabled": off ? "true" : null, tabindex: off ? "-1" : null, "data-fk": "rail-" + k,

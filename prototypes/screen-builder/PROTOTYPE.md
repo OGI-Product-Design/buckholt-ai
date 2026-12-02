@@ -3,10 +3,22 @@
 > **Not Buckholt.** Application work built *with* Buckholt. Nothing here is
 > design-system guidance; see [`../README.md`](../README.md).
 
-**Status: draft, not reviewed.** Built 2 December 2026. Revised the same day after Laurence's feedback ("a bit boring", "doesn't feel like an application", "strange fonts"): see Revision 2.
+**Status: draft, not reviewed.** Shown without a "Prototype" label, at Laurence's request (2 December 2026); everything simulated still says so where it happens (Git, the commit, the Claude scan). Built 2 December 2026. Revised the same day after Laurence's feedback ("a bit boring", "doesn't feel like an application", "strange fonts"): see Revision 2.
 
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
+
+## Revision 6
+
+| Feedback | Change |
+| --- | --- |
+| The Buckholt illustration set ("fill your boots") | The 18 product illustrations from the brief are in `assets/illustrations/` (light SVGs used; dark SVGs kept in `dark/` for a dark surface), exact Buckholt colours, all decorative (`alt=""`, hidden from assistive technology). Placed: Home banner, the four Start cards, the four stages, the empty Design and Lists views, Build succeeded, Committed to Git, Scan a document, Start a new version, and Make your window wider. Not yet used: page not found, something went wrong |
+| Add illustrations to "From idea to Mobius"; be creative, a timeline across the page | The four stages are now a **timeline**: no boxes, the four stage illustrations standing on one hand-drawn dotted path that runs across the page (the illustrations' own dotted line, `--expressive-rich`), each on a disc of the page colour so the path breaks at it, with the step, title, text and files centred below. One row of four at every width the app allows |
+| Use the Open GI logo, just for now | The white Open GI logo (`assets/open-gi-logo.svg`) heads the dark sidebar, on its own: the "Screen Builder" text beside it is gone; the breadcrumb and page titles still name the tool |
+| Remove mentions of prototype | The "Prototype" Tag and the scan dialog's "In this prototype" are gone. This departs from the repository's rule to label prototypes as prototypes, at Laurence's request; simulated parts still say "mock-up" or "simulated" where they appear |
+| One primary per page | Also in dialogs: Build succeeded had two (Download build, Commit to Git); Download is now Secondary. Every dialog state checked |
+
+The Cloudflare deployment's `.assetsignore` excludes `**/*.svg`; this prototype is served from GitHub Pages, where the SVGs load. Serving it from Cloudflare would need those files allowed.
 
 ## Revision 5
 
