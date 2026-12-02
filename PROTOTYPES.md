@@ -2,6 +2,14 @@
 
 Click and go. No build, no checkout.
 
+> **Password protection.** On the Cloudflare deployment (the `mobius-nav`
+> Worker) everything under `/prototypes/` asks for a password; ask the team
+> for it. Every prototype below is served there too, at the same
+> `/prototypes/<folder>/` path. The GitHub Pages links below are **not**
+> protected: GitHub Pages cannot ask for a password, and while this
+> repository is public the source is readable on github.com anyway. They stop
+> working once the repository is made private and Pages is switched off.
+
 ## BACS — GitHub Pages
 
 Three tabs of one application; they link to each other, so you can start
@@ -34,8 +42,9 @@ CH Audit Centre opens a tab directly from `CH-AUDIT-UM/index.html#config-hub-use
 | --- | --- |
 | **Mobius navigation** | the `mobius-nav` Worker, at `/prototypes/Mobius-navigation/` |
 
-This one is deployed separately, from `wrangler.jsonc`. Its old URL,
-`/Mobius-navigation/`, still works: `_redirects` sends it on with a 301.
+This one is deployed separately, from `wrangler.jsonc`, behind the password
+gate in `worker/index.js`. Its old URL, `/Mobius-navigation/`, still works:
+`_redirects` sends it on with a 301, and the password is asked for on arrival.
 
 ## Reference pages
 

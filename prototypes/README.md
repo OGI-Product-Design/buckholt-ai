@@ -29,6 +29,12 @@ There are **two deployments**, and they behave differently:
 | **GitHub Pages** | the three BACS prototypes, and the repository verbatim | `404.html` at the repository root, because Pages has no redirect mechanism |
 | **Cloudflare** (`wrangler.jsonc`) | Mobius navigation | `_redirects`, which only Cloudflare reads |
 
+On **Cloudflare**, everything under `/prototypes/` is password protected by
+`worker/index.js` (HTTP Basic auth; any username, the password is the
+`PROTOTYPE_PASSWORD` Worker secret). Without that secret the Worker returns
+503 for every prototype rather than serving them openly. GitHub Pages cannot
+be protected this way, so its copies stay public until Pages is switched off.
+
 `.assetsignore` narrows the **Cloudflare** deployment to what a prototype
 needs. It does nothing on GitHub Pages, and it is not a privacy control —
 this repository is public. If a prototype starts needing another file from
