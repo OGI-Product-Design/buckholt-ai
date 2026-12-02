@@ -17,6 +17,10 @@ Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 | A bit boring | Each question has an Icon block for its type, tinted by type. Each object opens with a Key-value grid of questions, sections, repeating lists and database changes. Section cards and the inspector use the `--shadow-xs` token instead of a border |
 | Strange fonts | Removed every monospace font. Control names, columns and list tables use Buckholt's type, set apart by weight and a light tint. The only exception is the read-only file previews (SQL, JSON, `.tst`), which are code |
 
+### Minimum window width
+
+Below 1024px wide, the app is replaced by a Card asking for a wider window ("Make your window wider"), with the catalogue's Expand icon in an Icon block. The workspace doesn't adapt well to narrow screens, so this is clearer than a broken layout. It's CSS only: the app stays in the page with its state, hidden so it can't be read out or focused, and comes straight back when the window is widened. 1024px is the narrowest width the three-column Design view was checked at.
+
 ### Destructive actions
 
 Following Buckholt's Menu ("use `.menu-item-danger` only for significant or destructive actions") and the Common actions pattern (destructive actions use the documented danger treatment and make the consequence clear):
@@ -155,6 +159,7 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 | 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-layer-group` (lockup), `fa-pen-ruler` (Design), `fa-route` (Journey), the question-type icons, `fa-folder-open` | Used as Font Awesome icons | Proposal for review |
 | 9 | Clickable card that acts rather than navigates | Buckholt's `card card-clickable` on a `<button>` instead of an `<a>` | Application addition |
 | 10 | Hero background | A gradient of three expressive pale tokens | Product-specific |
+| 11 | No minimum-width message | `sb-too-small`: a Card with Text block and Icon block, shown by media query | Product-specific |
 
 ## Open questions
 
@@ -170,7 +175,7 @@ Page body, Frame, Pane, Panel, Bootstrap grid.
 ## Assumptions
 
 - ASM-01: Mariusz and Camille's step list (SRC-01, 20:07) matches Joe's HTML. Not seen; unavailable.
-- ASM-02: Desktop is the main use; narrow widths work but aren't designed for.
+- ASM-02: Desktop only. Below 1024px the app asks for a wider window.
 
 ## Files needed to test with Joe's line of business
 
@@ -207,8 +212,9 @@ The browser suite follows [`../../test/README.md`](../../test/README.md)
 naming a question, focus after an edit, the version lock, reordering, soft
 delete and versioning, the generated screen, Lists, the journey (validation,
 rules, JSON, after the quote, leaving a step out), the build and the mock
-commit, resuming a session, and at four widths: no horizontal scroll, named
-buttons, labels with controls, unique ids.
+commit, resuming a session, the minimum-width message at 1024, 1023, 768 and 375px, and at
+1920, 1280 and 1024px: no horizontal scroll, named buttons, labels with controls,
+unique ids.
 
 **Mocked**: Git, the build pipeline and the commit; Claude scan (only inside
 Claude); address lookup; premiums. Everything else, including every file

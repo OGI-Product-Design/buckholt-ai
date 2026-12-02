@@ -166,3 +166,13 @@
 .sb-qbtn[data-type] > .sb-rule-line { grid-area: rule; }
 .sb-section { border: 0; box-shadow: var(--shadow-xs); }
 .sb-inspector { box-shadow: var(--shadow-xs); border: 0; }
+
+/* Gap 11: minimum window width. Below 1024px the app is replaced by a
+   message asking for a wider window; the app stays in the page (its state is
+   kept) but is hidden, so it isn't read out or focusable. */
+.sb-too-small { display: none; }
+@media (max-width: 1023.98px) {
+  .sb-too-small { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem 1rem; background: var(--ui-background-02); }
+  .sb-too-small .card { max-width: 32rem; }
+  .sb-app, .sb-skip, .sb-toasts, .modal, .modal-backdrop { display: none !important; }
+}
