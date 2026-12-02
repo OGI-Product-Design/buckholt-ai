@@ -21,6 +21,23 @@ async function open(browser, url, viewport) {
   return page;
 }
 const modalOpen = p => p.waitForSelector('.modal.show', { state: 'visible' });
+/* Illustrations never cut off: every visible drawing lies inside each
+   ancestor that clips (any overflow but visible), to the pixel. */
+const illusCut = p => p.evaluate(async () => {
+  const imgs = [...document.querySelectorAll('img.sb-illus')].filter(i => i.offsetParent);
+  imgs.forEach(i => i.loading = 'eager'); await Promise.all(imgs.map(i => i.decode().catch(() => null)));
+  const bad = [];
+  for (const i of imgs) { const r = i.getBoundingClientRect();
+    for (let a = i.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const cs = getComputedStyle(a); if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const c = a.getBoundingClientRect(), bt = parseFloat(cs.borderTopWidth), bl = parseFloat(cs.borderLeftWidth);
+      const top = c.top + bt, left = c.left + bl, bottom = top + a.clientHeight, right = left + a.clientWidth;
+      /* only what scrolling cannot reach: compare with the scrolled content box */
+      const st = a.scrollTop, sl = a.scrollLeft;
+      if (r.top + st < top - 1 && st === 0 || r.left < left - 1 || r.right > right + 1 || (r.bottom > bottom + 1 && a.scrollHeight <= a.clientHeight + 1)) { bad.push(i.src.split('/').pop() + ' in ' + (a.id || a.className.split(' ')[0])); break; }
+    } }
+  return bad.join(', ');
+});
 const modalGone = p => p.waitForFunction(() => !document.querySelector('.modal'));
 const txt = (p, sel) => p.$eval(sel, e => e.innerText);
 
@@ -40,6 +57,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     is('start: four quick actions', await p.$$eval('.sb-action', a => a.length), 4);
     is('start: timeline of four stages, each with its illustration', await p.$$eval('.sb-timeline .sb-tl-stop img.sb-illus', a => a.filter(i => i.alt === '').length), 4);
     is('start: every illustration loads', await p.evaluate(async () => { const imgs = [...document.querySelectorAll('img.sb-illus')]; imgs.forEach(i => i.loading = 'eager'); await Promise.all(imgs.map(i => i.decode().catch(() => null))); return imgs.filter(i => !i.naturalWidth).length; }), 0);
+    is('illustrations: none cut off on Home', await illusCut(p), '');
     is('start: Home uses each drawing once', await p.$$eval('#main img.sb-illus', a => { const n = a.map(i => i.src.split('/').pop()); return n.length + '/' + new Set(n).size; }), '9/9');
     is('start: timeline steps take the full width', await p.evaluate(() => Math.round(document.querySelector('.sb-tl-stops').getBoundingClientRect().width) === Math.round(document.querySelector('.sb-timeline').parentElement.getBoundingClientRect().width)), true);
     is('start: the dotted path runs from the first step to the last, no trail', await p.evaluate(() => { const s = document.querySelector('.sb-tl-path').getBoundingClientRect(); const c = [...document.querySelectorAll('.sb-tl-art')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }); return Math.abs(s.left - c[0]) < 2 && Math.abs(s.right - c[3]) < 2; }), true);
@@ -85,6 +103,8 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const p = await open(browser, ROOT + '?sample=hfisland&ask=1');
     await modalOpen(p);
     ok('sample: asked whether this is a new version', (await txt(p, '.modal')).includes('Is this a new version of HFISLAND?'));
+    await p.waitForTimeout(400);
+    is('illustrations: not cut off in the new-version dialog', await illusCut(p), '');
     await p.locator('.modal .card-selectable').first().locator('input').check();
     await p.locator('.modal').getByRole('button', { name: 'Continue' }).click(); await modalGone(p);
     ok('lock: banner shown', (await txt(p, '#main')).includes('New version 9'));
@@ -208,6 +228,7 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.locator('.modal').getByRole('button', { name: 'Download build' }).click();
     is('build: zip name', (await bdl).suggestedFilename(), 'HFISLAND_v9_build.zip');
     is('build: one primary in the succeeded dialog', await p.$$eval('.modal.show .btn-primary', b => b.map(x => x.innerText.trim()).join()), 'Commit to Git');
+    is('illustrations: not cut off in Build succeeded', await illusCut(p), '');
     ok('build: illustration shown, decorative', await p.$eval('.modal.show img.sb-illus', i => i.complete && i.naturalWidth > 0 && i.alt === '' && i.getAttribute('aria-hidden') === 'true'));
     await p.locator('.modal').getByRole('button', { name: 'Commit to Git' }).click();
     ok('build: commit is marked a mock-up', (await txt(p, '.modal')).includes('Mock-up only'));

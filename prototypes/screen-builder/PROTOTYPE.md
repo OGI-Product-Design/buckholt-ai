@@ -26,6 +26,8 @@ Laurence replaced the illustration set ("those were terrible") with nine hand-dr
 
 - **"From idea to Mobius" takes the full width, as the Start cards do.** Buckholt List's 864px reading width held it to three quarters of the page; the timeline is not a List, so the class is gone. The dotted path now runs from the first step's centre to the last, with no trail before or after.
 
+- **No cropping.** The old SVGs had wide empty margins, so the dialog, Start card and banner pulled their drawings into the padding with negative margins. The new drawings carry only 4 to 15% white space, so those margins clipped them: the thinking figure's head in the new-version dialog (Laurence), the drawing in Build succeeded, and the banner. The negative margins are gone. The browser suite now checks that no visible illustration is clipped by a container, on Home and in both dialogs.
+
 The Cloudflare deployment's `.assetsignore` excludes `**/*.png` as well as SVGs; this prototype is served from GitHub Pages, where they load.
 
 ## Revision 11: work laptops (2 December 2026)
