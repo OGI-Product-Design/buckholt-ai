@@ -28,6 +28,15 @@ Seed variants: add `?seed=long-names`, `all-apps`, `test-only`,
 CH Audit Centre opens a tab directly from `CH-AUDIT-UM/index.html#config-hub-users`,
 `#automate` or `#third-party-services`; Test shows the empty Config Hub users tab.
 
+## Screen Builder — GitHub Pages
+
+| Prototype | Link |
+| --- | --- |
+| **Screen Builder** (line of business builder) | https://ogi-product-design.github.io/buckholt-ai/prototypes/screen-builder/ |
+
+Add `?sample=hfisland` to open the sample straight away. Works once this
+branch is merged.
+
 ## Mobius navigation — Cloudflare
 
 | Prototype | Link |

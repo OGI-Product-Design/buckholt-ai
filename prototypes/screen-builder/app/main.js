@@ -1,0 +1,119 @@
+/* Screen Builder: application chrome, view switching and boot. */
+
+const VIEWS = [["domain", "Design"], ["lists", "Lists"], ["journey", "Journey"]];
+const VIEW_TITLE = { domain: "Design", lists: "Lists", journey: "Journey" };
+
+function headingAttach(title, attachments, o = {}) {
+  const H = o.level || "h2";
+  return h("div", { class: "text-block" + (o.extra ? " " + o.extra : "") },
+    h("div", { class: "heading" }, h("div", { class: "heading-content" }, o.eyebrow ? h("span", { class: "eyebrow" }, o.eyebrow) : null, h(H, { class: o.size || "headline-02", id: o.id }, title)), ...(attachments || [])),
+    ...(o.body || []).map(p => typeof p === "string" ? h("p", null, p) : p));
+}
+/* A Buckholt Form used as a group of fields: text-block heading, form-body. */
+function formGroup(title, fields, o = {}) {
+  return h("form", { class: "form", onsubmit: e => e.preventDefault(), "aria-label": title || o.label },
+    title ? h("div", { class: "text-block" }, h("h3", { class: o.size || "title-03" }, title), o.intro ? h("p", { class: "body-01" }, o.intro) : null) : null,
+    h("div", { class: "form-body" }, ...fields.flat().filter(Boolean)));
+}
+
+/* ---------- header ---------- */
+function renderHeader() {
+  const hd = $("#sb-header");
+  const brand = h("div", { class: "sb-brand" },
+    h("a", { class: "sb-lockup", href: "./", "aria-label": "Screen Builder home" }, h("span", { class: "icon-block icon-block-sm" }, h("i", { class: "fa-regular fa-grid-2", "aria-hidden": "true" })), h("span", { class: "title-01" }, "Screen Builder")),
+    tag("Prototype", { sm: true, expressive: "secondary", title: "A prototype: Git, Claude and the build are simulated" }));
+  if (!S.D) {
+    hd.replaceChildren(brand, h("div", { class: "sb-header-actions" }, S.lastSession ? btn(`Resume ${S.lastSession.D.project.name}`, { variant: "ghost", icon: "fa-regular fa-clock-rotate-left", onclick: resumeLast }) : null));
+    return;
+  }
+  const ch = S.gen.changes, P = S.D.project;
+  const ver = !P.baseVersion ? (ch.any ? "First build: v1" : "Not built yet") : ch.any ? `v${P.baseVersion} → v${S.gen.version}` : `v${S.gen.version}`;
+  const proj = h("div", { class: "sb-project" },
+    h("div", { class: "sb-project-name" }, h("span", { class: "label-02" }, P.name), h("span", { class: "body-01 sb-muted sb-ellipsis" }, P.description || "")),
+    tagSet(tag(ver, { sm: true, status: ch.any ? "info" : null, title: "Version the next build creates" }), isLocked() ? tag(`Version ${S.D.lock.base + 1}: existing locked`, { sm: true, status: "warning", icon: "fa-solid fa-lock" }) : null));
+  const nav = h("nav", { class: "sb-views", "aria-label": "Views" }, tabs(VIEWS, S.view, v => enterView(v), { label: "Views", prefix: "view", controls: "sb-view" }));
+  const errs = projectErrors().length;
+  const actions = h("div", { class: "sb-header-actions" },
+    S.unsaved ? tag("Not downloaded", { sm: true, status: "warning", title: "Changes are kept in this browser until you download the project or save the domain" }) : null,
+    menuButton("Project", [
+      { header: "Open" },
+      { label: "New project…", icon: "fa-regular fa-plus", onclick: newProjectDialog },
+      { label: "Open project…", icon: "fa-regular fa-folder-open", onclick: openProjectChooser },
+      { label: "Clone a project…", icon: "fa-regular fa-copy", onclick: cloneChooser },
+      { label: "Open the HFISLAND sample", icon: "fa-regular fa-box-open", onclick: loadSample },
+      { divider: true }, { header: "Add" },
+      { label: "Add object (screen)…", icon: "fa-regular fa-plus", onclick: addObjectDialog, disabled: false },
+      { label: "Scan a document for questions…", icon: "fa-solid fa-sparkles", onclick: scanDialog },
+      { label: "Import from Excel…", icon: "fa-regular fa-file-import", onclick: () => $("#sb-xlsx").click() },
+      { divider: true }, { header: "Save" },
+      { label: "Save domain (.json)", icon: "fa-regular fa-floppy-disk", onclick: saveDomainFile },
+      { label: "Download project files", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadDomainProject },
+      { label: "Download journey JSON", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney },
+      { label: "Export to Excel", icon: "fa-regular fa-file-export", onclick: () => offer(`${S.D.project.name}_domain.xlsx`, DomainXl.exportWorkbook(S.D, S.lists, S.gen)) },
+      { label: "Version settings…", icon: "fa-regular fa-gear", onclick: askVersionMode, disabled: !S.D.project.baseVersion },
+      { divider: true },
+      { label: "Close project", icon: "fa-regular fa-xmark", onclick: closeProject },
+    ], { end: true }),
+    btn("Build", { variant: "primary", icon: "fa-regular fa-rocket", onclick: openBuild, describedby: errs ? "sb-build-errs" : null }),
+    errs ? h("span", { id: "sb-build-errs", class: "visually-hidden" }, `${plural(errs, "error")} to fix before building`) : null);
+  hd.replaceChildren(brand, proj, nav, actions);
+}
+
+/* ---------- render ---------- */
+function enterView(v) {
+  if (S.view === v) return;
+  S.view = v; if (v === "journey") { rebuildJourney(); S.jblade = null; }
+  render({ top: true });
+  const f = $(`#view-${v}-tab`); if (f) f.focus();
+}
+/* A change event fires as focus leaves a field. Rendering then would rebuild
+   the DOM before the browser moves focus on, so focus would drop to the page.
+   Defer, let focus land, then rebuild and put it back by id. */
+function render(o = {}) {
+  const ev = window.event;
+  if (ev && ev.type === "change" && !o.now) { clearTimeout(render.t); render.t = setTimeout(() => render(Object.assign({}, o, { now: true })), 0); return; }
+  _uid = 0; _uidPrefix = "v";
+  $$(".tooltip").forEach(t => t.remove());
+  const main = $("#main"), side = $("#sidebar");
+  const ae = document.activeElement, fk = ae && ae.dataset ? ae.dataset.fk : null, aid = ae && ae.id && ae.closest && ae.closest("#main, #sidebar, #sb-header") ? ae.id : null;
+  const st = { main: main.scrollTop, side: side.scrollTop };
+  renderHeader();
+  side.hidden = !S.D;
+  if (!S.D) renderStart();
+  else if (S.view === "lists") renderLists();
+  else if (S.view === "journey") renderJourney();
+  else renderDomain();
+  if (o.top) { main.scrollTop = 0; side.scrollTop = 0; } else { main.scrollTop = st.main; side.scrollTop = st.side; }
+  const back = fk ? document.querySelector(`[data-fk="${CSS.escape(fk)}"]`) : aid ? document.getElementById(aid) : null;
+  if (back && back !== document.activeElement) back.focus({ preventScroll: true });
+  _uidPrefix = "d" + (++_uidGen);
+  document.title = S.D ? `${VIEW_TITLE[S.view]} · ${S.D.project.name} · Screen Builder` : "Screen Builder";
+}
+/* The shared sidebar shell: a heading, a body and an optional footer. */
+function sidebar(title, body, foot) {
+  $("#sidebar").setAttribute("aria-label", title);
+  $("#sidebar").replaceChildren(h("div", { class: "sb-side-head" }, h("h2", { class: "title-01" }, title)), h("div", { class: "sb-side-body" }, body), foot ? h("div", { class: "sb-side-foot" }, foot) : null);
+}
+function mainFrame(...kids) {
+  $("#main").replaceChildren(h("div", { class: "page-body", id: "sb-view", role: S.D ? "tabpanel" : null, "aria-labelledby": S.D ? `view-${S.view}-tab` : null }, h("div", { class: "page-frame" }, h("div", { class: "container-fluid" }, ...kids))));
+}
+function confirmDiscard(action, then) {
+  if (!S.D || !S.unsaved) { then(); return; }
+  const m = modal({ title: `${S.D.project.name} has changes you haven't downloaded`,
+    body: [textBlock({ body: [`Download the project or save the domain first, or the changes are lost when you ${action}.`] })],
+    footer: [btn("Cancel", { variant: "ghost", onclick: () => m.close() }), btn("Save domain", { onclick: () => { m.close(); saveDomainFile(); } }), btn(action === "close" ? "Close without saving" : "Discard and continue", { variant: "primary", danger: true, onclick: () => { m.close(); then(); } })] });
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  S.lastSession = loadSaved();
+  new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]', trigger: "hover focus" });
+  $("#sb-folder").addEventListener("change", e => { if (e.target.files.length) readFolder(e.target.files); e.target.value = ""; });
+  $("#sb-files").addEventListener("change", e => { if (e.target.files.length) openDomainFiles(e.target.files); e.target.value = ""; });
+  $("#sb-xlsx").addEventListener("change", e => { if (e.target.files[0]) importExcel(e.target.files[0]); e.target.value = ""; });
+  window.addEventListener("beforeunload", e => { if (S.D && S.unsaved) { e.preventDefault(); e.returnValue = ""; } });
+  const q = new URLSearchParams(location.search);
+  if (q.get("sample") === "hfisland") { S.lastSession = null; const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); const D = Domain.importProject(SEED.project, sc); D.project.source = { kind: "sample" }; activate(D, null, null, q.get("ask") !== "1"); if (q.get("view")) enterView(q.get("view")); return; }
+  render();
+}
+document.addEventListener("DOMContentLoaded", boot);

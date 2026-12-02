@@ -15,8 +15,10 @@ open and look at are in [`../tools/`](../tools/), not here.
 | `regression.js` | Originators and BACS Import still work, and the shared layer has not broken them. | 20 |
 | `ch-shell.js` | Configuration Hub shell: every acceptance criterion in `prototypes/CH-SHELL/ch-shell-spec.md`, its accessibility requirements, the feature contract and breadcrumb truncation. | 337 |
 | `ch-users.js` | Configuration Hub users: every acceptance criterion in `prototypes/CH-USERS/ch-users-spec.md`, the variants, its accessibility requirements, and that the shell override stays local. | 497 |
+| `screen-builder-engine.js` | Screen Builder's engine writes exactly what Joe's `screen-designer-v2.8.2.html` writes (.tpj, .tsd, .trv, every .tst, journey JSON, build script). Pure Node, no browser. | 62 |
+| `screen-builder.js` | Screen Builder end to end: start, new project, design, version lock, lists, journey, build and mock commit, resume, four widths. | 92 |
 
-**1134 assertions.** `source-parity.py` is the one to run after touching
+**1288 assertions.** `source-parity.py` is the one to run after touching
 anything in `components/`; it needs nothing but Python.
 
 ## Running the browser suites
@@ -42,6 +44,8 @@ node test/accessibility.js
 node test/responsive.js
 node test/regression.js
 node test/ch-shell.js
+node test/screen-builder-engine.js
+node test/screen-builder.js
 ```
 
 Each prints `N pass, M fail` and exits non-zero on a failure.

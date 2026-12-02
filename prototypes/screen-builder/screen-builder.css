@@ -1,0 +1,130 @@
+/* Screen Builder: prototype-only CSS. NOT Buckholt.
+
+   Only the workspace layout and the gaps PROTOTYPE.md records. Every value is
+   a Buckholt token; no component is restyled here.
+
+   Gaps built here:
+     1. Application header (Buckholt documents no product header)
+     2. Outline list for objects, list tables and journey steps (no tree/nav list)
+     3. Selectable question rows (no selectable list row)
+     4. Read-only drawing of a generated legacy .tst screen
+     5. Code / file preview (no code block component)
+*/
+
+/* ---------- workspace: full-height, panes scroll on their own ---------- */
+.sb-app { height: 100vh; min-height: 0; grid-template-rows: auto 1fr; grid-template-columns: auto minmax(0, 1fr); }
+.sb-main { overflow: auto; min-width: 0; background: var(--ui-background-02); }
+.sb-main:focus { outline: none; }
+.sb-sidebar { width: 18.5rem; overflow: hidden; display: flex; flex-direction: column; border-right: var(--border-width) solid var(--ui-border-02); background: var(--ui-background-01); }
+.sb-sidebar[hidden] { display: none; }
+.sb-skip { position: absolute; z-index: 1100; left: 1rem; top: 0.5rem; }
+.sb-toasts { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1090; }
+
+/* Gap 1: application header */
+.sb-header { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 1.5rem; min-height: 4rem; background: var(--ui-background-01); border-bottom: var(--border-width) solid var(--ui-border-02); flex-wrap: wrap; }
+.sb-brand { display: flex; align-items: center; gap: 0.75rem; flex: none; }
+.sb-lockup { display: flex; align-items: center; gap: 0.5rem; color: var(--text-primary); text-decoration: none; }
+.sb-lockup:focus-visible { outline: 2px solid var(--focus-01); outline-offset: 2px; border-radius: var(--border-radius-sm); }
+.sb-project { display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex: 0 1 auto; padding-left: 1.5rem; border-left: var(--border-width) solid var(--ui-border-02); }
+.sb-project-name { display: flex; flex-direction: column; min-width: 0; }
+.sb-views { flex: 1 1 auto; min-width: 12rem; }
+.sb-views .tabs, .sb-views .tab-items { margin: 0; }
+.sb-header-actions { display: flex; align-items: center; gap: 0.75rem; margin-left: auto; }
+
+/* ---------- sidebar ---------- */
+.sb-side-head { padding: 1.5rem 1.5rem 0.5rem; }
+.sb-side-head h2 { margin: 0; }
+.sb-side-body { flex: 1 1 auto; overflow: auto; padding: 0.5rem 1rem 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.sb-side-foot { padding: 1rem 1.5rem 1.5rem; border-top: var(--border-width) solid var(--ui-border-02); display: flex; flex-direction: column; gap: 1rem; }
+.sb-side-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0 0.5rem; }
+.sb-side-sub { margin: 0.5rem 0.5rem 0; color: var(--text-secondary); }
+
+/* Gap 2: outline list */
+.sb-outline { margin: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+.sb-outline-item { padding-left: calc(var(--depth, 0) * 1rem); }
+.sb-outline-btn { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title tags" "meta tags"; gap: 0 0.5rem; width: 100%; text-align: left; padding: 0.5rem 0.75rem; border: 0; border-radius: var(--border-radius-md); background: transparent; color: var(--text-primary); }
+.sb-outline-btn:hover { background: var(--ui-overlay-02); }
+.sb-outline-btn:focus-visible { outline: 2px solid var(--focus-01); outline-offset: -2px; }
+.sb-outline-btn.is-current { background: var(--action-04); box-shadow: inset 3px 0 0 var(--action-01); }
+.sb-outline-btn.is-removed .sb-outline-title { text-decoration: line-through; color: var(--text-muted); }
+.sb-outline-btn:disabled { cursor: default; color: var(--text-muted); }
+.sb-outline-btn:disabled:hover { background: transparent; }
+.sb-outline-title { grid-area: title; display: flex; align-items: baseline; gap: 0.375rem; min-width: 0; overflow-wrap: anywhere; }
+.sb-outline-meta { grid-area: meta; color: var(--text-tertiary); overflow-wrap: anywhere; }
+.sb-outline-tags { grid-area: tags; align-self: center; display: flex; gap: 0.25rem; }
+.sb-step { display: flex; align-items: flex-start; gap: 0.25rem; }
+.sb-step .form-check { margin: 0.6rem 0 0 0.25rem; min-height: 0; padding: 0; }
+.sb-step .form-check-input { margin: 0; float: none; }
+.sb-step-icon { width: 1.5rem; flex: none; text-align: center; padding-top: 0.55rem; color: var(--text-tertiary); }
+
+/* ---------- main ---------- */
+.sb-inspector { position: sticky; top: 0; display: flex; flex-direction: column; gap: 1.5rem; padding: 1.5rem; background: var(--ui-background-01); border: var(--border-width) solid var(--ui-border-02); border-radius: var(--border-radius-lg); }
+.sb-insp-body { display: flex; flex-direction: column; gap: 2rem; }
+@media (max-width: 1199.98px) { .sb-inspector { position: static; margin-top: 4rem; } }
+.sb-muted { color: var(--text-tertiary); }
+.sb-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 20rem; }
+.sb-break { overflow-wrap: anywhere; }
+.sb-mono, .sb-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.sb-code { font-size: 0.75rem; color: var(--text-secondary); background: var(--ui-background-04); border-radius: var(--border-radius-xs); padding: 0.0625rem 0.375rem; overflow-wrap: anywhere; }
+.sb-req { color: var(--text-error); }
+.sb-danger-zone { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1.5rem; border-top: var(--border-width) solid var(--ui-border-02); }
+.sb-rule .input { margin: 0; }
+.sb-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.25rem 1rem; }
+
+/* Gap 3: selectable question rows inside a section Card */
+.sb-section .card-body { gap: 1.5rem; }
+.sb-qlist { margin: 0; display: flex; flex-direction: column; border-top: var(--border-width) solid var(--ui-border-02); }
+.sb-qrow { display: flex; align-items: center; gap: 0.5rem; border-bottom: var(--border-width) solid var(--ui-border-02); }
+.sb-qmain { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; padding: 0.75rem; min-width: 0; text-align: left; }
+.sb-qbtn { border: 0; background: transparent; color: var(--text-primary); border-radius: var(--border-radius-md); }
+.sb-qbtn:hover { background: var(--ui-overlay-02); }
+.sb-qbtn:focus-visible { outline: 2px solid var(--focus-01); outline-offset: -2px; }
+.sb-qrow.is-current { background: var(--action-04); box-shadow: inset 3px 0 0 var(--action-01); }
+.sb-qrow.is-removed .label-02 { text-decoration: line-through; color: var(--text-muted); }
+.sb-qrow .button-set { flex: none; padding-right: 0.5rem; flex-wrap: nowrap; }
+.sb-qrow .tag-set { row-gap: 0.25rem; }
+
+/* Journey */
+.sb-journey-form { max-width: 44rem; }
+.sb-journey-form .form-body { gap: 1.5rem; }
+.sb-jhead { margin: 1rem 0 0; }
+.sb-blade .card-body { gap: 1.5rem; }
+.sb-steps .list-icon { width: 1.25rem; }
+.sb-drop { border: 2px dashed var(--ui-border-02); }
+
+/* Start page */
+.sb-tile { width: 100%; }
+.sb-tile .versatile-content { height: 100%; }
+
+/* Gap 5: code and file preview */
+.sb-pre { margin: 0; max-height: 28rem; overflow: auto; padding: 1rem; font: 0.75rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; color: var(--text-primary); background: var(--ui-background-03); border: var(--border-width) solid var(--ui-border-02); border-radius: var(--border-radius-md); }
+.sb-pre-tall { max-height: 65vh; }
+.sb-pre:focus-visible { outline: 2px solid var(--focus-01); }
+.sb-details summary { cursor: pointer; }
+
+/* Gap 4: read-only drawing of a generated .tst. Neutral, not a copy of the legacy look. */
+.sb-wf-scroll { overflow: auto; max-height: 70vh; }
+.sb-wf-scroll:focus-visible { outline: 2px solid var(--focus-01); }
+.sb-wf-cap { margin-bottom: 0.5rem; }
+.sb-wf { position: relative; background: var(--ui-background-03); border: var(--border-width) solid var(--ui-border-02); border-radius: var(--border-radius-sm); font-size: 0.6875rem; line-height: 1.2; color: var(--text-secondary); }
+.sb-wf > *, .sb-wf-group > * { position: absolute; box-sizing: border-box; }
+.sb-wf-group { border: var(--border-width) solid var(--ui-border-01); border-radius: var(--border-radius-xs); }
+.sb-wf-legend { position: absolute; top: -0.5rem; left: 0.5rem; padding: 0 0.25rem; background: var(--ui-background-03); font-weight: 500; color: var(--text-primary); white-space: nowrap; }
+.sb-wf-label { overflow: hidden; }
+.sb-wf-ctl { background: var(--ui-background-01); border: var(--border-width) solid var(--ui-border-01); border-radius: var(--border-radius-xs); padding: 0.125rem 0.25rem; overflow: hidden; white-space: nowrap; color: var(--text-tertiary); }
+.sb-wf-yn, .sb-wf-btn { background: transparent; border-style: dashed; text-align: center; }
+.sb-wf-list { display: flex; gap: 0.75rem; align-items: flex-start; font-weight: 500; }
+
+@media (max-width: 991.98px) {
+  .layout.sb-app[data-layout] { height: auto; min-height: 100vh; grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "sidebar" "main"; grid-template-rows: auto auto 1fr; }
+  .sb-sidebar { width: auto; max-height: 40vh; border-right: 0; border-bottom: var(--border-width) solid var(--ui-border-02); }
+  .sb-main { overflow: visible; }
+  .sb-project { border-left: 0; padding-left: 0; }
+}
+
+/* A scrollable Modal body is a flex column; children with overflow:hidden
+   (Key-value grid, Table container) shrink to nothing in it. Keep their height. */
+.modal-dialog-scrollable .modal-body > * { flex-shrink: 0; }
+.sb-rule-line { color: var(--text-secondary); overflow-wrap: anywhere; }
+.sb-qrow .tag-set, .sb-qrow .tag { max-width: 100%; }
+.sb-qrow .tag-label { overflow: hidden; text-overflow: ellipsis; }

@@ -1,0 +1,195 @@
+# Screen Builder: line of business builder prototype
+
+> **Not Buckholt.** Application work built *with* Buckholt. Nothing here is
+> design-system guidance; see [`../README.md`](../README.md).
+
+**Status: draft, not reviewed.** Built 2 December 2026.
+
+Open `index.html`. `?sample=hfisland` opens the sample straight away, and
+`&view=lists` or `&view=journey` picks a view.
+
+## Sources
+
+| ID | Source | Date | Used for |
+| --- | --- | --- | --- |
+| SRC-01 | [`LOB Chat .docx`](LOB%20Chat%20.docx): transcript of Joe Gardner showing Laurence Abbott the legacy Screen Builder and his HTML rebuild (21 minutes) | 2 Dec 2026 | What the tool is for, who uses it, what it must produce |
+| SRC-02 | [`screen-designer-v2.8.2.html`](screen-designer-v2.8.2.html): Joe's working HTML prototype, with the HFISLAND sample embedded | Received 2 Dec 2026 | Every behaviour, rule, check and file format |
+
+## What we are building (from SRC-01)
+
+Evidence, then interpretation.
+
+- **Today**, a line of business (LOB) is built in the legacy Screen Builder
+  desktop tool ("battleship grey"): labels and controls placed by hand on
+  screens. It writes `.tst` screen files and a `.tpj` project (screen order,
+  relationships), plus `.tsd` (schema history) and `.trv` (diagram). Those are
+  imported into Mobius, where a new business flow is set up from the screens,
+  with a summary and a checklist. (SRC-01, 0:03 to 3:17)
+- **The users** are internal: Mariusz Skavinski and Camille. Version 6
+  customers can build their own LOBs; Mobius customers can't, because they
+  weren't given the RD app. (SRC-01, 11:10, 19:33)
+- **Joe's HTML** rebuilds the flow in a browser: open a project (local or Git),
+  choose whether this is a new version (which locks what is live), build the
+  domain as objects and properties rather than positioned controls, add
+  questions and sections, create list tables and their SQL, preview the
+  journey Mobius would show between the platform's Client details and Quote
+  summary screens, then build: product type, ratings domain, the database
+  script, and a commit to Git for the release pipeline. (SRC-01, 3:23 to 8:59)
+- **The route to production** is to keep producing the same `.tpj` and `.tst`
+  files, so quoting, MGAs, cancellations and renewals keep working "straight
+  out of the box". Whether to keep how Mobius understands a LOB is a technical
+  decision Joe needs from John. (SRC-01, 7:30, 9:01, 16:45)
+- **Two audiences**: a full domain builder for a brand-new LOB (jewellery,
+  static caravans), and lighter flexing of open-market LOBs (order, wording,
+  switching questions off), where Polaris and EDI constrain the domain.
+  (SRC-01, 11:10 to 13:26)
+- **Ideas raised, not in Joe's HTML**: user scripting and call-centre help
+  text; AI help to word a question for a brand; upload a form to start the
+  domain (Joe's HTML has this as "Scan a document"). (SRC-01, 10:49, 15:19, 14:01)
+
+**Interpretation.** The job of this prototype is the UX lift Laurence
+described at 18:22: the same tool and the same outputs, rebuilt on Buckholt,
+so the experience can be judged and iterated without losing the route to
+production.
+
+## How it is built
+
+No build step, like every prototype here: plain scripts, opened from disk or
+GitHub Pages. "Properly" means separated layers, not a single file:
+
+```text
+screen-builder/
+├── index.html            layout and script order
+├── screen-builder.css    workspace layout and the gaps below; tokens only
+├── engine/               Joe's file-format logic, lifted verbatim
+│   ├── formats.js          .tst parser/serialiser, ZIP, .tst → journey JSON, .tpj/.tsd model
+│   ├── domain.js           domain import, version changes, .tpj/.tsd/.trv/.tst generation
+│   ├── build.js            USER_ tables and procedures script
+│   ├── workbook.js         Excel export and import
+│   └── scan.js             reading Word/PDF/text and the quick question scan
+├── data/seed.js          control templates, journey JSON skeleton, the HFISLAND sample
+└── app/                  the Buckholt application
+    ├── ui.js               Buckholt component builders (one per component used)
+    ├── store.js            state, persistence, checks and rules (lifted logic, re-wired)
+    ├── main.js             header, view switching, render, boot
+    ├── view-start.js       start page
+    ├── view-domain.js      Design: objects, sections, questions, inspector
+    ├── view-lists.js       Lists: list tables, items, SQL
+    ├── view-journey.js     Journey: preview, platform screens, after the quote
+    └── dialogs.js          new, open, Git, clone, version, build and commit, scan, Excel
+```
+
+**The engine is untouched.** It is cut from SRC-02 at its section markers.
+`test/screen-builder-engine.js` loads the engine files and, separately, the
+same sections straight out of SRC-02, and checks that both write identical
+`.tpj`, `.tsd`, `.trv`, every `.tst`, the journey JSON and the build script,
+for HFISLAND as it is and after a set of edits. If anyone changes the engine,
+that test says so. This is what keeps Joe's route to production intact.
+
+Joe's single 1.6 MB file stays in this folder as the reference.
+
+## What was built
+
+Everything in SRC-02 except the Classic designer (see Deviations).
+
+| Area | Built |
+| --- | --- |
+| Start | Start page: new project, clone, open folder, open from Git (mock-up), open a saved domain, the HFISLAND sample, resume the last session |
+| Open | Folder import report; choose between several `.tpj`; "Is this a new version?" lock (existing objects, sections, questions and lists frozen; add only) |
+| Design | Object outline with depth, repeats, step, risk, new and changed tags and error counts; show removed. Sections as Cards: rename, reorder, delete when empty, add question by type, add section. Question rows: type, column, list, rule, flags; reorder. Generated screen tab with a drawing of the `.tst`, download and view |
+| Inspector | Question: text, help, type (fixed once in the database), column, journey name and reference, list table (or new), required, max length, multi-line, default, hidden on load, show-when rules, section, parent list column. Remove (soft delete for live fields). Object: name for new objects, title, description, parent, repeats, appears as, step, required, risk, summary, remove or restore. Checks tab |
+| Lists | Every referenced and defined list table, filter, new, rename (updates fields), delete, items (ID, text, default, ABI, deleted, reorder, remove), paste items, availability (`_LINK`), checks, SQL with database name, copy, download, download all |
+| Journey | Steps from the `.tpj`, include or leave out. Client details and Quote summary platform screens. Each step played with Buckholt inputs: rules show and hide, required validation, repeating lists and repeating steps with add, edit, remove. Mapping, review notes and JSON per step. After the quote: risk summary, record summary, amend record, checklist, each with its JSON. Download journey JSON |
+| Build | Release checks, stats, product type, type, list tables, ratings domain, preview script, stepped build, download, commit to Git (mock-up; token cleared, never stored) |
+| Other | Clone a project, scan a document (quick scan; Claude scan only inside Claude), Excel export and import, save and open a domain `.json`, download project files, unsaved-changes guard, last session kept in this browser |
+
+### Buckholt components used
+
+Button, Menu button and Menu, Tabs, Modal, Toast, Alert, Tag, Card
+(and Selectable card), Versa-tile, Text block, Heading attachment, Form,
+Text input, Input group, Text area, Select, Checkbox, Radio, Switch,
+Response button, Table, Key-value pair (list, table, grid), List,
+Progress, Tooltip (every icon-only button). Layout: `layout-03`,
+Page body, Frame, Pane, Panel, Bootstrap grid.
+
+## Deviations from Joe's HTML
+
+| Item | Built as | Why |
+| --- | --- | --- |
+| **Classic designer** (drag and position controls on `.tst` screens, rulers, snap, the old VB properties) | Left out. The Generated screen tab shows the laid-out `.tst` read-only, with download and view | Joe: "in your new browser-based version, you don't give a \*\*\*\* about the position and size … That's not for this" (SRC-01, 5:11 to 5:32). Its `.tst` round-trip logic is still in the engine |
+| Battleship-grey legacy preview | A neutral drawing in Buckholt tokens | Shows layout, not legacy chrome |
+| Checks footer | A Checks tab in the inspector, with error counts on objects and the Build button | Keeps checks next to what they are about |
+| Rule chips | A line of text with an eye icon | Rules can be long and Buckholt Tags don't wrap |
+| Yes/No pills in the journey | Buckholt Response buttons | Documented component for the same job |
+| Storage key | `screenBuilder.v1` | So it doesn't collide with Joe's tool in the same browser |
+
+## Buckholt gaps (built here, prototype-local)
+
+| # | Gap | Built as | Kind |
+| --- | --- | --- | --- |
+| 1 | No product header | `sb-header`: lockup, project, view Tabs, actions | System gap |
+| 2 | No tree or navigation list for an outline | `sb-outline`: a Buckholt unstyled List of buttons, depth by indent | System gap |
+| 3 | No selectable list row | `sb-qrow`: question rows inside a Card, `aria-pressed` | System gap |
+| 4 | No way to show a legacy screen layout | `sb-wf`: absolute-positioned drawing in tokens | Product-specific |
+| 5 | No code or file preview | `sb-pre` | System gap |
+| 6 | No stepper | Progress plus the step list in the sidebar | Covered by existing components |
+| 7 | Key-value grid and Table container collapse inside a scrollable Modal body (flex column, `overflow: hidden`) | `.modal-dialog-scrollable .modal-body > * { flex-shrink: 0 }` in `screen-builder.css`. Not checked against the live build; unclassified | Possible runtime issue |
+| 8 | Icons not in the catalogue: `fa-code-branch` (Git), `fa-rocket` (Build), `fa-grid-2` (lockup), `fa-folder-open`, `fa-arrow-turn-down-right` | Used as Font Awesome icons; the first three are proposals | Proposal for review |
+
+## Open questions
+
+| ID | Question | For |
+| --- | --- | --- |
+| Q-01 | Do we keep how Mobius understands a LOB (`.tpj`, `.tst`), or change the underneath? This prototype assumes we keep it | John (technical decision), Joe |
+| Q-02 | Where does Screen Builder live: a Configuration Hub app, or standalone? Built standalone so the CH shell is untouched | Product |
+| Q-03 | Is this for internal users only (Mariusz, Camille), or for customers too, and do open-market LOBs get the lighter "flex" mode Joe described? | Joe, product |
+| Q-04 | Should portal journeys be built from the same domain (Slava's work)? | Laurence, Slava |
+| Q-05 | Call-centre scripting and AI wording help: in scope for this tool? | Joe, Laurence |
+| Q-06 | What does the real Git integration look like (Azure DevOps, tokens, branches)? Still a mock-up, as in Joe's HTML | Engineering |
+
+## Assumptions
+
+- ASM-01: Mariusz and Camille's step list (SRC-01, 20:07) matches Joe's HTML. Not seen; unavailable.
+- ASM-02: Desktop is the main use; narrow widths work but aren't designed for.
+
+## Files needed to test with Joe's line of business
+
+The HFISLAND sample is built in. To test with the jewellery LOB Joe mentioned,
+add its project folder here:
+
+```text
+prototypes/screen-builder/lob/<PROJECT>/
+├── <PROJECT>.tpj        the project: screen order and relationships (required)
+├── <PROJECT>.tsd        schema history (recommended; without it every field counts as new)
+├── <PROJECT>.trv        diagram layout (optional; one is generated if missing)
+└── frm*.tst             every screen the .tpj lists
+```
+
+Then open it with **Open a project → From this computer** and pick that
+folder. No code change is needed. Also useful from Joe: Mariusz's list of steps,
+an example journey JSON that Mobius accepted, and a `_Build.sql` from a real
+build, to compare against what the build writes.
+
+**This repository is public.** Check with Joe that the LOB files can be
+public before committing them. If not, keep them on your machine and open the
+folder from there; nothing is uploaded. The same applies to the HFISLAND
+sample and the transcript already in this folder.
+
+## Tests
+
+```sh
+node test/screen-builder-engine.js     # engine parity with Joe's HTML, no browser
+node test/screen-builder.js            # the UI end to end, against the mirror
+```
+
+The browser suite follows [`../../test/README.md`](../../test/README.md)
+(mirror on port 8098). It covers the start page, new project, adding and
+naming a question, focus after an edit, the version lock, reordering, soft
+delete and versioning, the generated screen, Lists, the journey (validation,
+rules, JSON, after the quote, leaving a step out), the build and the mock
+commit, resuming a session, and at four widths: no horizontal scroll, named
+buttons, labels with controls, unique ids.
+
+**Mocked**: Git, the build pipeline and the commit; Claude scan (only inside
+Claude); address lookup; premiums. Everything else, including every file
+written, is real.
