@@ -47,6 +47,7 @@ working perfectly locally.
 | `CH-USERS/` | Configuration Hub › User Management › Configuration Hub users (reuses `CH-SHELL/shell/` and `shared/blade`) | `ch-users-spec.md` + `screenshots/` |
 | `brokerhub-login/` | BrokerHub login (synthetic demo): sign in, errors, forgotten password request, confirmation, demo destination. Standalone, no shared chrome | `prototype-build-spec.md` + `screens/` |
 | `CH-AUDIT-UM/` | Configuration Hub › Audit Centre, Mobius users and Config Hub users tabs (reuses `CH-SHELL/shell/` and `shared/blade`) | `ch-audit-um-spec.md` + `screenshots/` |
+| `screen-builder/` | Screen Builder: a line of business builder (objects, questions, lists, journey preview, build). Buckholt rebuild of Joe Gardner's `screen-designer-v2.8.2.html`; standalone, no shared chrome | `PROTOTYPE.md` + the transcript and the original HTML |
 
 The first three are tabs of one application and link to each other. Process
 is still a placeholder inside `BACS-import/`.
