@@ -21,34 +21,42 @@ function renderJourney() {
   const review = S.jb.notes.filter(x => x.sev !== "note").length;
   mainFrame(h("div", { class: "row" },
     h("div", { class: "col-xxl-3 col-xl-3" }, journeyStepper(list, n)),
-    h("div", { class: "col-xxl-5 col-xl-9" }, h("div", { class: "page-pane" },
+    h("div", { class: "col-xxl-5 col-xl-9" }, h("div", { class: "page-pane" }, journeyProgress(n),
       h("div", { class: "page-panel" }, alertBox("info", "Preview of the journey Mobius would show", `${plural(n, "step")} · ${totalQ} questions · ${plural(review, "item")} to review across the journey. Answers here are for trying the flow only; nothing is saved or rated.`,
         [btn("Download journey JSON", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney }), btn("Start again", { size: "sm", variant: "ghost", onclick: () => { S.ja = {}; S.jerr = {}; S.jc = null; S.jcerr = {}; jgo(-1); } })])),
       ...[].concat(body))),
     h("div", { class: "col-xxl-4 col-xl-9 offset-xl-3 offset-xxl-0" }, h("aside", { class: "sb-inspector", "aria-label": "Conversion" }, journeyInspector(n)))));
 }
 
-/* Buckholt Stepper (runtime `.stepper`; no Code & specs page, so built from
-   css/buckholt.css: `.stepper > li.stepper-item > .stepper-icon`, states
-   .active / .success / .disabled, nested `.sub-stepper`). Progress only: the
-   sidebar list is where you move between steps. `.error` is not used: its
-   icon is broken in the local build (discrepancies/build-provenance.md). */
+/* Journey progress, from documented Buckholt components only. Buckholt lists
+   Stepper as "Planned" (no Code & specs; its runtime CSS is pre-release), so
+   this is Progress for how far through you are, then a List with the List's
+   documented status icons: done is the success check from List's own example,
+   the current step a solid circle in the active colour, the rest an outline
+   circle, muted (Circle and Circle-solid from the icon catalogue). The state
+   is also in text, so colour and icon are not the only carriers. After the
+   quote's four screens are a documented level-2 list. */
+/* Progress has a 22rem minimum, so it heads the step's own column, not the list's. */
+function journeyProgress(n) {
+  const at = S.jstep, total = n + 2 + POST.length, pos = at < 0 ? 1 : at + 2;
+  return h("div", { class: "page-panel" }, progress("Journey progress", Math.round((pos / total) * 100), `${pos} of ${total}`));
+}
 function journeyStepper(list, n) {
   const at = S.jstep;
-  const item = (label, idx, o = {}) => {
-    const state = idx === at ? "active" : idx < at ? "success" : "";
-    return h("li", { class: "stepper-item" + (state ? " " + state : "") + (o.extra ? " " + o.extra : ""), "aria-current": idx === at ? "step" : null },
-      h("span", { class: "stepper-icon", "aria-hidden": "true" }),
-      h("span", null, label, h("span", { class: "visually-hidden" }, state === "success" ? " (done)" : state === "active" ? " (current)" : "")),
-      o.sub || null);
+  const item = (label, idx, kids) => {
+    const done = idx < at, cur = idx === at;
+    const ic = done ? ["text-success", "fa-solid fa-circle-check"] : cur ? ["text-active", "fa-solid fa-circle"] : ["text-muted", "fa-regular fa-circle"];
+    return h("li", { class: "list-item", "aria-current": cur ? "step" : null },
+      h("span", { class: "list-icon " + ic[0] }, h("i", { class: ic[1], "aria-hidden": "true" })),
+      cur ? h("strong", null, label) : label, h("span", { class: "visually-hidden" }, done ? " (done)" : cur ? " (current)" : ""), kids || null);
   };
-  const post = h("ol", { class: "sub-stepper" }, POST.map(([, t], i) => item(t, n + 1 + i)));
-  return h("nav", { class: "sb-stepper", "aria-label": "Journey progress" },
-    h("ol", { class: "stepper" },
+  return h("nav", { class: "sb-stepper", "aria-label": "Journey steps" },
+    h("ul", { class: "list" },
       item("Client details", -1),
       list.map((p, i) => item(p.screen.ScreenTitle, i)),
       item("Quote summary", n),
-      item("After the quote", n + 0.5, { sub: post })));
+      h("li", { class: "list-item" }, h("span", { class: "list-icon " + (at > n + POST.length ? "text-success" : at > n ? "text-active" : "text-muted") }, h("i", { class: at > n ? "fa-solid fa-circle" : "fa-regular fa-circle", "aria-hidden": "true" })), "After the quote",
+        h("ul", null, POST.map(([, t], i) => item(t, n + 1 + i))))));
 }
 
 function renderJourneySide(n) {
