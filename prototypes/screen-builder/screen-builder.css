@@ -185,7 +185,7 @@
 .sb-side-body { padding-bottom: 1.5rem; }
 
 /* Journey steps beside the step: Buckholt Stepper (see view-journey.js). */
-.sb-stepper { position: sticky; top: 0; padding-bottom: 2rem; }
+.sb-stepper-col { position: sticky; top: 0; padding-bottom: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
 .sb-stepper .sub-stepper { list-style: none; margin: 0; }
 /* Response buttons focus a hidden radio; the browser scrolls that into view,
    not the visible label below it. Room for the whole button and its ring. */
@@ -219,7 +219,35 @@
 
 /* Sidebar brand on two lines; disabled links readable on the dark panel
    (the local build's disabled colour is set for light backgrounds). */
-.sb-side-brand { flex-wrap: wrap; justify-content: flex-start; }
 .sb-sidebar .nav { --nav-link-disabled: var(--text-muted); }
 .sb-qbtn[data-type] > .sb-ids { grid-area: ids; display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .sb-qbtn[data-type] { grid-template-areas: "icon label" "icon tags" "icon ids" "icon rule"; }
+
+/* ---------- laptops: the collapsible sidebar (Revision 11) ----------
+   As in the Mobius navigation: the toggle at the right of the sidebar's head;
+   collapsed, a 64px strip of icon-only Page navigation links, centred. No
+   transition: the sidebar does not slide. */
+.sb-side-brand { flex-wrap: nowrap; justify-content: space-between; padding-right: 0; }
+.sb-side-toggle { flex: none; }
+#sidebar.sb-sidebar.is-collapsed { width: 4rem; }
+.is-collapsed .sb-side-nav { padding: 1rem 0.5rem; align-items: center; }
+.is-collapsed .sb-side-brand { justify-content: center; padding: 0; }
+.is-collapsed .sb-nav .nav-link { justify-content: center; padding-inline: 0; width: 3rem; }
+.is-collapsed .sb-strip { padding-top: 1rem; border-top: var(--border-width) solid var(--ui-border-02); }
+
+/* Short screens (a laptop's 768 to 900px): the top bar and the space above
+   the page's heading tighten, so the work starts near the top. The Frame's
+   64px top and bottom padding is Buckholt's; halving it here is a recorded
+   deviation (PROTOTYPE.md, Revision 11). */
+@media (max-height: 56.25rem) {
+  .sb-header { min-height: 3.5rem; padding-block: 0.5rem; }
+  .sb-main .page-frame { padding-top: 2rem; padding-bottom: 2rem; }
+  .sb-side-nav { padding-top: 1rem; gap: 0.75rem; }
+  .sb-side-head { padding-top: 1rem; }
+  .sb-hero .card-body { padding: 2rem 2.5rem; }
+  .sb-hero-art .sb-illus { width: 15rem; }
+  /* The panel scrolls as one, its footer after the list, so the objects get
+     the height rather than a pinned footer. */
+  .sb-panel { overflow: auto; }
+  .sb-side-body { flex: none; overflow: visible; }
+}

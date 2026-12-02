@@ -10,17 +10,17 @@ function jgo(step) { S.jstep = step; S.jerr = {}; S.jcerr = {}; S.jblade = null;
 function renderJourney() {
   if (!S.jb) rebuildJourney();
   const list = S.jb.perScreen, n = list.length;
-  renderJourneySide(n);
   let body;
   if (S.jstep === -1) body = clientScreen(n);
   else if (S.jstep > n) body = postScreen(POST[S.jstep - n - 1][0], n);
   else if (S.jstep === n) body = quoteScreen(list);
-  else if (!n) body = [textBlock({ level: "h1", size: "headline-03", title: "No screens in the journey", body: ["Include at least one step in the list on the left."] })];
+  else if (!n) body = [textBlock({ level: "h1", size: "headline-03", title: "No screens in the journey", body: ["Use Choose steps, above the Stepper, to include at least one."] })];
   else body = stepScreen(list[S.jstep].screen, S.jstep, n);
   const totalQ = S.jb.mapping.filter(m => m.item && m.item.Type === "question").length;
   const review = S.jb.notes.filter(x => x.sev !== "note").length;
   mainFrame(h("div", { class: "row" },
-    h("div", { class: "col-xxl-3 col-xl-3" }, journeyStepper(list, n)),
+    h("div", { class: "col-xxl-3 col-xl-3" }, h("div", { class: "sb-stepper-col" },
+      buttonSet(goToStep(list, n), btn("Choose steps", { variant: "ghost", size: "sm", icon: "fa-regular fa-list-check", onclick: chooseSteps })), journeyStepper(list, n))),
     h("div", { class: "col-xxl-5 col-xl-9" }, h("div", { class: "page-pane" },
       h("div", { class: "page-panel" }, alertBox("info", "Preview of the journey Mobius would show", `${plural(n, "step")} · ${totalQ} questions · ${plural(review, "item")} to review across the journey. Answers here are for trying the flow only; nothing is saved or rated.`,
         [btn("Download journey JSON", { size: "sm", icon: "fa-regular fa-arrow-down-to-bracket", onclick: downloadJourney }), btn("Start again", { size: "sm", variant: "ghost", onclick: () => { S.ja = {}; S.jerr = {}; S.jc = null; S.jcerr = {}; jgo(-1); } })])),
@@ -55,28 +55,38 @@ function journeyStepper(list, n) {
       item("After the quote", afterState, post)));
 }
 
-function renderJourneySide(n) {
+/* Go straight to any step, as the sidebar list did: a preview is for trying
+   the screen you are working on without answering every step before it. A
+   Buckholt Menu button, so the Stepper stays Buckholt's, not clickable. */
+function goToStep(list, n) {
+  const at = S.jstep, it = (label, step) => ({ label: label + (step === at ? " (current)" : ""), onclick: () => jgo(step) });
+  return menuButton("Go to step", [
+    it("Client details", -1), ...list.map((p, i) => it(p.screen.ScreenTitle, i)), it("Quote summary", n),
+    { divider: true }, { header: "After the quote" }, ...POST.map(([, t], i) => it(t, n + 1 + i)),
+  ], { variant: "ghost", size: "sm" });
+}
+
+/* Which of the project's steps are in the journey. It was a checklist in the
+   sidebar, beside the Stepper: the same steps twice, and the sidebar's room
+   is the page's on a laptop. Now a Modal from the Stepper (2 December 2026):
+   a Buckholt Checkbox group; each change applies at once, as before. */
+function chooseSteps() {
   const pr = S.proj, steps = pr ? pr.forms.filter(f => f.nav).sort((a, b) => a.order - b.order) : [];
   const nested = f => { const par = f.parent && pr.byFile.get(f.parent); return par && par.instance === "M" && par.nav ? par : null; };
-  const item = (label, meta, step, o = {}) => h("li", { class: "sb-outline-item", style: `--depth:${o.depth || 0}` },
-    h("div", { class: "sb-step" }, o.check || h("span", { class: "sb-step-icon", "aria-hidden": "true" }, h("i", { class: o.icon || "fa-regular fa-lock" })),
-      h("button", { type: "button", class: "sb-outline-btn" + (S.jstep === step && step != null ? " is-current" : ""), disabled: step == null, "aria-current": S.jstep === step ? "step" : null, "data-fk": "js-" + label, onclick: () => jgo(step) },
-        h("span", { class: "sb-outline-title label-01" }, label), h("span", { class: "sb-outline-meta body-00" }, meta))));
-  const rows = [item("Client details", "Platform screen · always first", -1)];
-  steps.forEach(f => {
-    const inc = !S.jexcluded.has(f.file), inside = nested(f);
-    const idx = S.jb.perScreen.findIndex(p => p.names.includes(f.file) && (p.name === f.file || inside));
-    const kids = pr.kids(f.file).filter(k => !k.nav).map(k => k.name);
-    const cb = h("input", { class: "form-check-input", type: "checkbox", checked: inc, "aria-label": `Include ${f.description || f.name} in the journey`, "data-fk": "jinc-" + f.file,
-      onchange: e => { if (e.target.checked) S.jexcluded.delete(f.file); else S.jexcluded.add(f.file); save(); rebuildJourney(); render(); } });
-    rows.push(item(`${inside ? "" : f.order + ". "}${f.description || f.name}`, [f.instance === "M" ? "repeats" : null, inside ? `inside each ${(inside.description || inside.name).toLowerCase()}` : null, kids.length ? `lists: ${kids.join(", ")}` : null].filter(Boolean).join(" · ") || f.name,
-      inc && idx >= 0 && !inside ? idx : null, { depth: inside ? 1 : 0, check: h("div", { class: "form-check" }, cb) }));
+  const boxes = steps.map(f => {
+    const inside = nested(f);
+    const label = `${inside ? "" : f.order + ". "}${f.description || f.name}${f.instance === "M" ? " (repeats)" : ""}${inside ? `, inside each ${(inside.description || inside.name).toLowerCase()}` : ""}`;
+    return checkbox(label, { checked: !S.jexcluded.has(f.file), onchange: on => { if (on) S.jexcluded.delete(f.file); else S.jexcluded.add(f.file); save(); rebuildJourney(); render(); } });
   });
-  rows.push(item("Quote summary", "Platform screen · always last", n));
-  const post = POST.map(([k, t], i) => item(t, postSummary(k), n + 1 + i, { icon: "fa-regular fa-gear" }));
-  sidebar("Journey steps",
-    [h("ul", { class: "list list-unstyled sb-outline" }, rows), h("h3", { class: "label-01 sb-side-sub" }, "After the quote"), h("ul", { class: "list list-unstyled sb-outline" }, post)],
-    h("p", { class: "body-00 sb-muted mb-0" }, `Steps and order come from ${pr ? pr.name : S.project}.tpj. Untick a step to leave it out of the journey file.`));
+  const gid = uid("jsteps");
+  const group = boxes.length
+    ? h("div", { class: "input" },
+        h("div", { class: "input-label" }, h("label", { for: boxes[0].control.id, class: "form-label", id: gid }, "Steps in the journey"),
+          h("small", { class: "form-helper" }, "Client details and Quote summary are Open GI platform screens, so they are always in.")),
+        h("div", { class: "response check-input", role: "group", "aria-labelledby": gid }, boxes),
+        h("small", { class: "form-helper" }, `The steps and their order come from ${pr.name}.tpj. Untick a step to leave it out of the journey file.`))
+    : textBlock({ body: ["This project has no steps of its own yet."] });
+  const m = modal({ title: "Choose steps", body: [group], footer: [btn("Done", { variant: "primary", onclick: () => m.close() })] });
 }
 
 /* ---------- a generated step ---------- */

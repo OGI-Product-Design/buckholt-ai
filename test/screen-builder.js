@@ -178,14 +178,20 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     const dl = p.waitForEvent('download');
     await p.getByRole('button', { name: 'Download journey JSON' }).click();
     is('journey: download name', (await dl).suggestedFilename(), 'HFISLAND_journey.json');
-    await p.locator('#sb-panel').getByRole('button', { name: /Quote summary/ }).click();
+    await p.getByRole('button', { name: 'Go to step' }).click();
+    await p.getByRole('menuitem', { name: /Quote summary/ }).click();
     is('journey: quote summary', await txt(p, '#main h1'), 'Quote summary');
-    await p.locator('#sb-panel').getByRole('button', { name: /Checklist/ }).click();
+    await p.getByRole('button', { name: 'Go to step' }).click();
+    await p.getByRole('menuitem', { name: /Checklist/ }).click();
     is('journey: checklist config', await txt(p, '#main h1'), 'Checklist');
     await p.getByRole('button', { name: 'Add checklist question' }).click();
     is('journey: checklist JSON updated', await p.evaluate(() => S.jb.product.Checklist.Questions.length), 2);
-    await p.locator('#sb-panel input[type=checkbox]').nth(3).uncheck(); await p.waitForTimeout(100);
+    ok('journey: no step list in the sidebar (the Stepper is the one list)', await p.$eval('#sb-panel', e => e.hidden));
+    await p.getByRole('button', { name: 'Choose steps' }).click(); await modalOpen(p);
+    await p.locator('.modal.show input[type=checkbox]').nth(3).uncheck(); await p.waitForTimeout(150);
     is('journey: unticked step left out', await p.evaluate(() => S.jb.perScreen.length), 5);
+    is('journey: Choose steps stays open while you tick', await p.locator('.modal.show').count(), 1);
+    await p.locator('.modal.show').getByRole('button', { name: 'Done' }).click(); await p.waitForTimeout(400);
     is('journey: no page errors', p.errors.join(' | '), '');
 
     /* ---- Build ---- */
@@ -379,6 +385,41 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     }
     is(`focus rings at ${w}px: none cut off`, cuts.join(' | '), '');
     is(`focus rings at ${w}px: no page errors`, p.errors.join(' | '), '');
+    await p.close();
+  }
+
+  /* ---- Laptops: the collapsible sidebar (as in the Mobius navigation) ----
+     A work laptop's 1366 x 768. Left to itself the sidebar collapses on Home
+     and the Journey below 1440px; collapsed it is a 64px strip of icon-only
+     links; a choice made by hand stays; short screens tighten. */
+  {
+    const p = await open(browser, ROOT, { width: 1366, height: 768 });
+    const side = () => p.$eval('#sidebar', e => ({ c: e.classList.contains('is-collapsed'), w: Math.round(e.getBoundingClientRect().width) }));
+    is('laptop: Home collapses the sidebar by itself', JSON.stringify(await side()), JSON.stringify({ c: true, w: 64 }));
+    is('laptop: toggle named, collapsed', await p.$eval('#sb-side-toggle', b => b.getAttribute('aria-label') + '|' + b.getAttribute('aria-expanded')), 'Open sidebar|false');
+    is('laptop: strip links are icon-only, named', await p.$$eval('#sidebar .sb-nav .nav-link', a => a.map(x => x.getAttribute('aria-label') + ':' + x.innerText.trim()).join()), 'Home:,Design:,Lists:,Journey:');
+    ok('laptop: no stray text in the sidebar', !(await txt(p, '#sidebar')).includes('null'));
+    await p.evaluate(() => { const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); activate(Domain.importProject(SEED.project, sc), null, null, true); });
+    is('laptop: Design keeps its objects open', JSON.stringify(await side()), JSON.stringify({ c: false, w: 296 }));
+    await p.click('#sb-side-toggle'); await p.waitForTimeout(100);
+    is('laptop: collapsed by hand', (await side()).c, true);
+    is('laptop: focus stays on the toggle', await p.evaluate(() => document.activeElement.id), 'sb-side-toggle');
+    ok('laptop: the page gets the room', await p.$eval('#main', e => e.getBoundingClientRect().width) >= 1290);
+    await p.getByRole('button', { name: 'Objects' }).click(); await p.waitForTimeout(100);
+    is('laptop: Objects opens the sidebar at the current object', await p.evaluate(() => document.activeElement.classList.contains('is-current')), true);
+    await p.click('#sb-side-toggle'); await p.waitForTimeout(100);
+    is('laptop: the choice is remembered', await p.evaluate(() => localStorage.getItem('screenBuilder.sidebar')), 'collapsed');
+    await p.evaluate(() => enterView('lists'));
+    is('laptop: and kept from view to view', (await side()).c, true);
+    is('laptop: short screen, shorter top bar', await p.$eval('#sb-header', e => Math.round(e.getBoundingClientRect().height)) < 60, true);
+    is('laptop: no horizontal scroll', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    is('laptop: no page errors', p.errors.join(' | '), '');
+    await p.close();
+  }
+  {
+    const p = await open(browser, ROOT, { width: 1600, height: 1000 });
+    is('wide: sidebar open on Home', await p.$eval('#sidebar', e => e.classList.contains('is-collapsed')), false);
+    is('wide: toggle named, open', await p.$eval('#sb-side-toggle', b => b.getAttribute('aria-label') + '|' + b.getAttribute('aria-expanded')), 'Collapse sidebar|true');
     await p.close();
   }
 
