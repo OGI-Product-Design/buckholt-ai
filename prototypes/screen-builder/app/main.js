@@ -97,10 +97,6 @@ function render(o = {}) {
   else if (S.view === "lists") renderLists();
   else if (S.view === "journey") renderJourney();
   else renderDomain();
-  /* One primary per page: Build is the primary unless the page has its own
-     (Home's next step, a journey step's Continue); then it is secondary. */
-  const build = $("#sb-build");
-  if (build) { const own = !!main.querySelector(".btn-primary"); build.classList.toggle("btn-primary", !own); build.classList.toggle("btn-secondary", own); }
   if (o.top) { main.scrollTop = 0; side.scrollTop = 0; } else { main.scrollTop = st.main; side.scrollTop = st.side; }
   const back = fk ? document.querySelector(`[data-fk="${CSS.escape(fk)}"]`) : aid ? document.getElementById(aid) : null;
   if (back && back !== document.activeElement) back.focus({ preventScroll: true });

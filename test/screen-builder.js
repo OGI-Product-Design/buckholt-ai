@@ -318,11 +318,12 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
   }
 
   /* ---- One primary action per page (OGI design standards) ----
-     Counts visible Primary Buttons outside dialogs in every view. */
+     Build in the application shell is always Primary; the page content
+     (#main, outside dialogs) has at most one Primary of its own. */
   {
     const p = await open(browser, ROOT);
-    const primaries = () => p.evaluate(() => [...document.querySelectorAll('.btn-primary')].filter(b => !b.closest('.modal') && b.offsetParent).map(b => b.innerText.trim()));
-    const one = async l => { const got = await primaries(); is(`one primary: ${l}`, got.length + (got.length === 1 ? '' : ' (' + got.join(', ') + ')'), 1); };
+    const primaries = () => p.evaluate(() => [...document.querySelectorAll('#main .btn-primary')].filter(b => !b.closest('.modal') && b.offsetParent).map(b => b.innerText.trim()));
+    const one = async l => { const got = await primaries(); is(`one primary: ${l}`, got.length <= 1 ? 'ok' : got.join(', '), 'ok'); const b = await p.$('#sb-build'); if (b) is(`one primary: ${l}, shell Build stays Primary`, await b.evaluate(x => x.classList.contains('btn-primary')), true); };
     await one('home, no project');
     await p.evaluate(() => { const sc = new Map(Object.entries(SEED.samples).map(([n, t]) => [n, { name: n, root: TST.parse(t) }])); activate(Domain.importProject(SEED.project, sc), null, null, true); });
     await one('design');

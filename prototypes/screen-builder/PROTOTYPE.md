@@ -8,6 +8,10 @@
 Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 `&view=lists` or `&view=journey` picks a view.
 
+## Revision 10
+
+Build in the top bar stays Primary on every page: it is an application-shell action, so it sits outside the one-Primary-per-page count (agreed 2 December 2026). The page content still has at most one Primary.
+
 ## Revision 9
 
 | Feedback | Change |
@@ -47,7 +51,7 @@ The Cloudflare deployment's `.assetsignore` excludes `**/*.svg`; this prototype 
 
 ### One primary action per page
 
-OGI's design standard, and Buckholt's Button guidance ("Primary is normally limited to one per screen context"): every page has exactly one visible Primary Button outside dialogs. Build in the top bar is the Primary on pages with no action of their own (Design, Lists, the last after-the-quote screen) and turns Secondary where the page has its own next step (Home's Continue, Resume or New project; a journey step's Continue or Next; the quote's "After the quote"). The no-project top bar no longer repeats the home page's actions. Inside a journey step, "Add to list" and "Convert to policy" are Secondary. Each dialog has its own one Primary. The browser suite checks every view.
+OGI's design standard, and Buckholt's Button guidance ("Primary is normally limited to one per screen context"): the page content has at most one visible Primary Button outside dialogs (Home's Continue, Resume or New project; a journey step's Continue or Next; the quote's "After the quote"). Build in the top bar belongs to the application shell, not the page, so it stays Primary everywhere: agreed with the design lead on 2 December 2026 (Revision 10; it was previously demoted to Secondary when the page had its own Primary). The no-project top bar does not repeat the home page's actions. Inside a journey step, "Add to list" and "Convert to policy" are Secondary. Each dialog has its own one Primary. The browser suite checks every view.
 
 ## Revision 4
 
