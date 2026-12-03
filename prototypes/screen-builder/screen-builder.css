@@ -183,6 +183,9 @@
 .tab-items-scroll > .nav::after { content: ""; flex: 0 0 4px; }
 .table-content { padding: 4px; margin: -4px; }
 .sb-main, .sb-side-body, .modal-dialog-scrollable .modal-body, .sb-pre, .sb-wf-scroll { scroll-padding: 1.5rem; }
+/* A table that scrolls sideways brings a focused control fully into view, ring
+   and all: without this, a button 1px inside the edge counts as visible. */
+.table-content :is(a, button, input, select, textarea) { scroll-margin-inline: 0.5rem; }
 .tab-items-scroll, .table-content { scroll-padding: 4px; }
 .sb-side-body { padding-bottom: 1.5rem; }
 
@@ -241,6 +244,10 @@
 .sb-side-brand { flex-wrap: nowrap; justify-content: space-between; padding-right: 0; }
 .sb-side-toggle { flex: none; }
 #sidebar.sb-sidebar.is-collapsed { width: 4rem; }
+/* Home and the Journey: the sidebar holds only the four menu links, so it
+   narrows to fit them (Laurence, 3 December 2026) instead of keeping the
+   width the Design and Lists panels need. */
+#sidebar.sb-sidebar.is-nav-only { width: 14rem; }
 .is-collapsed .sb-side-nav { padding: 1rem 0.5rem; align-items: center; }
 .is-collapsed .sb-side-brand { justify-content: center; padding: 0; }
 .is-collapsed .sb-nav .nav-link { justify-content: center; padding-inline: 0; width: 3rem; }
@@ -285,3 +292,9 @@
   min-width: 1.5rem; margin-left: 0.5rem;   /* height: Buckholt's own 20px (.badge:not(:empty)) */
   text-box: trim-both cap alphabetic;
 }
+
+/* Button labels never wrap (Laurence, 3 December 2026). Buckholt's Button sets
+   white-space: wrap; this application keeps each label on one line, so a
+   squeezed table cell or button set makes room instead. Recorded in
+   PROTOTYPE.md as a deviation. */
+.btn { white-space: nowrap; }

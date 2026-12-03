@@ -430,6 +430,22 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.close();
   }
 
+  /* ---- The sidebar fits its content; button labels stay on one line ---- */
+  {
+    const p = await open(browser, ROOT, { width: 1536, height: 864 });
+    const sw = () => p.evaluate(() => Math.round(document.querySelector('#sidebar').getBoundingClientRect().width));
+    is('sidebar: Home, menu only, 224px wide', await sw(), 224);
+    await p.evaluate(() => { loadSample(); });
+    await p.waitForFunction(() => S.D && S.view === 'domain');
+    is('sidebar: Design, with its panel, 296px wide', await sw(), 296);
+    await p.evaluate(() => enterView('journey'));
+    is('sidebar: Journey, menu only, 224px wide', await sw(), 224);
+    await p.evaluate(() => enterView('home'));
+    const wrapped = await p.evaluate(() => [...document.querySelectorAll('.btn')].filter(b => b.offsetParent && b.getBoundingClientRect().height > 44).map(b => b.textContent.trim()));
+    is('buttons: no label wraps on Home', wrapped.join(', '), '');
+    await p.close();
+  }
+
   /* ---- Page-level alerts come first, above the page heading ---- */
   {
     const p = await open(browser, ROOT + '?sample=hfisland');

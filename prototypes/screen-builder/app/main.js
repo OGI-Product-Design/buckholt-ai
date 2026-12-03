@@ -135,6 +135,8 @@ function render(o = {}) {
   const home = !S.D || S.view === "home";
   /* Home and the Journey have no panel of their own; collapsed, nor does any view. */
   $("#sb-panel").hidden = home || S.view === "journey" || sideCollapsed(); side.classList.toggle("is-home", home);
+  /* With no panel, the sidebar holds only the menu, so it takes the menu's width. */
+  $("#sidebar").classList.toggle("is-nav-only", side.hidden && !sideCollapsed());
   if (home) renderHome();
   else if (S.view === "lists") renderLists();
   else if (S.view === "journey") renderJourney();
@@ -168,6 +170,10 @@ function boot() {
   $("#sb-files").addEventListener("change", e => { if (e.target.files.length) openDomainFiles(e.target.files); e.target.value = ""; });
   $("#sb-xlsx").addEventListener("change", e => { if (e.target.files[0]) importExcel(e.target.files[0]); e.target.value = ""; });
   /* Left to itself, the sidebar follows the window's width. */
+  /* A control in a table that scrolls sideways comes fully into view when
+     focused, ring and all (its scroll-margin, in the CSS). The browser leaves
+     one that is 1px inside the edge where it is. */
+  document.addEventListener("focusin", e => { const t = e.target; if (t.closest && t.closest(".table-content")) t.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   window.addEventListener("resize", () => { if (!sidePref() && sideCollapsed() !== $("#sidebar").classList.contains("is-collapsed")) render(); });
   window.addEventListener("beforeunload", e => { if (S.D && S.unsaved) { e.preventDefault(); e.returnValue = ""; } });
   const q = new URLSearchParams(location.search);
