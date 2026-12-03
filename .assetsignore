@@ -17,9 +17,10 @@
 # directory, and quietly publishing something because a clever pattern did
 # not do what it looked like it did is not a risk worth taking.
 #
-# What stays public, and all that needs to be:
+# What is still served, and all that needs to be:
 #
-#     prototypes/**/*.html .css .js     the prototypes themselves
+#     prototypes/**/*.html .css .js     the prototypes themselves, behind the
+#                                       password gate in worker/index.js
 #     css/buckholt.css                  the runtime they load
 #     css/buckholt-ai-fixes.css
 #     components/*/*.js                 dropdown.js and form.js are loaded by
@@ -38,6 +39,8 @@ node_modules/**
 wrangler.json
 wrangler.jsonc
 wrangler.toml
+worker/**
+.dev.vars
 .assetsignore
 .gitignore
 .cursorrules
