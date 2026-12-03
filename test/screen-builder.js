@@ -430,6 +430,22 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.close();
   }
 
+  /* ---- An edit in the inspector keeps its scroll position ---- */
+  {
+    const p = await open(browser, ROOT + '?sample=hfisland', { width: 1440, height: 900 });
+    await p.evaluate(() => { S.dsel.prop = curObj().props.find(x => x.name === 'txtMemberNumber').id; S.dtab = 'props'; render(); });
+    const ins = () => p.evaluate(() => Math.round(document.querySelector('.sb-inspector').scrollTop));
+    await p.evaluate(() => { document.querySelector('.sb-inspector').scrollTop = 300; });
+    const before = await ins();
+    ok('inspector: scrolls on its own at 1440 × 900', before > 100);
+    await p.locator('.sb-inspector').getByLabel('Must be answered').click();
+    await p.waitForTimeout(100);
+    ok('inspector: ticking Must be answered keeps its scroll position', Math.abs(await ins() - before) <= 2);
+    await p.evaluate(() => { S.dsel.prop = curObj().props.find(x => x.name !== 'txtMemberNumber' && x.type !== 'info').id; render(); });
+    is('inspector: another question starts at the top', await ins(), 0);
+    await p.close();
+  }
+
   /* ---- Home banner: the drawing sits at the right on a wide screen ---- */
   {
     const p = await open(browser, ROOT, { width: 2560, height: 1000 });

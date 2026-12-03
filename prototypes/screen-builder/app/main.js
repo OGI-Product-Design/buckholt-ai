@@ -131,6 +131,12 @@ function render(o = {}) {
   const main = $("#main"), side = $("#sb-panel");
   const ae = document.activeElement, fk = ae && ae.dataset ? ae.dataset.fk : null, aid = ae && ae.id && ae.closest && ae.closest("#main, #sidebar, #sb-header") ? ae.id : null;
   const st = { main: main.scrollTop, side: side.scrollTop };
+  /* Areas that scroll on their own (the sticky inspector and stepper, a wide
+     table) are rebuilt by every render: keep where each was scrolled to, so an
+     edit doesn't jump the inspector back to its top. Only while the same thing
+     is selected: picking another question starts its inspector at the top. */
+  const OWN = ".sb-inspector, .sb-stepper-col, .table-content", at = JSON.stringify([S.view, S.dsel, S.dtab, S.dview, S.lcur, S.jstep, S.jtab]), same = at === render.at;
+  const own = [...main.querySelectorAll(OWN)].map(e => [e.scrollTop, e.scrollLeft]);
   renderHeader();
   const home = !S.D || S.view === "home";
   /* Home and the Journey have no panel of their own; collapsed, nor does any view. */
@@ -142,6 +148,8 @@ function render(o = {}) {
   else if (S.view === "journey") renderJourney();
   else renderDomain();
   if (o.top) { main.scrollTop = 0; side.scrollTop = 0; } else { main.scrollTop = st.main; side.scrollTop = st.side; }
+  if (!o.top && same) main.querySelectorAll(OWN).forEach((e, i) => { if (own[i]) { e.scrollTop = own[i][0]; e.scrollLeft = own[i][1]; } });
+  render.at = JSON.stringify([S.view, S.dsel, S.dtab, S.dview, S.lcur, S.jstep, S.jtab]);
   const back = fk ? document.querySelector(`[data-fk="${CSS.escape(fk)}"]`) : aid ? document.getElementById(aid) : null;
   if (back && back !== document.activeElement) back.focus({ preventScroll: true });
   _uidPrefix = "d" + (++_uidGen);
