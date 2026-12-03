@@ -16,9 +16,9 @@ open and look at are in [`../tools/`](../tools/), not here.
 | `ch-shell.js` | Configuration Hub shell: every acceptance criterion in `prototypes/CH-SHELL/ch-shell-spec.md`, its accessibility requirements, the feature contract and breadcrumb truncation. | 337 |
 | `ch-users.js` | Configuration Hub users: every acceptance criterion in `prototypes/CH-USERS/ch-users-spec.md`, the variants, its accessibility requirements, and that the shell override stays local. | 497 |
 | `screen-builder-engine.js` | Screen Builder's engine writes exactly what Joe's `screen-designer-v2.8.2.html` writes (.tpj, .tsd, .trv, every .tst, journey JSON, build script). Pure Node, no browser. | 62 |
-| `screen-builder.js` | Screen Builder end to end: home, new project, design, version lock, lists, journey, build and mock commit, resume, destructive actions, minimum window width, focus rings never clipped, one primary per page, journey Stepper, illustrations, Buckholt structure of every component, collapsible sidebar on a 1366 × 768 laptop, three widths. | 200 |
+| `screen-builder.js` | Screen Builder end to end: home, new project, design, version lock, lists, journey, build and mock commit, resume, destructive actions, minimum window width, focus rings never clipped, one primary per page, journey Stepper, illustrations, Buckholt structure of every component, collapsible sidebar on a 1366 × 768 laptop, three widths. | 201 |
 
-**1396 assertions.** `source-parity.py` is the one to run after touching
+**1397 assertions.** `source-parity.py` is the one to run after touching
 anything in `components/`; it needs nothing but Python.
 
 ## Running the browser suites

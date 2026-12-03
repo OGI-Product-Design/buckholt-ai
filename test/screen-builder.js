@@ -430,6 +430,14 @@ const txt = (p, sel) => p.$eval(sel, e => e.innerText);
     await p.close();
   }
 
+  /* ---- Home banner: the drawing sits at the right on a wide screen ---- */
+  {
+    const p = await open(browser, ROOT, { width: 2560, height: 1000 });
+    const gap = await p.evaluate(() => { const c = document.querySelector('.sb-hero').getBoundingClientRect(), a = document.querySelector('.sb-hero-art .sb-illus').getBoundingClientRect(); return Math.round(c.right - a.right); });
+    is('home banner: drawing at the right, inside the 48px padding, at 2560px', gap, 48);
+    await p.close();
+  }
+
   /* ---- The sidebar fits its content; button labels stay on one line ---- */
   {
     const p = await open(browser, ROOT, { width: 1536, height: 864 });
