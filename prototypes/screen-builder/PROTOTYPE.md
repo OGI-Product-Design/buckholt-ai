@@ -12,6 +12,7 @@ Open `index.html`. `?sample=hfisland` opens the sample straight away, and
 
 - **The sidebar fits what it holds** (Laurence: "not sure menu needs to be so wide when just showing these menu items"). On Home and the Journey the sidebar holds only the four menu links, so it is 224px (14rem) wide. On Design and Lists, where it also holds the objects or list tables, it stays 296px. Collapsed, it is still the 64px strip.
 - **Button labels never wrap** (Laurence: "button text should never wrap"). Buckholt's Button sets `white-space: wrap`, so "Open folder" broke over two lines in the Recent projects table on a laptop. This application sets `.btn { white-space: nowrap; }` in `screen-builder.css`. **Deviation from Buckholt**, at Laurence's request; worth raising with Mark as a possible Button rule.
+- **The Home banner's drawing sits at the right** (Laurence: "image to the right, don't you think?"). The text keeps its 40rem reading width; on a wide monitor the drawing used to sit beside it, leaving the right of the banner empty. It now sits at the banner's right edge at every width.
 - **A control at the edge of a sideways-scrolling table comes fully into view when focused.** The wider Journey column at 1400 to 1460px left the telephone table 19px too wide for its column, with its Remove button 1px inside the edge. The browser counts that as visible and doesn't scroll, so the focus ring was cut. On focus, a control inside a Table's scroll area is now scrolled into view with a 0.5rem margin.
 
 ## Revision 12: new illustrations (2 December 2026)

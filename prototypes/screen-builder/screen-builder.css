@@ -46,7 +46,7 @@
 
 /* Home */
 .sb-hero { overflow: hidden; border: 0; background: linear-gradient(120deg, var(--expressive-pale) 0%, var(--expressive-secondary-pale) 55%, var(--expressive-quaternary-pale) 100%); }
-.sb-hero .card-body { flex-direction: row; align-items: center; gap: 2rem; padding: 3rem; }
+.sb-hero .card-body { flex-direction: row; align-items: center; justify-content: space-between; gap: 2rem; padding: 3rem; }
 .sb-hero-text { flex: 1 1 28rem; display: flex; flex-direction: column; gap: 2rem; max-width: 40rem; }
 /* The banner's drawing is larger (Laurence, 2 December 2026: "make it bigger
    in the card"): 28rem, inside the card's padding so nothing is cut off. */
