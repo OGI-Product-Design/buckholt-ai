@@ -26,9 +26,9 @@
 #                                       the pages; tabs.js is the same kind of
 #                                       thing and is design-system runtime
 #
-# Checked: nothing a running prototype loads is excluded below — the pages
-# reach outside their own folder for exactly those four files, and no HTML,
-# CSS or JS anywhere references a .png.
+# Screen Builder uses PNG artwork in
+# prototypes/screen-builder/assets/illustrations/. Keep folders named
+# screenshots excluded below; other image assets are served where needed.
 
 # ----------------------------------------------------------------- tooling
 .git/**
@@ -42,16 +42,10 @@ wrangler.toml
 .gitignore
 .cursorrules
 
-# -------------------------------------------------------- unreleased design
-# The Figma frames behind every prototype: unreleased product design, and the
-# bulk of the repository. Only the specs link to them, and the specs are not
-# served either.
+# --------------------------------------------------------------- screenshots
+# Captured screens are reference material, not runtime assets. Keep folders
+# named screenshots out of the deployment.
 **/screenshots/**
-**/*.png
-**/*.jpg
-**/*.jpeg
-**/*.gif
-**/*.svg
 
 # ------------------------------------------------------- specs and internals
 # Every spec, every PROTOTYPE.md and SPEC-CHANGES.md, every README, the agent
