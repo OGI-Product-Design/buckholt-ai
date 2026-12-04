@@ -116,11 +116,10 @@ Figma's own guide is the reference:
 - Figma's guide also suggests installing its plugin for Cursor, which adds
   Figma's own skills for writing to the canvas.
 - After connecting, ask the Agent chat "What Figma tools can you see?" to
-  check it worked.
+  check it worked. If it can't see any, see *Troubleshooting* below.
 
 This is set up per person in Cursor, not in the repository, so nobody is
-asked to sign in to Figma just by opening the project. If not, see
-   *Troubleshooting* below.
+asked to sign in to Figma just by opening the project.
 
 ### Using the Agent chat
 
