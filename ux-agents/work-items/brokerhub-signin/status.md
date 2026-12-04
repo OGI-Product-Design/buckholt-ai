@@ -8,7 +8,7 @@ Synthetic demo work item. Agents update this file when they stop.
 | Discover | Insight, Map | Stubbed (synthetic) | `discovery-summary.md`, `worklist.md` | n/a |
 | Bridge | Archive | Not run yet (nothing in `inbox/`) | `inbox/` | A Copilot brief in the inbox |
 | Explore | Range | Done (test run), 4 December 2026 | `../../sandbox/brokerhub-signin/index.html` and 6 directions | Lead designer: is the spread wide enough? |
-| Explore | Critic | Done (test run), 4 December 2026 | `../../sandbox/brokerhub-signin/critique.md` | **Shortlist gate**: lead and reviewing designers, PM, engineer |
+| Explore | Critic | Done (second run), 4 December 2026. Recommends 3, with 5 as a branch, and 1 as the baseline | `../../sandbox/brokerhub-signin/critique.md` | **Shortlist gate**: lead and reviewing designers, PM, engineer |
 | Gate | Archive | Not logged yet | `decision-log.md` | The shortlist gate |
 | Design | Anchors (people) | Laurence has anchor screens; `anchors.md` not filled in yet | `anchors.md` | Laurence, to add the Figma links |
 | Design | Extend | Not run yet | Figma, `extend-notes.md` | `anchors.md` and the Figma connection |
@@ -20,3 +20,4 @@ Synthetic demo work item. Agents update this file when they stop.
 
 ## Change history
 - 4 December 2026: work item created; Range and Critic test runs committed.
+- 4 December 2026: Critic re-run; critique corrected in place (same recommendation, revised findings). Waiting for the shortlist gate.
