@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 2: Email me a sign-in link · BrokerHub sign-in · Exploration</title>
+<link rel="stylesheet" href="../greybox.css">
+</head>
+<body>
+<div class="gb-banner">Exploration, not for build <span>Range · BrokerHub sign-in · greybox only</span></div>
+<header class="gb-head">
+  <a class="gb-back gb-link" href="index.html">All directions</a>
+  <h1>Direction 2: Email me a sign-in link</h1>
+  <p><strong>Idea:</strong> breaks the pattern. Don't reset anything: send a one-time link that signs you straight in. Setting a new password is optional, afterwards.</p>
+  <p>Covers W1, W2, W3, W5, W6, and is quickest for T1. Still depends on email (T2).</p>
+</header>
+<main class="gb-canvas">
+  <section class="gb-frame" id="f1">
+    <span class="gb-label">1 · Sign in</span>
+    <h2>Sign in to BrokerHub</h2>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-btn" href="#f5">Sign in</a>
+    <p>or</p>
+    <a class="gb-btn gb-btn-quiet" href="#f2">Email me a sign-in link instead</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f2">
+    <span class="gb-label">2 · Same message for everyone</span>
+    <h2>Check your email</h2>
+    <p class="gb-msg">If name@firm.example is registered, we've sent a link that signs you in. It works once.</p>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f3">Open the link (simulated)</a>
+    <a class="gb-link" href="#f1">Use my password instead</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f3">
+    <span class="gb-label">3 · Signed in</span>
+    <h2>You're signed in</h2>
+    <p>Want to set a new password now, or later?</p>
+    <div class="gb-row">
+      <a class="gb-btn" href="#f4">Set a password</a>
+      <a class="gb-btn gb-btn-quiet" href="#f5">Later</a>
+    </div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f4">
+    <span class="gb-label">4 · Optional</span>
+    <h2>New password</h2>
+    <label class="gb-field"><span>New password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-btn" href="#f5">Save</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f5">
+    <span class="gb-label">5 · Back to work</span>
+    <h2>BrokerHub home</h2>
+    <div class="gb-box">Where the broker was going</div>
+    <a class="gb-link" href="#f1">Start again</a>
+  </section>
+  <aside class="gb-note">Fewest steps back to work. Needs a new one-time-link service, and the security team's agreement.</aside>
+</main>
+</body>
+</html>

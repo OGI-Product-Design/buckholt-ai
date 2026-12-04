@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 3: "Trouble signing in?" helper · BrokerHub sign-in · Exploration</title>
+<link rel="stylesheet" href="../greybox.css">
+</head>
+<body>
+<div class="gb-banner">Exploration, not for build <span>Range · BrokerHub sign-in · greybox only</span></div>
+<header class="gb-head">
+  <a class="gb-back gb-link" href="index.html">All directions</a>
+  <h1>Direction 3: "Trouble signing in?" helper (guided)</h1>
+  <p><strong>Idea:</strong> one way in for every problem. Ask what's happening, then guide the broker down the right route, one question at a time.</p>
+  <p>Covers W2 to W6, and aims at T3 (not knowing what's wrong). Opposite of direction 4.</p>
+</header>
+<main class="gb-canvas">
+  <section class="gb-frame" id="f1">
+    <span class="gb-label">1 · Sign in</span>
+    <h2>Sign in to BrokerHub</h2>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-btn" href="#f6">Sign in</a>
+    <a class="gb-link" href="#f2">Trouble signing in?</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f2">
+    <span class="gb-label">2 · What's happening?</span>
+    <h2>What's stopping you?</h2>
+    <div class="gb-stack">
+      <a class="gb-choice" href="#f3">I've forgotten my password</a>
+      <a class="gb-choice" href="#f4">The reset email isn't arriving</a>
+      <a class="gb-choice" href="#f5">My work email address has changed</a>
+      <a class="gb-choice" href="#f5">I'm not sure</a>
+    </div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f3">
+    <span class="gb-label">3a · Forgotten password</span>
+    <h2>We'll email you a reset link</h2>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <a class="gb-btn" href="#f4">Send</a>
+    <p class="gb-msg">Same message whether or not the address is registered.</p>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f4">
+    <span class="gb-label">3b · Email not arriving</span>
+    <h2>Still waiting?</h2>
+    <div class="gb-box">Checklist: spam folder, shared mailbox, the address you used</div>
+    <a class="gb-btn" href="#f5">I still can't get it</a>
+    <a class="gb-link" href="#f1">Back to sign in</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f5">
+    <span class="gb-label">3c · Needs a person</span>
+    <h2>Ask your firm to help</h2>
+    <p>Your firm's BrokerHub administrator can check your address and send a new invitation.</p>
+    <div class="gb-box">How to find your administrator (wording to research)</div>
+    <a class="gb-btn gb-btn-quiet" href="#f1">Back to sign in</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f6">
+    <span class="gb-label">4 · Back to work</span>
+    <h2>BrokerHub home</h2>
+    <div class="gb-box">Where the broker was going</div>
+    <a class="gb-link" href="#f1">Start again</a>
+  </section>
+  <aside class="gb-note">Every answer must be safe to give without knowing who's asking. "My address has changed" is the risky one.</aside>
+</main>
+</body>
+</html>

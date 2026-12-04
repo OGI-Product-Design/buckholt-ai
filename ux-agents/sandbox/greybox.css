@@ -1,0 +1,129 @@
+/* greybox.css: the only styling Range may use.
+   Deliberately rough and design-system free: no Buckholt, no tokens, no brand
+   colours, no web fonts. If an exploration starts to look finished, it's
+   gone too far. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 15px/1.45 system-ui, sans-serif;
+  color: #222;
+  background: #f4f4f4 radial-gradient(#d6d6d6 1px, transparent 1px) 0 0 / 20px 20px;
+}
+
+a { color: inherit; }
+
+/* Banner: required on every exploration page */
+.gb-banner {
+  position: sticky; top: 0; z-index: 10;
+  padding: 8px 16px;
+  background: #222; color: #fff;
+  font-weight: 700; letter-spacing: .02em;
+}
+.gb-banner span { font-weight: 400; opacity: .8; margin-left: 12px; }
+
+/* Page heading area */
+.gb-head { padding: 24px 32px 8px; max-width: 980px; }
+.gb-head h1 { margin: 0 0 4px; font-size: 24px; }
+.gb-head p { margin: 4px 0; }
+.gb-back { display: inline-block; margin-bottom: 8px; }
+
+/* Canvas: screens laid out left to right, like a whiteboard */
+.gb-canvas {
+  display: flex; align-items: flex-start; gap: 24px;
+  padding: 24px 32px 48px;
+  overflow-x: auto;
+}
+
+/* A screen on the canvas */
+.gb-frame {
+  flex: 0 0 300px;
+  min-height: 420px;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid #555;
+  border-radius: 6px;
+  display: flex; flex-direction: column; gap: 10px;
+  scroll-margin: 64px;
+}
+.gb-frame:target { outline: 4px dashed #888; outline-offset: 6px; }
+.gb-label {
+  font: 700 12px/1 system-ui, sans-serif;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: #666;
+}
+.gb-frame h2 { margin: 0; font-size: 18px; }
+.gb-frame p { margin: 0; }
+
+/* Rough parts */
+.gb-box {
+  padding: 10px;
+  border: 1.5px dashed #999;
+  border-radius: 4px;
+  color: #555;
+}
+.gb-field { display: flex; flex-direction: column; gap: 4px; }
+.gb-field span { font-size: 13px; color: #444; }
+.gb-input {
+  height: 34px;
+  border: 1.5px solid #777;
+  border-radius: 3px;
+  background: #fafafa;
+  padding: 6px 8px;
+  color: #999; font-size: 13px;
+}
+.gb-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 2px solid #333;
+  border-radius: 3px;
+  background: #ddd;
+  text-decoration: none; text-align: center; font-weight: 600;
+}
+.gb-btn-quiet { background: transparent; border-style: dashed; font-weight: 400; }
+.gb-link { text-decoration: underline; }
+.gb-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.gb-stack { display: flex; flex-direction: column; gap: 8px; }
+.gb-choice {
+  display: block;
+  padding: 10px;
+  border: 1.5px solid #777; border-radius: 4px;
+  text-decoration: none;
+}
+.gb-choice:hover, .gb-btn:hover { background: #ccc; }
+.gb-msg { padding: 10px; border-left: 5px solid #555; background: #eee; }
+.gb-spacer { flex: 1; }
+
+/* Notes and arrows between screens */
+.gb-note {
+  flex: 0 0 180px;
+  align-self: center;
+  padding: 10px;
+  background: #fff8c4;
+  border: 1px solid #d8cc72;
+  font-size: 13px;
+  transform: rotate(-1deg);
+}
+.gb-arrow { flex: 0 0 auto; align-self: center; font-size: 28px; color: #777; }
+
+/* Index page */
+.gb-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px; padding: 16px 32px 48px; max-width: 1280px;
+}
+.gb-item {
+  padding: 16px; background: #fff; border: 2px solid #555; border-radius: 6px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.gb-item h2 { margin: 0; font-size: 18px; }
+.gb-item p { margin: 0; }
+.gb-tag { font-size: 12px; padding: 2px 6px; border: 1px solid #777; border-radius: 10px; align-self: flex-start; }
+.gb-hmw { margin: 8px 32px 0; padding: 12px 16px; background: #fff; border: 1.5px dashed #999; max-width: 980px; }
+.gb-hmw ol { margin: 4px 0 0; padding-left: 20px; }
+
+:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+
+/* Wide screen on the canvas, with columns */
+.gb-frame-wide { flex-basis: 560px; }
+.gb-col { flex: 1; }

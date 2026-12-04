@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 5: Your firm lets you back in · BrokerHub sign-in · Exploration</title>
+<link rel="stylesheet" href="../greybox.css">
+</head>
+<body>
+<div class="gb-banner">Exploration, not for build <span>Range · BrokerHub sign-in · greybox only</span></div>
+<header class="gb-head">
+  <a class="gb-back gb-link" href="index.html">All directions</a>
+  <h1>Direction 5: Your firm lets you back in</h1>
+  <p><strong>Idea:</strong> breaks the pattern. Recovery goes through the broker's own firm, not through email or OGI support. The firm's administrator approves, and the broker gets a fresh invitation.</p>
+  <p>Aims at W4 and T2 (no email access) and T4 (firms want control). Shows the administrator's side too.</p>
+</header>
+<main class="gb-canvas">
+  <section class="gb-frame" id="f1">
+    <span class="gb-label">1 · Broker: sign in</span>
+    <h2>Sign in to BrokerHub</h2>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-btn" href="#f6">Sign in</a>
+    <a class="gb-link" href="#f2">Can't get in? Ask your firm</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f2">
+    <span class="gb-label">2 · Broker: request</span>
+    <h2>Ask your firm to let you back in</h2>
+    <label class="gb-field"><span>Your name</span><span class="gb-input">First and last name</span></label>
+    <label class="gb-field"><span>Your firm</span><span class="gb-input">Firm name</span></label>
+    <label class="gb-field"><span>An email you can reach now</span><span class="gb-input">any address</span></label>
+    <a class="gb-btn" href="#f3">Send request</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f3">
+    <span class="gb-label">3 · Broker: same message for everyone</span>
+    <h2>Request sent</h2>
+    <p class="gb-msg">If your firm uses BrokerHub, its administrators will see your request.</p>
+    <div class="gb-box">What happens next, and roughly how long (to decide)</div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f4">
+    <span class="gb-label">4 · Administrator: requests</span>
+    <h2>Access requests</h2>
+    <div class="gb-box">Request from "First Last", 4 Dec · email given: any address</div>
+    <div class="gb-row">
+      <a class="gb-btn" href="#f5">Check and approve</a>
+      <a class="gb-btn gb-btn-quiet" href="#f4">Decline</a>
+    </div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f5">
+    <span class="gb-label">5 · Broker: invitation</span>
+    <h2>You've been let back in</h2>
+    <p>Set a new password to continue.</p>
+    <label class="gb-field"><span>New password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-btn" href="#f6">Continue</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f6">
+    <span class="gb-label">6 · Back to work</span>
+    <h2>BrokerHub home</h2>
+    <div class="gb-box">Where the broker was going</div>
+    <a class="gb-link" href="#f1">Start again</a>
+  </section>
+  <aside class="gb-note">The only direction that works without the inbox. Needs administrator tools, and a firm whose administrator is around.</aside>
+</main>
+</body>
+</html>

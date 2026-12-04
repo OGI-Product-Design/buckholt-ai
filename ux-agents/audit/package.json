@@ -1,0 +1,14 @@
+{
+  "name": "ux-agents-audit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Automated checks for the Audit agent: axe, a keyboard walk and a hard-coded value scan.",
+  "type": "module",
+  "scripts": {
+    "audit": "node run-audit.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "playwright": "1.63.0"
+  }
+}
