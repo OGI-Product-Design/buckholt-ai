@@ -251,7 +251,7 @@
        the Aviva logo, the AvivaCurve headings, photography. */
     'Aviva (aviva.co.uk)': { skin: 'buckholt', logoSrc: 'aviva', logoWord: 'Mobius', logoH: 22, primary: '#1034bf', secondary: '#191d64', tertiary: '#ffd900', quaternary: '#6b6b6b',
       nh: 0, ns: 0, font: '"Source Sans 3", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
-      raw: '--text-primary: #191919;\n--body-color: #191919;\n--font-weight-sb: 600;\n--font-weight-bd: 700;',
+      raw: '--text-primary: #191919;\n--body-color: #191919;\n--font-weight-sb: 600;\n--font-weight-bd: 700;\n--body-background: #ffffff;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
    Aviva's white bar; the Aviva logo itself is added by the Logo setting. */
 .app-bar { --app-brand-blue: #191d64; }
@@ -281,7 +281,10 @@
   --button-label-active: #191d64;
 }
 .btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
-.app-bar .avatar { --avatar-background: #ffd900; --avatar-label: #191d64; background-color: #ffd900; color: #191d64; }`
+.app-bar .avatar { --avatar-background: #ffd900; --avatar-label: #191d64; background-color: #ffd900; color: #191d64; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on aviva.co.uk. */
+.card { --card-radius: 0.625rem; --card-border: #cccccc; }
+.btn { --button-padding-x: 2rem; }`
     },
     /* Measured from somersetbridgegroup.com (computed styles, 4 Dec 2026): Outfit body, Poppins 500 headings in
        navy #200b60 (one font family only here, so Outfit throughout), purple #5f22d9 buttons with white 600 labels
@@ -289,7 +292,7 @@
        Not token-reachable: the logo, Poppins headings alongside Outfit body text, photography. */
     'Somerset Bridge (somersetbridgegroup.com)': { skin: 'buckholt', logoSrc: 'somerset', logoWord: 'Mobius', logoH: 36, primary: '#5f22d9', secondary: '#200b60', tertiary: '#ffd829', quaternary: '#5759fa',
       nh: 255, ns: 3, font: '"Outfit", sans-serif', bw: 400, lh: 1.5, rad: 0.625, sh: 1, pg: 0.8,
-      raw: '--text-primary: #18181b;\n--body-color: #18181b;\n--font-weight-sb: 500;\n--font-weight-bd: 600;\n--ui-background-03: #f6f5fe;',
+      raw: '--text-primary: #18181b;\n--body-color: #18181b;\n--font-weight-sb: 500;\n--font-weight-bd: 600;\n--ui-background-03: #f6f5fe;\n--body-background: #f6f5fe;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
    Somerset Bridge's white bar; the logo itself is added by the Logo setting. */
 .app-bar { --app-brand-blue: #200b60; }
@@ -307,7 +310,13 @@
 }
 .btn-sm { --button-height: 2.25rem; }
 .btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
-.app-bar .avatar { --avatar-background: #ffd829; --avatar-label: #200b60; background-color: #ffd829; color: #200b60; }`
+.app-bar .avatar { --avatar-background: #ffd829; --avatar-label: #200b60; background-color: #ffd829; color: #200b60; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on somersetbridgegroup.com. */
+.card { --card-radius: 1.5rem; }
+.nav-link { --nav-link-radius: 0.625rem; }
+/* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
+.form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0.625rem; }
+.btn { --button-padding-x: 1.5rem; }`
     },
     /* Measured from adrianflux.co.uk (computed styles, 4 Dec 2026): Lato, blue #1b90e3 header and primary Button
        (white 600 label, 8px corners), orange #fb9b00 call-to-action (4px corners), body text #000, nav text #33373d.
@@ -315,7 +324,7 @@
        blue headings, photography. */
     'Adrian Flux (adrianflux.co.uk)': { skin: 'buckholt', logoSrc: 'adrianflux', logoWord: 'Mobius', logoH: 32, primary: '#1b90e3', secondary: '#33373d', tertiary: '#fb9b00', quaternary: '#6b7280',
       nh: 0, ns: 0, font: '"Lato", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
-      raw: '--text-primary: #000000;\n--body-color: #000000;\n--font-weight-sb: 700;\n--font-weight-bd: 700;',
+      raw: '--text-primary: #000000;\n--body-color: #000000;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--body-background: #f5f5f5;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
    blue and black). Adrian Flux's blue bar with white type and icons; its white logo is added by the Logo setting. */
 .app-bar {
@@ -360,7 +369,12 @@
   font-weight: 700;
 }
 .btn-sm { --button-height: 2.25rem; }
-.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on adrianflux.co.uk. */
+.card { --card-radius: 0.5rem; }
+.nav-link { --nav-link-radius: 0.25rem; }
+/* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
+.form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0.25rem; }`
     },
     /* Measured from gocompare.com (computed styles, 4 Dec 2026): dark green #143c14 for text and primary Buttons
        (white 700 labels, 12px corners), lime #c5e47d accent, pale yellow #ffef94, cream surface #fff7ee. Body type
@@ -369,7 +383,7 @@
        GT Ultra headings, the logo, photography. */
     'Go Compare (gocompare.com)': { skin: 'buckholt', logoSrc: 'gocompare', logoWord: 'Mobius', logoH: 28, primary: '#143c14', secondary: '#c5e47d', tertiary: '#ffef94', quaternary: '#6b7a62',
       nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.75, sh: 1, pg: 0.8,
-      raw: '--text-primary: #143c14;\n--body-color: #143c14;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #fff7ee;',
+      raw: '--text-primary: #143c14;\n--body-color: #143c14;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #fff7ee;\n--body-background: #fff7ee;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
    Go Compare's white bar in dark green; the logo itself is added by the Logo setting. */
 .app-bar { --app-brand-blue: #143c14; }
@@ -386,7 +400,12 @@
   font-weight: 700;
 }
 .btn-sm { --button-height: 2.25rem; }
-.app-bar .avatar { --avatar-background: #c5e47d; --avatar-label: #143c14; background-color: #c5e47d; color: #143c14; }`
+.app-bar .avatar { --avatar-background: #c5e47d; --avatar-label: #143c14; background-color: #c5e47d; color: #143c14; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on gocompare.com. */
+.card { --card-radius: 0.75rem; --card-border: #001e0a; }
+.nav-link { --nav-link-radius: 0.75rem; }
+/* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
+.form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0.75rem; }`
     },
     /* Measured from nfumutual.co.uk (computed styles, 4 Dec 2026): yellow #ffcb05 call-to-action with charcoal
        #2d2c2c bold label and square corners, charcoal text, light grey #f1f1f1 surfaces, white header. Body type is
@@ -395,7 +414,7 @@
        Archer headings, photography. */
     'NFU Mutual (nfumutual.co.uk)': { skin: 'buckholt', logoSrc: 'nfu', logoWord: 'Mobius', logoH: 40, primary: '#2d2c2c', secondary: '#575656', tertiary: '#ffcb05', quaternary: '#8a8a8a',
       nh: 0, ns: 0, font: '"Source Sans 3", sans-serif', bw: 400, lh: 1.5, rad: 0, sh: 0.6, pg: 0.8,
-      raw: '--text-primary: #2d2c2c;\n--body-color: #2d2c2c;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #f1f1f1;',
+      raw: '--text-primary: #2d2c2c;\n--body-color: #2d2c2c;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #f1f1f1;\n--body-background: #f1f1f1;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
    NFU Mutual's white bar in charcoal; the logo itself is added by the Logo setting. */
 .app-bar { --app-brand-blue: #2d2c2c; }
@@ -425,7 +444,12 @@
   --button-label-active: #2d2c2c;
 }
 .btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
-.app-bar .avatar { --avatar-background: #ffcb05; --avatar-label: #2d2c2c; background-color: #ffcb05; color: #2d2c2c; }`
+.app-bar .avatar { --avatar-background: #ffcb05; --avatar-label: #2d2c2c; background-color: #ffcb05; color: #2d2c2c; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on nfumutual.co.uk. */
+.card { --card-radius: 0; }
+.nav-link { --nav-link-radius: 0; }
+/* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
+.form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0; }`
     },
     /* Measured from autorek.com (computed styles, 4 Dec 2026): a dark site. Deep teal #002528 background, "data
        green" #00ffaf accent and button fill with a teal label, blue #28b4ff, purple #641eb4, red #f25757, amber
@@ -435,7 +459,7 @@
        The logo is the site's inline SVG, saved with its green fill. */
     'AutoRek (autorek.com)': { skin: 'buckholt', logoSrc: 'autorek', logoWord: 'Mobius', logoH: 24, primary: '#00785a', secondary: '#002528', tertiary: '#28b4ff', quaternary: '#641eb4', danger: '#f25757',
       nh: 185, ns: 4, font: '"Inter", sans-serif', bw: 400, lh: 1.5, rad: 0.125, sh: 0.6, pg: 0.8,
-      raw: '--font-weight-sb: 500;\n--font-weight-bd: 600;',
+      raw: '--font-weight-sb: 500;\n--font-weight-bd: 600;\n--body-background: #edf2f2;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
    blue and black). AutoRek's deep teal bar with white type and icons; the green logo is added by the Logo setting. */
 .app-bar {
@@ -491,7 +515,12 @@
   --button-border-active: #00d996;
   --button-label-active: #002528;
 }
-.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on autorek.com. */
+.card { --card-radius: 0.125rem; }
+.nav-link { --nav-link-radius: 0.125rem; }
+/* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
+.form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0.125rem; }`
     },
     /* Measured from avfc.co.uk (computed styles, 4 Dec 2026): claret #480024 for the header, text accents and
        Buttons (pill-shaped primary, 9999px radius, white 700 labels; outlined variant with 8px corners), sky blue
@@ -501,7 +530,7 @@
        the crest, photography. */
     'Aston Villa (avfc.co.uk)': { skin: 'buckholt', logoSrc: 'avfc', logoWord: 'Mobius', logoH: 44, primary: '#480024', secondary: '#94bee5', tertiary: '#8a0045', quaternary: '#346e4a',
       nh: 330, ns: 2, font: '"Roboto", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
-      raw: '--font-weight-sb: 500;\n--font-weight-bd: 700;\n--ui-background-03: #fafafa;',
+      raw: '--font-weight-sb: 500;\n--font-weight-bd: 700;\n--ui-background-03: #fafafa;\n--body-background: #fafafa;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
    blue and black). Aston Villa's claret bar with white type and icons; the crest is added by the Logo setting. */
 .app-bar {
@@ -546,7 +575,10 @@
   font-weight: 700;
 }
 .btn-sm { --button-height: 2.125rem; }
-.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on avfc.co.uk. */
+.card { --card-radius: 0.5rem; --card-border: #f3f3f3; }
+.btn { --button-padding-x: 1.25rem; }`
     },
     /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
@@ -626,7 +658,12 @@
   transform: rotate(-45deg);
   pointer-events: none;
 }
-.btn-sm.btn-secondary::after { top: -9px; height: 32px; transform-origin: 1px 16px; }`,
+.btn-sm.btn-secondary::after { top: -9px; height: 32px; transform-origin: 1px 16px; }
+/* Overrides to rules in buckholt.css: Card and tab corners. --card-radius, --card-border and --nav-link-radius are declared on .card and .nav-link themselves, so a :root token cannot reach them. Corners measured on canaries.co.uk. */
+.card { --card-radius: 0.4rem; }
+.nav-link { --nav-link-radius: 0.1875rem; }
+/* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
+.form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0.1875rem; }`,
       raw: '--text-primary: #2c2c2c;\n--body-color: #2c2c2c;\n--text-secondary: #2c2c2c;\n--text-tertiary: #757575;\n--ui-border-02: #e6e6e6;\n--border-color: #e6e6e6;\n--ui-background-02: #ffffff;\n--ui-background-03: #f5f5f5;\n--body-background: #ffffff;\n--button-radius: 0;\n--font-weight-sb: 500;\n--font-weight-bd: 500;\n--typescale-04: 1.2rem;\n--typescale-05: 1.44rem;\n--typescale-06: 1.728rem;\n--typescale-07: 2.074rem;\n--typescale-08: 2.488rem;\n--typescale-09: 2.986rem;\n--typescale-10: 3.583rem;' },
     'Dense utility': { skin: 'buckholt', primary: '#2b59d6', nh: 210, ns: 4, font: '"Inter", sans-serif', root: 14, rad: 0.5, sp: 0.75, pg: 0.6, bw: 400, lh: 1.35 }
   };
