@@ -26,7 +26,9 @@ on Thursday 10 December.
 - [ ] Dry run on Thursday: follow "Running the full demo" below.
 
 To see where the sample work item is up to at any time, open
-`work-items/brokerhub-signin/status.md`.
+`work-items/brokerhub-signin/spec.md`. It's the one living document for the
+work item: context, design asks, directions, critique and every later stage,
+with an "At a glance" box at the top.
 
 ---
 
@@ -57,10 +59,10 @@ ux-agents/
 │   ├── build.md  audit.md  relay.md       prototype and handoff (Buckholt)
 │   ├── archive.md                         the bridge from Copilot, and gate logging
 │   └── copilot/brief.md                   the Brief agent's text for Microsoft 365 Copilot
-├── templates/             shapes for the critique, decision log, audit report, handoff
+├── templates/             shapes for the spec, critique, decision log, audit report, handoff
 ├── work-items/
 │   └── brokerhub-signin/  the sample work item (synthetic, fictional product)
-│       ├── status.md      ← start here: where the work item is, and who it's waiting for
+│       ├── spec.md        ← start here: the living spec, with "At a glance" at the top
 │       ├── feature-card.md  product-pack.md  ux-brief.md
 │       ├── discovery-summary.md  worklist.md
 │       ├── anchors.md     ← you fill this in: your anchor frames in Figma
@@ -185,7 +187,9 @@ another work item's folder name when you have one.
 
   It then recommends up to three directions. It doesn't comment on the
   design system.
-- **Produces:** `ux-agents/sandbox/brokerhub-signin/critique.md`
+- **Produces:** section 4 of `work-items/brokerhub-signin/spec.md` (a
+  scorecard and the recommendation), and the full notes in
+  `ux-agents/sandbox/brokerhub-signin/critique.md`
 - **You check:** take the critique and the directions to the **shortlist
   gate**: the lead and reviewing designers, the PM and an engineer. The gate
   decides, not Critic.
@@ -196,7 +200,7 @@ another work item's folder name when you have one.
 `/archive brokerhub-signin log the gate: shortlist gate today with Laurence (lead designer), Jon (reviewing designer), [name] (PM) and [name] (engineer). We chose direction 3 with direction 5 as a branch.`
 
 - **Produces:** a new entry in `work-items/brokerhub-signin/decision-log.md`
-  and an updated `status.md`.
+  and an updated `spec.md`.
 - **You check:** read the entry. Archive only writes what you told it. If it
   asks for something missing, answer it.
 

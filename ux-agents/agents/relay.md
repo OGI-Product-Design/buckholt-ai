@@ -34,7 +34,7 @@ complete (or, for the demo, has said to go ahead). Type `/relay <work-item>`.
    the build spec.
 5. Write `ux-agents/work-items/<work-item>/handoff.md`: one "UX" section per
    story, using the template, with links to the prototype, spec and Figma.
-6. Update `status.md`, then stop.
+6. Update your section of `spec.md` and its "At a glance" box, then stop.
 
 ## Produces
 

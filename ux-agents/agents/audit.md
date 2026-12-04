@@ -46,7 +46,7 @@ It never checks the sandbox, because explorations aren't styled.
    - **Serious:** an axe "serious" issue, missing visible focus, or markup
      drift from Buckholt.
    - **Minor:** everything else, including hard-coded values.
-6. Update `status.md`, then stop.
+6. Update your section of `spec.md` and its "At a glance" box, then stop.
 
 ## Produces
 

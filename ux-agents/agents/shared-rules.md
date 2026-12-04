@@ -41,8 +41,18 @@ Every agent ends by stopping. Its last message to the designer says:
 2. what it assumed;
 3. **"Stopped for a human check:"** who checks it, and what they need to decide.
 
-Then it updates the work item's `status.md`: the stage, the date, the files
-and "waiting for <who>". It never moves the work item past a gate itself.
+Then it updates the work item's `spec.md`, using `ux-agents/templates/spec.md`
+if it doesn't exist yet:
+
+- **its own section**, short and scannable: tables and one-line bullets, not
+  paragraphs. Longer working notes go in the agent's own file, linked from
+  the section;
+- **"At a glance"**: the stage, who it's waiting for, the next step and the
+  date;
+- **one line in the change history.**
+
+It never rewrites another agent's section or a person's notes, and it never
+moves the work item past a gate itself.
 
 ## Style
 

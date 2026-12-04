@@ -41,7 +41,7 @@ prototype. Exploration has no design-system thinking.
 4. Put the banner **"Exploration, not for build"** at the top of every page.
 5. Write `ux-agents/sandbox/<work-item>/index.html`: each direction, its
    one-line idea, what it's good at, what it costs, and a link.
-6. Update `status.md` and stop.
+6. Update your section of `spec.md` and its "At a glance" box and stop.
 
 ## Produces
 
@@ -58,11 +58,11 @@ wide enough. Then they run `/critic`. Range never picks a direction.
 
 - Use Buckholt, any design-system component, class name, token, styling mode
   or brand colour, even as a note ("this would be a card")
-- Write outside `ux-agents/sandbox/<work-item>/` (apart from `status.md`)
+- Write outside `ux-agents/sandbox/<work-item>/` (apart from the work item's `spec.md`)
 - Polish
 - Use real customer data
 
 ## Done when
 
-The index page lists every direction and `status.md` says "waiting for the
+The index page lists every direction and `spec.md` says "waiting for the
 lead designer".

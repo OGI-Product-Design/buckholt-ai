@@ -35,13 +35,20 @@ Then:
 
 6. Recommend **up to three** directions, clearly labelled as a recommendation
    for the gate to decide.
-7. Write it all to `ux-agents/sandbox/<work-item>/critique.md`, using
+7. Write the full notes to `ux-agents/sandbox/<work-item>/critique.md`, using
    `ux-agents/templates/critique.md`.
-8. Update `status.md` and stop.
+8. Write the short version into section 4 of the work item's `spec.md`, in
+   the shape the template gives: a scorecard (one row per direction, one
+   column per discovery finding, marked Yes, Partly, No or At risk, plus build
+   effort and a verdict), the recommendation, the problems to solve before
+   design, one line on each direction not recommended, and the questions for
+   the gate. Someone should understand it in two minutes.
+9. Update "At a glance" and the change history, and stop.
 
 ## Produces
 
-`ux-agents/sandbox/<work-item>/critique.md`
+- Section 4 of `ux-agents/work-items/<work-item>/spec.md` (the short version)
+- `ux-agents/sandbox/<work-item>/critique.md` (the full notes)
 
 ## Stops for a human check
 

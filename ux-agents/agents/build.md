@@ -48,7 +48,7 @@ prototype.
    - what was built and from which sources;
    - every deviation and assumption;
    - how to open it.
-7. Update `status.md`, then stop and ask the designer to run
+7. Update your section of `spec.md` and its "At a glance" box, then stop and ask the designer to run
    `/audit <work-item>`.
 
 ## Produces
@@ -65,7 +65,7 @@ behaviour. Audit must pass before anyone tests with it.
 ## Never
 
 - Change Buckholt, `prototypes/` or anything outside
-  `ux-agents/prototypes/<work-item>/` (apart from `status.md`)
+  `ux-agents/prototypes/<work-item>/` (apart from the work item's `spec.md`)
 - Import or copy anything from `ux-agents/sandbox/`
 - Hard-code colours, spacing or fonts
 - Invent markup when Buckholt has documented markup

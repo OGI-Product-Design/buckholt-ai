@@ -60,7 +60,7 @@ for screens.
    - what was assumed;
    - which states are covered;
    - anything that needs a designer's decision.
-6. Update `status.md`, then stop after **each** batch.
+6. Update your section of `spec.md` and its "At a glance" box, then stop after **each** batch.
 
 ## Produces
 

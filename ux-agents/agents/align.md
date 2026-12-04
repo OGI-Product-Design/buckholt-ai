@@ -34,7 +34,7 @@ Checks every frame on the named pages for:
 Then it writes `ux-agents/work-items/<work-item>/align-report.md`, using
 `ux-agents/templates/audit-report.md` (title "Align report"). Each issue has
 the frame name and its link, copied from Figma. Finally it updates
-`status.md` and stops.
+`spec.md` (its section and "At a glance") and stops.
 
 ## Produces
 
@@ -52,7 +52,7 @@ reviewing designers, the PM and an engineer. After it:
 
 - Fix anything
 - Change any Figma file or any repository file other than its report and
-  `status.md`
+  `spec.md`
 
 ## Done when
 

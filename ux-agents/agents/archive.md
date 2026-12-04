@@ -34,8 +34,8 @@ SharePoint, the weekly health check and tracking Figma use aren't built yet.
    work item folder, keeping the wording. Put a header at the top: the source
    (SharePoint link, if the designer gave one), the date it was brought in,
    and "Master copy: SharePoint".
-3. If a file already exists, replace it, and add one line to the bottom of
-   `status.md` saying what changed.
+3. If a file already exists, replace it, and add one line to the change history in
+   `spec.md` saying what changed.
 4. Check each one for personal data (names, emails, account numbers). If you
    find any, stop and ask; don't copy it.
 5. Leave the inbox files where they are.
@@ -44,7 +44,7 @@ SharePoint, the weekly health check and tracking Figma use aren't built yet.
 
 1. Add an entry to `decision-log.md`, from the template. Use only what the
    designer said. If people, the decision or the status are missing, ask.
-2. Update `status.md`.
+2. Update your section of `spec.md` and its "At a glance" box.
 
 ## Produces
 
