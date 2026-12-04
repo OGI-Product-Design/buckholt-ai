@@ -115,7 +115,7 @@
   </div></details>
 
   <details open><summary>Logo</summary><div class="grp">
-    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="gocompare">Go Compare logo</option><option value="custom">Uploaded logo</option></select></div>
+    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="gocompare">Go Compare logo</option><option value="nfu">NFU Mutual logo</option><option value="custom">Uploaded logo</option></select></div>
     <div class="ctl"><label>Upload SVG or PNG</label><input type="file" id="logoFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"><span class="note" id="logoName"></span></div>
     <div class="ctl"><label>Wordmark (blank for logo only)</label><input type="text" id="logoWord" style="padding:4px 6px;border:1px solid var(--line);border-radius:4px"></div>
     <div class="ctl"><label>Logo colour</label><select id="logoMode"><option value="original">Original colours</option><option value="white">White</option><option value="dark">Dark</option></select></div>
@@ -374,6 +374,45 @@
 }
 .btn-sm { --button-height: 2.25rem; }
 .app-bar .avatar { --avatar-background: #c5e47d; --avatar-label: #143c14; background-color: #c5e47d; color: #143c14; }`
+    },
+    /* Measured from nfumutual.co.uk (computed styles, 4 Dec 2026): yellow #ffcb05 call-to-action with charcoal
+       #2d2c2c bold label and square corners, charcoal text, light grey #f1f1f1 surfaces, white header. Body type is
+       the proprietary Archer (slab serif) and UI type Meta; neither is available, so Source Sans 3 stands in for
+       the UI. The logo is black with a yellow device. Not token-reachable: the yellow primary Button recolour,
+       Archer headings, photography. */
+    'NFU Mutual (nfumutual.co.uk)': { skin: 'buckholt', logoSrc: 'nfu', logoWord: 'Mobius', logoH: 40, primary: '#2d2c2c', secondary: '#575656', tertiary: '#ffcb05', quaternary: '#8a8a8a',
+      nh: 0, ns: 0, font: '"Source Sans 3", sans-serif', bw: 400, lh: 1.5, rad: 0, sh: 0.6, pg: 0.8,
+      raw: '--text-primary: #2d2c2c;\n--body-color: #2d2c2c;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #f1f1f1;',
+      extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
+   NFU Mutual's white bar in charcoal; the logo itself is added by the Logo setting. */
+.app-bar { --app-brand-blue: #2d2c2c; }
+
+/* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
+.blade, :root { --blade-header-background: #2d2c2c; }
+
+/* Overrides to rules in buckholt.css: .btn declares its radius, height and bottom border on itself, so a :root token
+   cannot reach them. Square, 1px border, bold labels, as measured on nfumutual.co.uk. */
+.btn {
+  --button-radius: 0;
+  --button-height: 2.75rem;
+  --button-border-bottom-width: 1px;
+  font-weight: 700;
+}
+.btn-sm { --button-height: 2.25rem; }
+/* Overrides to rules in buckholt.css: NFU Mutual's primary Button is yellow with a charcoal label. */
+.btn-primary {
+  --button-background: #ffcb05;
+  --button-border: #ffcb05;
+  --button-label: #2d2c2c;
+  --button-background-hover: #ffd84d;
+  --button-border-hover: #ffd84d;
+  --button-label-hover: #2d2c2c;
+  --button-background-active: #e6b800;
+  --button-border-active: #e6b800;
+  --button-label-active: #2d2c2c;
+}
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
+.app-bar .avatar { --avatar-background: #ffcb05; --avatar-label: #2d2c2c; background-color: #ffcb05; color: #2d2c2c; }`
     },
     /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
@@ -637,7 +676,8 @@
     aviva: { url: 'brand-assets/aviva-logo.svg', ratio: 226.772 / 40.64, name: 'Aviva logo' },
     somerset: { url: 'brand-assets/somerset-bridge-logo.svg', ratio: 85 / 43, name: 'Somerset Bridge logo' },
     adrianflux: { url: 'brand-assets/adrian-flux-logo.svg', ratio: 283.899 / 66.738, name: 'Adrian Flux logo' },
-    gocompare: { url: 'brand-assets/gocompare-logo.svg', ratio: 2642 / 770, name: 'Go Compare logo' } };
+    gocompare: { url: 'brand-assets/gocompare-logo.svg', ratio: 2642 / 770, name: 'Go Compare logo' },
+    nfu: { url: 'brand-assets/nfu-mutual-logo.svg', ratio: 220 / 104, name: 'NFU Mutual logo' } };
   function logoCss(s) {
     if (s.logoSrc === 'ogi') return '';
     var url, ratio;
