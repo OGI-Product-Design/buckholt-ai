@@ -903,7 +903,7 @@
      fa-solid icons (null leaves them as they are), duotone layers. */
   var FA_CLASSIC = 'Font Awesome 7 Pro';
   var FA_RELEASE = 'https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-plus.min.css?token=ca92816a31';
-  function iset(key, label, group, fam, w, sw, duo) { return { key: key, label: label, group: group, fam: fam, w: w, sw: sw, duo: !!duo }; }
+  function iset(key, label, group, fam, w, sw, duo, x) { var o = { key: key, label: label, group: group, fam: fam, w: w, sw: sw, duo: !!duo }; for (var k in (x || {})) o[k] = x[k]; return o; }
   var ICON_SETS = [
     iset('regular', 'Regular (Buckholt)', 'Line weight', FA_CLASSIC, 400, null),
     iset('thin', 'Thin', 'Line weight', FA_CLASSIC, 100, null),
@@ -919,6 +919,12 @@
     iset('duo-solid', 'Duotone solid', 'Duotone (two-colour)', 'Font Awesome 7 Duotone', 900, 900, true),
     iset('sduo-light', 'Sharp duotone light', 'Duotone (two-colour)', 'Font Awesome 7 Sharp Duotone', 300, 900, true),
     iset('sduo-solid', 'Sharp duotone solid', 'Duotone (two-colour)', 'Font Awesome 7 Sharp Duotone', 900, 900, true),
+    iset('brand-a', 'Brand duotone: primary + tertiary', 'Full colour (brand tokens)', 'Font Awesome 7 Duotone', 400, 900, true, { c1: 'primary', c2: 'tertiary', op: 1 }),
+    iset('brand-b', 'Brand duotone: secondary + quaternary', 'Full colour (brand tokens)', 'Font Awesome 7 Duotone', 900, 900, true, { c1: 'secondary', c2: 'quaternary', op: 1 }),
+    iset('brand-c', 'Sharp brand duotone: primary + secondary', 'Full colour (brand tokens)', 'Font Awesome 7 Sharp Duotone', 400, 900, true, { c1: 'primary', c2: 'secondary', op: 0.85 }),
+    iset('roles', 'Colour by role', 'Full colour (brand tokens)', 'Font Awesome 7 Duotone', 400, 900, true, { roles: true, op: 0.4 }),
+    iset('flat-color-icons', 'Flat Color Icons (Icons8)', 'Full colour artwork (fixed colours)', FA_CLASSIC, 400, null, false, { img: 'flat-color-icons', lic: 'MIT, Icons8' }),
+    iset('fluent-emoji-flat', 'Fluent Emoji Flat (Microsoft)', 'Full colour artwork (fixed colours)', FA_CLASSIC, 400, null, false, { img: 'fluent-emoji-flat', lic: 'MIT, Microsoft' }),
     iset('thumbprint', 'Thumbprint', 'Expressive', 'Font Awesome 7 Thumbprint', 300, 300, true),
     iset('vellum', 'Vellum', 'Expressive', 'Font Awesome 7 Vellum', 900, 900, true),
     iset('slab', 'Slab', 'Expressive', 'Font Awesome 7 Slab', 400, 400),
@@ -935,35 +941,66 @@
   ];
   function iconSet(key) { return ICON_SETS.filter(function (x) { return x.key === key; })[0] || ICON_SETS[0]; }
   /* the kit already carries classic Solid, Regular and Light */
-  function needsRelease(set) { return !(set.fam === FA_CLASSIC && set.w !== 100); }
+  function needsRelease(set) { return !set.img && !(set.fam === FA_CLASSIC && set.w !== 100); }
   /* Brand colours as Buckholt tokens, so they follow the active preset and the Mobius skin */
   var ICON_TOKEN = { primary: 'var(--action-01)', secondary: 'var(--expressive-secondary-deep)', tertiary: 'var(--expressive-tertiary-deep)', quaternary: 'var(--expressive-quaternary-deep)', text: 'currentColor' };
+var IMG_NAMES = {"flat-color-icons":["arrow-down-to-bracket","arrow-left","arrow-right","arrow-right-from-bracket","arrow-rotate-right","arrow-up-from-bracket","arrow-up-right-from-square","arrows-rotate","ban","bars","bars-filter","box-archive","box-open","briefcase","calculator","calendar-day","calendar-plus","car","car-bolt","car-burst","check","chevron-down","chevron-left","chevron-right","chevron-up","circle-check","circle-exclamation","circle-info","circle-question","clock","clock-rotate-left","credit-card","envelope","eye","file","file-doc","file-export","file-import","file-jpg","file-lines","file-pdf","file-png","file-zip","gear","grid","grid-2","hand-heart","handshake","house","key","link","list","lock-keyhole","magnifying-glass","message-sms","minus","phone","plus","print","rocket","rocket-launch","share","shield","shield-check","sort","sparkles","sterling-sign","trash-can","triangle-exclamation","universal-access","user","user-group","users","wave-pulse","wrench"],"fluent-emoji-flat":["arrow-left","arrow-right","arrow-rotate-right","arrows-rotate","ban","bell","box-archive","box-open","briefcase","calculator","calendar-day","calendar-plus","car","car-bolt","car-burst","check","chevron-down","chevron-left","chevron-right","chevron-up","circle-check","circle-exclamation","circle-info","circle-question","circle-xmark","clock","clock-rotate-left","copy","credit-card","envelope","eye","file","file-doc","file-jpg","file-lines","file-pdf","file-png","file-zip","files","flag","floppy-disk","gear","ghost","hand-heart","handshake","house","key","link","list","location-dot","lock-keyhole","magnifying-glass","message-sms","minus","note-sticky","paperclip","paw","pen","pencil","phone","plus","print","rocket","rocket-launch","shield","shield-check","sparkles","sterling-sign","trash-can","triangle-exclamation","user","user-group","user-plus","users","wrench","xmark"]};
+  /* Colour by role: which Buckholt token colours each icon. Navigation is primary, everyday actions and people are secondary,
+     documents tertiary, objects and places quaternary, and status uses the semantic colours. Icons not listed keep the text colour. */
+  var ROLES = {
+    primary: 'arrow-left arrow-right arrow-left-from-line arrow-right-from-line arrow-right-to-bracket arrow-right-from-bracket arrow-up-right-from-square caret-down caret-left caret-right caret-up chevron-down chevron-left chevron-right chevron-up house bars ellipsis ellipsis-vertical grip-dots grip-dots-vertical swap-arrows sort sort-up sort-down grid-2 grid sidebar circle-info circle-question'.split(' '),
+    secondary: 'plus minus pencil pen copy floppy-disk share magnifying-glass bars-filter arrows-rotate arrow-rotate-right input-text gear wrench print list xmark users user user-group user-plus handshake hand-heart universal-access'.split(' '),
+    tertiary: 'box-archive box-open file file-lines file-doc file-jpg file-pdf file-png file-zip files file-export file-import arrow-down-to-bracket arrow-up-from-bracket note-sticky paperclip'.split(' '),
+    quaternary: 'calendar-day calendar-plus clock clock-rotate-left location-dot car car-bolt car-burst key paw briefcase credit-card sterling-sign calculator envelope phone message-sms bell lock-keyhole shield shield-plus rocket rocket-launch flag eye eye-slash ghost sparkles wave-pulse'.split(' '),
+    success: 'check circle-check shield-check'.split(' '),
+    warning: ['triangle-exclamation'],
+    danger: 'circle-exclamation circle-xmark shield-xmark ban trash-can'.split(' ')
+  };
+  var ROLE_TOKEN = { success: 'var(--feedback-message-success)', warning: 'var(--feedback-message-warning)', danger: 'var(--action-danger-01)' };
+  var ROLE_HEX = { success: '#0f7b3f', warning: '#b35400' };
   var FILLED = '.btn-primary, .btn-danger, .app-bar, .alert, .toast, .tag, [class*="expressive"], [class*="status"], [class*="danger"], [class*="error"], [class*="warning"], [class*="success"]';
-  /* scope prefixes every selector; accent is the duotone second-layer colour; filled adds the filled-button exceptions */
-  function iconRules(set, scope, accent, op, filled) {
+  /* o.col(key) gives the CSS colour for a brand key (tokens in the prototype, hex in the gallery); o.accent is the duotone second-layer key;
+     o.filled adds the filled-button exceptions; scope prefixes every selector */
+  function iconRules(set, scope, o) {
+    var line = scope + '.fa-regular', solid = scope + '.fa-solid', out = [];
+    if (set.img) {                                    /* fixed-colour artwork replaces the glyph; unmapped icons stay Font Awesome */
+      var names = IMG_NAMES[set.img] || [], list = names.map(function (n) { return '.fa-' + n; }).join(', ');
+      var ex = o.filled ? ':not(:is(.btn-primary, .btn-danger, .app-bar) *)' : '';   /* fixed colours would vanish on a filled button or the app bar, so those keep the glyph */
+      out.push(scope + ':is(.fa-regular, .fa-solid)' + ex + ':is(' + list + ')::before { content: ""; display: block; width: 1em; height: 1em; margin: 0 auto; background: var(--lab-icon-img) center / contain no-repeat; }');
+      names.forEach(function (n) { out.push(scope + '.fa-' + n + ' { --lab-icon-img: url("brand-assets/icons/' + set.img + '/' + n + '.svg"); }'); });
+      return out.join('\n');
+    }
     var F = '"' + set.fam + '"' + (set.fam === FA_CLASSIC ? '' : ', "' + FA_CLASSIC + '"');
-    var line = scope + '.fa-regular', solid = scope + '.fa-solid', both = set.sw == null ? [line] : [line, solid], out = [];
+    var both = set.sw == null ? [line] : [line, solid], op = set.op != null ? set.op : o.op;
     out.push(line + ' { --fa-family: ' + F + '; --fa-style: ' + set.w + '; }');
     if (set.sw != null) out.push(solid + ' { --fa-family: ' + F + '; --fa-style: ' + set.sw + '; }');
     if (set.duo) {
       var sel = both.join(', '), bef = both.map(function (x) { return x + '::before'; }).join(', '), aft = both.map(function (x) { return x + '::after'; }).join(', ');
+      var second = set.c2 ? o.col(set.c2) : o.col(o.accent);
       /* Font Awesome stacks the two layers with position: absolute on ::before, which needs the icon to be positioned.
          Overlaying them in a one-cell grid does the same without touching the icon's own positioning. */
-      out.push(sel + ' { --fa-display: inline-grid; justify-items: center; letter-spacing: normal; --fa-secondary-color: ' + accent + '; --fa-secondary-opacity: ' + op + '; }');
+      out.push(sel + ' { --fa-display: inline-grid; justify-items: center; letter-spacing: normal;' + (set.c1 ? ' --fa-primary-color: ' + o.col(set.c1) + ';' : '') + ' --fa-secondary-color: ' + second + '; --fa-secondary-opacity: ' + op + '; }');
       out.push(bef + ', ' + aft + ' { grid-area: 1 / 1; }');
       out.push(bef + ' { color: var(--fa-primary-color, currentColor); opacity: var(--fa-primary-opacity, 1); }');
       out.push(aft + ' { content: var(--fa) / ""; font-feature-settings: "ss01"; color: var(--fa-secondary-color, currentColor); opacity: var(--fa-secondary-opacity, .4); }');
-      if (filled) out.push(scope + ':is(' + FILLED + ') :is(.fa-regular, .fa-solid) { --fa-secondary-color: currentColor; }');
+      if (set.roles) Object.keys(ROLES).forEach(function (r) {
+        var c = o.col(ROLE_TOKEN[r] ? r : r);
+        out.push(scope + ':is(.fa-regular, .fa-solid):is(' + ROLES[r].map(function (n) { return '.fa-' + n; }).join(', ') + ') { --fa-primary-color: ' + c + '; --fa-secondary-color: ' + c + '; }');
+      });
+      if (o.filled) out.push(scope + ':is(' + FILLED + ') :is(.fa-regular, .fa-solid) { --fa-primary-color: currentColor; --fa-secondary-color: currentColor; }');
     }
     return out.join('\n');
   }
+  function colTokens(key) { return ROLE_TOKEN[key] || ICON_TOKEN[key] || ICON_TOKEN.primary; }
   function iconCss(s) {
     var set = iconSet(s.icons), out = [], tint = s.iconTint && s.iconTint !== 'none' ? ICON_TOKEN[s.iconTint] : '';
     if (set.key !== 'regular') {
-      out.push('/* Icon set: ' + set.label + '. Overrides the --fa-family and --fa-style that Font Awesome sets on .fa-regular and .fa-solid in the kit stylesheet (kit.fontawesome.com/ca92816a31.css).'
+      if (set.img) out.push('/* Icon set: ' + set.label + ' (' + set.lic + '). Fixed-colour SVG artwork drawn in place of the Font Awesome glyph by ::before; brand colours do not apply. Files are in prototypes/Mobius-navigation-theming/brand-assets/icons/' + set.img + '/ and the url()s below are relative to that folder. Icons with no match, and icons inside filled buttons or the app bar, keep their Font Awesome glyph. */');
+      else out.push('/* Icon set: ' + set.label + '. Overrides the --fa-family and --fa-style that Font Awesome sets on .fa-regular and .fa-solid in the kit stylesheet (kit.fontawesome.com/ca92816a31.css).'
+        + (set.roles ? ' Each icon is coloured by role with Buckholt tokens (navigation primary, actions and people secondary, documents tertiary, objects quaternary, status semantic).' : '') + (set.c2 ? ' Both layers use brand tokens.' : '')
         + (set.sw == null ? ' The fa-solid icons are left solid.' : '') + (set.duo ? ' The second layer is Font Awesome\'s own duotone ::after rule, restated here because it is keyed to classes the markup does not carry.' : '')
         + (needsRelease(set) ? ' The font files come from Font Awesome\'s release stylesheet, loaded with @import (top of the downloaded CSS); the kit itself ships only Solid, Regular and Light. */' : ' */'));
-      out.push(iconRules(set, ':root ', ICON_TOKEN[s.iconAccent] || ICON_TOKEN.primary, s.iconOp, true));
+      out.push(iconRules(set, ':root ', { col: colTokens, accent: s.iconAccent, op: s.iconOp, filled: true }));
     }
     if (tint) {
       out.push('/* Icon colour: tints icons that sit on the page. Icons inside filled buttons, the app bar, alerts, toasts, tags and status or expressive colours keep their own colour. */');
@@ -1036,8 +1073,11 @@
     $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw; $('extra').value = S.extra; $('logoSrc').value = S.logoSrc; $('logoWord').value = S.logoWord; $('logoMode').value = S.logoMode; $('logoName').textContent = S.logoSrc === 'custom' ? (S.logoName || 'No file chosen') : '';
     var is = iconSet(S.icons);
     $('iconSet').value = S.icons; $('iconAccent').value = S.iconAccent; $('iconTint').value = S.iconTint;
-    $('iconAccent').disabled = $('iconOp').disabled = !is.duo;
-    $('iconNote').textContent = is.key === 'regular' ? 'Buckholt documents the Regular style for most icons and Solid for a few deliberate ones.'
+    $('iconAccent').disabled = $('iconOp').disabled = !is.duo || !!is.c2 || !!is.roles;
+    $('iconNote').textContent = is.img ? 'Fixed-colour artwork (' + is.lic + '): brand colours do not apply. ' + (IMG_NAMES[is.img] || []).length + ' of the 111 catalogue icons have a match; the rest stay Font Awesome.'
+      : is.roles ? 'Each icon is coloured by what it means, using the brand tokens and the semantic colours.'
+      : is.c2 ? 'Both layers use brand colours, so the set follows the preset.'
+      : is.key === 'regular' ? 'Buckholt documents the Regular style for most icons and Solid for a few deliberate ones.'
       : (is.duo ? 'Two-colour icons: the text colour plus the accent above. ' : '') + (is.sw == null ? 'The solid icons stay solid. ' : '') + (needsRelease(is) ? 'Font files load from the Font Awesome release stylesheet.' : '');
     var fi = FONTS.findIndex(function (f) { return f[0] === S.font; }); $('font').value = fi < 0 ? 0 : fi;
     var p = ramp(S.primary), n = neutrals(S.nh, S.ns);
@@ -1139,15 +1179,15 @@
   var CMP_LINE = ['magnifying-glass', 'user-plus', 'chevron-right', 'bars', 'xmark', 'circle-info', 'gear', 'trash-can', 'calendar-day', 'house', 'envelope', 'bell'];
   var CMP_SOLID = ['circle-check', 'triangle-exclamation'];
   var cmpReady = false;
-  function cmpHex(key) { return key === 'text' ? 'currentColor' : S[key] || S.primary; }
+  function cmpHex(key) { return key === 'text' ? 'currentColor' : ROLE_HEX[key] || (key === 'danger' ? S.danger : S[key]) || S.primary; }
   function cmpBuild() {
     var body = $('icbody'), html = '', cur = '', css = '';
     ICON_SETS.forEach(function (x) {
       if (x.group !== cur) { cur = x.group; html += '<div class="icgrp">' + cur + '</div>'; }
-      html += '<button type="button" class="icrow" data-set="' + x.key + '" aria-pressed="' + (x.key === S.icons) + '"><span class="icn">' + x.label + '<small>' + (x.duo ? 'two-colour' : x.sw == null ? 'line, solid kept' : 'all icons') + '</small></span><span class="icg">'
+      html += '<button type="button" class="icrow" data-set="' + x.key + '" aria-pressed="' + (x.key === S.icons) + '"><span class="icn">' + x.label + '<small>' + (x.img ? 'fixed-colour artwork' : x.roles ? 'colour by meaning' : x.c2 ? 'two brand colours' : x.duo ? 'two-colour' : x.sw == null ? 'line, solid kept' : 'all icons') + '</small></span><span class="icg">'
         + CMP_LINE.map(function (n) { return '<i class="fa-regular fa-' + n + '" aria-hidden="true"></i>'; }).join('')
         + CMP_SOLID.map(function (n) { return '<i class="fa-solid fa-' + n + '" aria-hidden="true"></i>'; }).join('') + '</span></button>';
-      css += iconRules(x, '.icrow[data-set="' + x.key + '"] ', cmpHex(S.iconAccent), S.iconOp, false) + '\n';
+      css += iconRules(x, '.icrow[data-set="' + x.key + '"] ', { col: cmpHex, accent: S.iconAccent, op: S.iconOp, filled: false }) + '\n';
     });
     body.innerHTML = '<style id="icstyle">' + css + '</style>' + html;
     $('icmeta').textContent = 'Click a set to apply it to the prototype. Every icon shown is in the Buckholt catalogue; the last two in each row are Buckholt\'s deliberate solid icons.';
