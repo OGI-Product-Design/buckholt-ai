@@ -19,10 +19,19 @@
   :root { --bg:#f3f4f6; --panel:#fff; --line:#d9dce1; --ink:#1c2430; --mute:#5b6675; --acc:#2b59d6; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: 340px 1fr; }
-  aside { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; height: 100vh; }
-  aside header { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  aside h1 { font-size: 15px; margin: 0 0 8px; }
+  body { font: 13px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); display: block; }
+  aside { position: fixed; left: 16px; top: 80px; width: 340px; max-height: calc(100vh - 120px); z-index: 50; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 36px rgba(20,24,30,.28); overflow-y: auto; }
+  aside header { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 0 14px 12px; border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; }
+  .titlebar { display: flex; align-items: center; gap: 8px; padding: 10px 0 8px; cursor: grab; user-select: none; touch-action: none; }
+  .titlebar.dragging { cursor: grabbing; }
+  .titlebar::before { content: "⠿"; color: var(--mute); font-size: 16px; line-height: 1; }
+  aside h1 { font-size: 15px; margin: 0; flex: 1; }
+  .titlebar button { flex: none; width: 28px; height: 26px; padding: 0; line-height: 1; font-size: 16px; }
+  aside.min { display: none; }
+  .dock { display: none; align-items: center; gap: 6px; padding-left: 10px; margin-left: 4px; border-left: 1px solid var(--line); }
+  .dock.on { display: flex; }
+  .dock select { width: 210px; max-width: 42vw; }
+  .dock button { width: 28px; padding: 5px 0; }
   .row { display: flex; gap: 6px; align-items: center; }
   .row > * { flex: 1; }
   button, select, input, textarea { font: inherit; }
@@ -45,7 +54,7 @@
   .swatches { display: flex; gap: 2px; }
   .swatches i { flex: 1; height: 14px; border-radius: 2px; }
   main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
-  .bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--line); }
   .bar .sp { flex: 1; }
   .bar select { width: auto; }
   .stage { flex: 1; display: flex; justify-content: center; background: #d7dae0; overflow: auto; }
@@ -69,9 +78,11 @@
 <body>
 <aside>
   <header>
-    <h1>Brand lab</h1>
-    <div class="ctl" style="margin-bottom:8px"><select id="preset" aria-label="Preset"></select></div>
-    <div class="row"><button id="reset">Reset</button><button id="view">View CSS</button><button id="dl">Download</button></div>
+    <div class="titlebar" id="drag"><h1>Brand lab</h1><button id="min" type="button" aria-label="Minimise Brand lab" aria-expanded="true" title="Minimise">&minus;</button></div>
+    <div class="hdrbody">
+      <div class="ctl" id="presetslot" style="margin-bottom:8px"><select id="preset" aria-label="Preset"></select></div>
+      <div class="row"><button id="reset">Reset</button><button id="view">View CSS</button><button id="dl">Download</button></div>
+    </div>
   </header>
 
   <details open><summary>Colour: brand</summary><div class="grp">
@@ -130,13 +141,14 @@
 </aside>
 
 <main>
+  <div class="stage"><iframe id="f" src="index.html" title="Mobius prototype"></iframe></div>
   <div class="bar">
     <strong>Mobius prototype</strong>
     <span class="sp"></span>
     <label>Width <select id="width"><option value="100%">Fill</option><option value="1440px">1440</option><option value="1024px">1024</option><option value="768px">768</option><option value="390px">390</option></select></label>
     <button id="hl" title="Count how many elements change colour with your tokens, and how many do not">Measure token reach</button>
+    <div class="dock" id="dock"><strong>Brand lab</strong><span id="dockslot"></span><button id="dockx" type="button" aria-label="Restore Brand lab" title="Restore Brand lab">+</button></div>
   </div>
-  <div class="stage"><iframe id="f" src="index.html" title="Mobius prototype"></iframe></div>
 </main>
 
 <dialog id="cssdlg">
@@ -885,6 +897,37 @@
   Object.keys(RANGES).forEach(function (r) { $(r).addEventListener('input', function () { set(r, +this.value); }); });
   $('pill').addEventListener('change', function () { set('pill', this.checked); });
   $('font').addEventListener('change', function () { set('font', FONTS[this.value][0]); });
+  /* ---------- floating panel: drag by the title bar, minimise ---------- */
+  (function () {
+    var panel = document.querySelector('aside'), bar = $('drag'), minBtn = $('min'), dx = 0, dy = 0, on = false;
+    function clamp() {
+      var r = panel.getBoundingClientRect();
+      panel.style.left = Math.max(0, Math.min(window.innerWidth - r.width, r.left)) + 'px';
+      panel.style.top = Math.max(0, Math.min(window.innerHeight - 90, r.top)) + 'px';
+    }
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      var r = panel.getBoundingClientRect(); dx = e.clientX - r.left; dy = e.clientY - r.top; on = true;
+      bar.setPointerCapture(e.pointerId); bar.classList.add('dragging');
+    });
+    bar.addEventListener('pointermove', function (e) {
+      if (!on) return;
+      panel.style.left = (e.clientX - dx) + 'px'; panel.style.top = (e.clientY - dy) + 'px'; clamp();
+    });
+    function end(e) { if (!on) return; on = false; bar.classList.remove('dragging'); try { bar.releasePointerCapture(e.pointerId); } catch (x) {} }
+    bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+    var dock = $('dock'), dockx = $('dockx'), sel = $('preset');
+    function setMin(m) {
+      panel.classList.toggle('min', m); dock.classList.toggle('on', m);
+      (m ? $('dockslot') : $('presetslot')).appendChild(sel);
+      minBtn.setAttribute('aria-expanded', m ? 'false' : 'true');
+      if (m) dockx.focus(); else { clamp(); minBtn.focus(); }
+    }
+    minBtn.addEventListener('click', function () { setMin(true); });
+    dockx.addEventListener('click', function () { setMin(false); });
+    window.addEventListener('resize', clamp);
+  })();
+
   $('logoSrc').addEventListener('change', function () { set('logoSrc', this.value); });
   $('logoWord').addEventListener('input', function () { S.logoWord = this.value; apply(); });
   $('logoMode').addEventListener('change', function () { set('logoMode', this.value); });
