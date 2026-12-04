@@ -238,7 +238,7 @@
     primary: '#1748d0', secondary: '#5731d6', tertiary: '#db1256', quaternary: '#0e80a4', danger: '#d7050c',
     nh: 0, ns: 0, font: '', root: 16, ts: 1, bw: 300, lh: 1.5,
     rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: '', extra: '', logoSrc: 'ogi', logoData: '', logoName: '', logoRatio: 1, logoWord: 'Mobius', logoMode: 'original', logoH: 40,
-    icons: 'regular', iconAccent: 'primary', iconOp: 0.4, iconTint: 'none'
+    icons: 'regular', iconAccent: 'primary', iconOp: 0.4, iconTint: 'none', iconUser: false
   };
 
   var FONTS = [
@@ -263,11 +263,11 @@
   var PRESETS = {
     'Buckholt (default)': { skin: 'buckholt' },
     'Mobius web ui': { skin: 'mobius' },
-    'Ink and ember': { skin: 'buckholt', primary: '#d4501e', secondary: '#7a3b1d', tertiary: '#b8860b', quaternary: '#2b6f77', nh: 30, ns: 6, font: '"DM Sans", sans-serif', rad: 0.5, bw: 400 },
-    'Forest and saffron': { skin: 'buckholt', primary: '#1f6b4a', secondary: '#c98a00', tertiary: '#b04a2f', quaternary: '#2a6f8f', nh: 120, ns: 5, font: '"Nunito", sans-serif', rad: 1.4, pill: true, bw: 400 },
-    'Sharp corporate': { skin: 'buckholt', primary: '#0b3d91', secondary: '#555f6e', tertiary: '#a3262a', quaternary: '#0b7a75', nh: 215, ns: 8, font: '"IBM Plex Sans", sans-serif', rad: 0, bd: 1, sh: 0.4, sp: 0.9, bw: 400 },
-    'Editorial serif': { skin: 'buckholt', primary: '#8c2f39', secondary: '#4a4e69', tertiary: '#9a6a00', quaternary: '#35675f', nh: 35, ns: 9, font: '"Lora", serif', rad: 0.25, ts: 1.03, lh: 1.6, bw: 400 },
-    'Soft and playful': { skin: 'buckholt', primary: '#7b3fe4', secondary: '#ff6b9a', tertiary: '#ffb020', quaternary: '#18b7a0', nh: 270, ns: 7, font: '"Poppins", sans-serif', rad: 2, pill: true, sh: 1.6, sp: 1.1, bw: 400 },
+    'Ink and ember': { skin: 'buckholt', icons: 'duo-regular', iconAccent: 'primary', primary: '#d4501e', secondary: '#7a3b1d', tertiary: '#b8860b', quaternary: '#2b6f77', nh: 30, ns: 6, font: '"DM Sans", sans-serif', rad: 0.5, bw: 400 },
+    'Forest and saffron': { skin: 'buckholt', icons: 'duo-light', iconAccent: 'secondary', primary: '#1f6b4a', secondary: '#c98a00', tertiary: '#b04a2f', quaternary: '#2a6f8f', nh: 120, ns: 5, font: '"Nunito", sans-serif', rad: 1.4, pill: true, bw: 400 },
+    'Sharp corporate': { skin: 'buckholt', icons: 'sharp-regular', primary: '#0b3d91', secondary: '#555f6e', tertiary: '#a3262a', quaternary: '#0b7a75', nh: 215, ns: 8, font: '"IBM Plex Sans", sans-serif', rad: 0, bd: 1, sh: 0.4, sp: 0.9, bw: 400 },
+    'Editorial serif': { skin: 'buckholt', icons: 'light', primary: '#8c2f39', secondary: '#4a4e69', tertiary: '#9a6a00', quaternary: '#35675f', nh: 35, ns: 9, font: '"Lora", serif', rad: 0.25, ts: 1.03, lh: 1.6, bw: 400 },
+    'Soft and playful': { skin: 'buckholt', icons: 'jelly', primary: '#7b3fe4', secondary: '#ff6b9a', tertiary: '#ffb020', quaternary: '#18b7a0', nh: 270, ns: 7, font: '"Poppins", sans-serif', rad: 2, pill: true, sh: 1.6, sp: 1.1, bw: 400 },
     /* Measured from aviva.co.uk (computed styles, 4 Dec 2026): Source Sans Pro body (here Source Sans 3), headings in
        the proprietary AvivaCurve (not available), yellow #ffd900 pill buttons (160px radius) with navy #191d64 labels,
        links #1034bf, text #191919, white header. Not token-reachable: the pill-shaped primary Button recolour,
@@ -404,7 +404,7 @@
        is the proprietary Gellix and headings GT Ultra in capitals; neither is available, so DM Sans stands in.
        Logo is the site's current 20th-anniversary SVG (animated confetti). Not token-reachable: the capitalised
        GT Ultra headings, the logo, photography. */
-    'Go Compare (gocompare.com)': { skin: 'buckholt', logoSrc: 'gocompare', logoWord: 'Mobius', logoH: 28, primary: '#143c14', secondary: '#c5e47d', tertiary: '#ffef94', quaternary: '#6b7a62',
+    'Go Compare (gocompare.com)': { skin: 'buckholt', icons: 'solid', logoSrc: 'gocompare', logoWord: 'Mobius', logoH: 28, primary: '#143c14', secondary: '#c5e47d', tertiary: '#ffef94', quaternary: '#6b7a62',
       nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.75, sh: 1, pg: 0.8,
       raw: '--text-primary: #143c14;\n--body-color: #143c14;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #fff7ee;\n--body-background: #fff7ee;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
@@ -480,7 +480,7 @@
        bar, side panel header and Buttons go dark here; the page body stays light, because Buckholt's surfaces are
        light and a full dark theme is beyond tokens. Links use a darker green #00785a so they stay readable on white.
        The logo is the site's inline SVG, saved with its green fill. */
-    'AutoRek (autorek.com)': { skin: 'buckholt', logoSrc: 'autorek', logoWord: 'Mobius', logoH: 24, primary: '#00785a', secondary: '#002528', tertiary: '#28b4ff', quaternary: '#641eb4', danger: '#f25757',
+    'AutoRek (autorek.com)': { skin: 'buckholt', icons: 'sharp-light', logoSrc: 'autorek', logoWord: 'Mobius', logoH: 24, primary: '#00785a', secondary: '#002528', tertiary: '#28b4ff', quaternary: '#641eb4', danger: '#f25757',
       nh: 185, ns: 4, font: '"Inter", sans-serif', bw: 400, lh: 1.5, rad: 0.125, sh: 0.6, pg: 0.8,
       raw: '--font-weight-sb: 500;\n--font-weight-bd: 600;\n--body-background: #edf2f2;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
@@ -551,7 +551,7 @@
        font, but one family only here, so Roboto throughout). The crest is a 350px PNG from the club's image
        service, saved with its transparent background. Not token-reachable: the capitalised Medula One headings,
        the crest, photography. */
-    'Aston Villa (avfc.co.uk)': { skin: 'buckholt', logoSrc: 'avfc', logoWord: 'Mobius', logoH: 44, primary: '#480024', secondary: '#94bee5', tertiary: '#8a0045', quaternary: '#346e4a',
+    'Aston Villa (avfc.co.uk)': { skin: 'buckholt', icons: 'sharp-regular', logoSrc: 'avfc', logoWord: 'Mobius', logoH: 44, primary: '#480024', secondary: '#94bee5', tertiary: '#8a0045', quaternary: '#346e4a',
       nh: 330, ns: 2, font: '"Roboto", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
       raw: '--font-weight-sb: 500;\n--font-weight-bd: 700;\n--ui-background-03: #fafafa;\n--body-background: #fafafa;',
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
@@ -607,7 +607,7 @@
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
        hairline #e6e6e6, square buttons, 3-6px small corners. Not token-reachable:
        the 15px chamfered corner on buttons, the crest, the line icon set, photography. */
-    'Canaries (canaries.co.uk)': { skin: 'buckholt', logoSrc: 'canaries', logoWord: 'Mobius', logoH: 40, primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
+    'Canaries (canaries.co.uk)': { skin: 'buckholt', icons: 'sharp-regular', logoSrc: 'canaries', logoWord: 'Mobius', logoH: 40, primary: '#038c40', secondary: '#003e14', tertiary: '#fff200', quaternary: '#757575',
       nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.35, sh: 1, pg: 0.6,
       extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
    blue and black) and to Button variables declared in buckholt.css. Canaries' green bar, white type and icons. */
@@ -688,7 +688,7 @@
 /* Overrides to rules in buckholt.css: the input radius is hard-coded (0.5rem) on .form-control and .form-select with no token, so it can only be changed with a rule. */
 .form-control, .form-select, .dropdown-toggle, .form-search { border-radius: 0.1875rem; }`,
       raw: '--text-primary: #2c2c2c;\n--body-color: #2c2c2c;\n--text-secondary: #2c2c2c;\n--text-tertiary: #757575;\n--ui-border-02: #e6e6e6;\n--border-color: #e6e6e6;\n--ui-background-02: #ffffff;\n--ui-background-03: #f5f5f5;\n--body-background: #ffffff;\n--button-radius: 0;\n--font-weight-sb: 500;\n--font-weight-bd: 500;\n--typescale-04: 1.2rem;\n--typescale-05: 1.44rem;\n--typescale-06: 1.728rem;\n--typescale-07: 2.074rem;\n--typescale-08: 2.488rem;\n--typescale-09: 2.986rem;\n--typescale-10: 3.583rem;' },
-    'Dense utility': { skin: 'buckholt', primary: '#2b59d6', nh: 210, ns: 4, font: '"Inter", sans-serif', root: 14, rad: 0.5, sp: 0.75, pg: 0.6, bw: 400, lh: 1.35 }
+    'Dense utility': { skin: 'buckholt', icons: 'utility', primary: '#2b59d6', nh: 210, ns: 4, font: '"Inter", sans-serif', root: 14, rad: 0.5, sp: 0.75, pg: 0.6, bw: 400, lh: 1.35 }
   };
 
   /* ---------- token generation ---------- */
@@ -1062,7 +1062,7 @@
     } catch (e) { console.error('Cannot reach the frame. Serve this folder over http (not file://).', e); }
     try { localStorage.setItem('brand-lab', JSON.stringify(S)); } catch (e) {}
   }
-  function set(k, v) { S[k] = v; sync(); apply(); }
+  function set(k, v) { S[k] = v; if (/^icon/.test(k) && k !== 'iconUser') S.iconUser = true; sync(); apply(); }
 
   COLOURS.forEach(function (c) {
     $(c).addEventListener('input', function () { set(c, this.value); });
@@ -1126,7 +1126,8 @@
   $('extra').addEventListener('input', function () { S.extra = this.value; apply(); });
   $('raw').addEventListener('input', function () { S.raw = this.value; apply(); });
   $('preset').addEventListener('change', function () {
-    var keep = { icons: S.icons, iconAccent: S.iconAccent, iconOp: S.iconOp, iconTint: S.iconTint };   /* icon choices survive a preset change */
+    /* a preset brings its own icon set, unless you have chosen one yourself: that choice survives preset changes (Reset clears it) */
+    var keep = S.iconUser ? { icons: S.icons, iconAccent: S.iconAccent, iconOp: S.iconOp, iconTint: S.iconTint, iconUser: true } : {};
     S = Object.assign({}, DEFAULTS, PRESETS[this.value], { preset: this.value }, keep); sync(); apply();
   });
   $('iconSet').addEventListener('change', function () { set('icons', this.value); });
