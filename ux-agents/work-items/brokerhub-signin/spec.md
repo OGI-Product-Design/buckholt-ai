@@ -80,9 +80,14 @@ Six greybox directions, with no design system. Open
 | 5 | Your firm lets you back in | The firm's administrator approves access. No inbox needed. |
 | 6 | Help appears only when needed | A calm sign-in screen; help shows up after a failed attempt. |
 
-**Clickable prototypes (Sketch):** direction 3 with Critic's fixes,
-`ux-agents/sandbox/brokerhub-signin/prototype-3-helper.html`. Type, choose,
-see errors, and switch scenarios. No design system.
+**Clickable prototypes (Sketch).** No design system: type, choose, see
+errors and switch scenarios.
+
+| Prototype | File | Zip | Canvas |
+|---|---|---|---|
+| Direction 3, with Critic's fixes | `ux-agents/sandbox/brokerhub-signin/prototype-3-helper.html` | `prototype-3-helper.zip` | [Open in Cursor](https://cursor.com/canvas/store-91e4bcb1-eaae-4ed3-9dc0-6bf8be25da11/1c103310-9da6-433f-9619-45d0bbb5b108) |
+
+Not posted to Azure DevOps: BrokerHub's feature card is synthetic and isn't in ADO.
 
 ## 4. Critique (Critic)
 

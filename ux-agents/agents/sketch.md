@@ -45,17 +45,31 @@ Like Range, it does **not** read `product-pack.md`, Buckholt or any prototype.
    Label anything simulated, and mark wording that's still to research.
 6. Keep it usable: labelled fields, a visible focus outline, and errors that
    say what to do.
-7. Add a link to it from `ux-agents/sandbox/<work-item>/index.html`, and one
-   line to section 3 of `spec.md` and its change history, then stop.
-
-If the designer asks for it as a **Cursor canvas** too, so it opens beside
-the chat, make one as well and give them the link. The HTML file stays the
-master copy.
+7. Make the same prototype as a **Cursor canvas**, so it opens beside the
+   chat and has a link people can open. The HTML file in the repository is
+   the master copy; if the two ever differ, the HTML file wins.
+8. Zip the HTML file to
+   `ux-agents/sandbox/<work-item>/prototype-<n>-<short-name>.zip`, for anyone
+   who wants to download it.
+9. Add a link to the HTML file from `ux-agents/sandbox/<work-item>/index.html`.
+   In section 3 of `spec.md`, add one line with the file, the zip and the
+   canvas link, and add a line to the change history.
+10. **Azure DevOps (ask first).** If `feature-card.md` links to an Azure
+    DevOps epic, feature or story, show the designer exactly what you would
+    add: a hyperlink to the canvas, and a one-line comment saying what the
+    prototype shows and that it's an exploration, not a design. Add it only
+    if they say yes, then read the work item back to check it's there, and
+    note it in the spec's change history. If there's no ADO link, or the
+    Azure DevOps tools aren't connected, say so and skip this step.
+11. Stop.
 
 ## Produces
 
-- `ux-agents/sandbox/<work-item>/prototype-<n>-<short-name>.html`
+- `ux-agents/sandbox/<work-item>/prototype-<n>-<short-name>.html` (the master copy)
+- The same file zipped, alongside it
+- A Cursor canvas of the prototype, with its link
 - A link from the sandbox index page, and a line in `spec.md`
+- If the designer agrees, a link and comment on the Azure DevOps work item
 
 ## Stops for a human check
 
@@ -68,5 +82,6 @@ feedback, not a decision: the shortlist gate still decides.
   colour
 - Send, store or fetch anything: no network calls, no real email
 - Use real customer data
+- Post to Azure DevOps without the designer saying yes
 - Treat it as a build. Nothing from it is copied into a design or a
   Buckholt prototype

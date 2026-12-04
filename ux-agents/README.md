@@ -202,9 +202,12 @@ Anyone can ask for one, including product managers.
   options, see errors, go back. A "Try a scenario" panel switches between
   cases, such as "the reset email doesn't arrive". No design system, no brand.
 - **Produces:** one file, such as
-  `ux-agents/sandbox/brokerhub-signin/prototype-3-helper.html`. It opens with
-  a double-click, even straight from a zip. Ask for "a canvas too" and it
-  also opens beside the chat in Cursor.
+  `ux-agents/sandbox/brokerhub-signin/prototype-3-helper.html`, which opens
+  with a double-click; the same file as a zip; and a Cursor **canvas** of it,
+  which opens beside the chat and has a link. All three are listed in the
+  spec.
+- **Azure DevOps:** if the feature card links to an ADO epic or feature, it
+  offers to add the canvas link there, and only does it if you say yes.
 - **You check:** click through it. It's for trying ideas, not for deciding:
   the shortlist gate still decides.
 
