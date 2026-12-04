@@ -115,7 +115,7 @@
   </div></details>
 
   <details open><summary>Logo</summary><div class="grp">
-    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="custom">Uploaded logo</option></select></div>
+    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="custom">Uploaded logo</option></select></div>
     <div class="ctl"><label>Upload SVG or PNG</label><input type="file" id="logoFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"><span class="note" id="logoName"></span></div>
     <div class="ctl"><label>Wordmark (blank for logo only)</label><input type="text" id="logoWord" style="padding:4px 6px;border:1px solid var(--line);border-radius:4px"></div>
     <div class="ctl"><label>Logo colour</label><select id="logoMode"><option value="original">Original colours</option><option value="white">White</option><option value="dark">Dark</option></select></div>
@@ -211,6 +211,7 @@
     ['"Inter", sans-serif', 'Inter', 'Inter:wght@300;400;500;600;700'],
     ['"DM Sans", sans-serif', 'DM Sans', 'DM+Sans:wght@300;400;500;600;700'],
     ['"Outfit", sans-serif', 'Outfit', 'Outfit:wght@300;400;500;600;700'],
+    ['"Lato", sans-serif', 'Lato', 'Lato:wght@300;400;700;900'],
     ['"Source Sans 3", sans-serif', 'Source Sans 3', 'Source+Sans+3:wght@300;400;500;600;700'],
     ['"Nunito", sans-serif', 'Nunito (rounded)', 'Nunito:wght@300;400;500;600;700'],
     ['"Poppins", sans-serif', 'Poppins', 'Poppins:wght@300;400;500;600;700'],
@@ -294,6 +295,59 @@
 .btn-sm { --button-height: 2.25rem; }
 .btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
 .app-bar .avatar { --avatar-background: #ffd829; --avatar-label: #200b60; background-color: #ffd829; color: #200b60; }`
+    },
+    /* Measured from adrianflux.co.uk (computed styles, 4 Dec 2026): Lato, blue #1b90e3 header and primary Button
+       (white 600 label, 8px corners), orange #fb9b00 call-to-action (4px corners), body text #000, nav text #33373d.
+       Lato has no 600 weight, so semibold renders as 700. The white logo suits the blue bar. Not token-reachable:
+       blue headings, photography. */
+    'Adrian Flux (adrianflux.co.uk)': { skin: 'buckholt', logoSrc: 'adrianflux', logoWord: 'Mobius', logoH: 32, primary: '#1b90e3', secondary: '#33373d', tertiary: '#fb9b00', quaternary: '#6b7280',
+      nh: 0, ns: 0, font: '"Lato", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
+      raw: '--text-primary: #000000;\n--body-color: #000000;\n--font-weight-sb: 700;\n--font-weight-bd: 700;',
+      extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
+   blue and black). Adrian Flux's blue bar with white type and icons; its white logo is added by the Logo setting. */
+.app-bar {
+  --app-brand-blue: #ffffff;
+  --app-chrome-border: rgba(255, 255, 255, 0.28);
+  background-color: #1b90e3;
+  border-bottom: 0;
+  color: #ffffff;
+}
+.app-bar .btn-ghost,
+.app-bar .menu-toggle {
+  --button-label: #ffffff;
+  --button-label-hover: #ffffff;
+  --button-background-hover: rgba(255, 255, 255, 0.18);
+  --button-label-active: #ffffff;
+  --button-label-focus: #ffffff;
+  --button-background-focus: transparent;
+  color: #ffffff;
+}
+.app-bar .btn-secondary {
+  --button-label: #ffffff;
+  --button-label-hover: #ffffff;
+  --button-background: #fb9b00;
+  --button-background-hover: #e08a00;
+  --button-border: #fb9b00;
+  --button-border-hover: #e08a00;
+}
+.app-bar-time { color: #ffffff; }
+.app-bar-date { color: rgba(255, 255, 255, 0.85); }
+.app-bar .avatar { --avatar-background: #fb9b00; --avatar-label: #ffffff; background-color: #fb9b00; color: #ffffff; }
+.app-bar .form-check-label { color: #ffffff; }
+
+/* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
+.blade, :root { --blade-header-background: #1b90e3; }
+
+/* Overrides to rules in buckholt.css: .btn declares its radius, height and bottom border on itself, so a :root token
+   cannot reach them. 8px corners, 1px border, bold labels. */
+.btn {
+  --button-radius: 0.5rem;
+  --button-height: 2.75rem;
+  --button-border-bottom-width: 1px;
+  font-weight: 700;
+}
+.btn-sm { --button-height: 2.25rem; }
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
     },
     /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
@@ -555,7 +609,8 @@
   /* ---------- logo: replaces the OGI mark in the top bar, CSS only ---------- */
   var LOGOS = { canaries: { url: 'brand-assets/canaries-crest.svg', ratio: 50 / 56, name: 'Canaries crest' },
     aviva: { url: 'brand-assets/aviva-logo.svg', ratio: 226.772 / 40.64, name: 'Aviva logo' },
-    somerset: { url: 'brand-assets/somerset-bridge-logo.svg', ratio: 85 / 43, name: 'Somerset Bridge logo' } };
+    somerset: { url: 'brand-assets/somerset-bridge-logo.svg', ratio: 85 / 43, name: 'Somerset Bridge logo' },
+    adrianflux: { url: 'brand-assets/adrian-flux-logo.svg', ratio: 283.899 / 66.738, name: 'Adrian Flux logo' } };
   function logoCss(s) {
     if (s.logoSrc === 'ogi') return '';
     var url, ratio;
