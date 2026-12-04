@@ -25,10 +25,19 @@
 #     components/*/*.js                 dropdown.js and form.js are loaded by
 #                                       the pages; tabs.js is the same kind of
 #                                       thing and is design-system runtime
+#     prototypes/Mobius-navigation-theming/brand-assets/**
+#                                       the logo images the Brand Lab preset
+#                                       loads (SVG and PNG). They are served
+#                                       by relative URL, so a blanket image
+#                                       rule would break every logo.
 #
 # Checked: nothing a running prototype loads is excluded below — the pages
-# reach outside their own folder for exactly those four files, and no HTML,
-# CSS or JS anywhere references a .png.
+# reach outside their own folder for exactly those four files, and the Brand
+# Lab's brand-assets folder is the only place a running page loads an image
+# from. Images elsewhere are Figma frames and are still not served; because
+# this file has no negation, they are excluded folder by folder rather than
+# with a blanket **/*.svg and **/*.png that brand-assets would then have to
+# be carved out of.
 
 # ----------------------------------------------------------------- tooling
 .git/**
@@ -47,11 +56,25 @@ wrangler.toml
 # bulk of the repository. Only the specs link to them, and the specs are not
 # served either.
 **/screenshots/**
-**/*.png
 **/*.jpg
 **/*.jpeg
 **/*.gif
-**/*.svg
+agentic/**/*.png
+agentic/**/*.svg
+prototypes/brokerhub-login/**/*.png
+prototypes/brokerhub-login/**/*.svg
+prototypes/CH-SHELL/**/*.png
+prototypes/CH-SHELL/**/*.svg
+prototypes/CH-AUDIT-UM/**/*.png
+prototypes/CH-AUDIT-UM/**/*.svg
+prototypes/CH-USERS/**/*.png
+prototypes/Originators/**/*.png
+prototypes/BACS-import/**/*.png
+prototypes/BACS-calendar/**/*.png
+prototypes/Mobius-navigation/*.png
+prototypes/Mobius-navigation/*.svg
+prototypes/Mobius-navigation-theming/*.png
+prototypes/Mobius-navigation-theming/*.svg
 
 # ------------------------------------------------------- specs and internals
 # Every spec, every PROTOTYPE.md and SPEC-CHANGES.md, every README, the agent
