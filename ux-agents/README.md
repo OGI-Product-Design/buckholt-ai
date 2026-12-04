@@ -8,6 +8,26 @@ Nothing here changes Buckholt or the existing prototypes. The restructure of
 the whole repository comes later. Until then, everything lives in this one
 folder, plus a few tiny pointer files in `.cursor/skills/` (explained below).
 
+## Laurence's to-do list before the demo
+
+Tick these off in order. The demo is Friday 11 December 2026, with a dry run
+on Thursday 10 December.
+
+- [ ] Run your first agent: in Cursor's Agent chat, pick the repository
+      `buckholt-ai` and the branch `cursor/ux-agents-folder-d565`, then type
+      `/critic brokerhub-signin`. Read what it writes back.
+- [ ] Open `sandbox/brokerhub-signin/index.html` and look at the six
+      directions. Decide which you'd shortlist.
+- [ ] Fill in `work-items/brokerhub-signin/anchors.md` with your Figma
+      anchor-screen links.
+- [ ] Connect Figma to Cursor (see "One-time set-up" below), then try
+      `/extend brokerhub-signin`.
+- [ ] When you're happy, merge pull request #196 ("Squash & Merge").
+- [ ] Dry run on Thursday: follow "Running the full demo" below.
+
+To see where the sample work item is up to at any time, open
+`work-items/brokerhub-signin/status.md`.
+
 ---
 
 ## What an "agent" is here
