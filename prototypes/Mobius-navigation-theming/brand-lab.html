@@ -71,6 +71,14 @@
   .dlgbody h2 small { color: var(--mute); font-weight: 400; }
   .dlgbody pre { margin: 6px 0 0; padding: 10px; background: #f6f7f9; border: 1px solid var(--line); border-radius: 6px; font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; max-height: 34vh; overflow: auto; }
   button.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
+  dialog header #icmeta { flex: 1; color: var(--mute); }
+  .icrow { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; width: 100%; padding: 8px 10px; margin: 0 0 4px; text-align: left; border-radius: 6px; }
+  .icrow[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); background: #f4f7ff; }
+  .icrow .icn { font-weight: 600; }
+  .icrow .icn small { display: block; font-weight: 400; color: var(--mute); }
+  .icrow .icg { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 20px; color: var(--ink); }
+  .icrow .icg i { width: 1.25em; text-align: center; }
+  .icgrp { margin: 14px 0 4px; font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
   #css { display: none; }
   #css.open { display: block; }
 </style>
@@ -134,6 +142,15 @@
     <p class="note">Replaces the OGI mark in the top bar with CSS only. A trademarked logo is for internal mock-ups.</p>
   </div></details>
 
+  <details open><summary>Icons</summary><div class="grp">
+    <div class="ctl"><label>Icon set</label><select id="iconSet"></select></div>
+    <div class="ctl"><label>Duotone accent</label><select id="iconAccent"><option value="primary">Brand primary</option><option value="secondary">Secondary expressive</option><option value="tertiary">Tertiary expressive</option><option value="quaternary">Quaternary expressive</option><option value="text">Same as text</option></select></div>
+    <div class="ctl"><label>Duotone accent strength <output id="o_iconOp"></output></label><input type="range" id="iconOp" min="0.2" max="1" step="0.05"></div>
+    <div class="ctl"><label>Icon colour</label><select id="iconTint"><option value="none">Inherit (Buckholt)</option><option value="primary">Brand primary</option><option value="secondary">Secondary expressive</option><option value="tertiary">Tertiary expressive</option><option value="quaternary">Quaternary expressive</option></select></div>
+    <button id="iconCmp" type="button">Compare icon sets&hellip;</button>
+    <p class="note" id="iconNote"></p>
+  </div></details>
+
   <details><summary>Beyond tokens: extra CSS</summary><div class="grp">
     <p class="note">Rules that tokens cannot express (for example a clip-path or a layout tweak). Applied after the tokens, and listed separately in View CSS.</p>
     <textarea id="extra" spellcheck="false"></textarea>
@@ -162,6 +179,11 @@
     <pre id="extracss"></pre>
   </div>
   <footer><button id="cssdl">Download</button><button id="csscopy" class="primary">Copy CSS</button></footer>
+</dialog>
+
+<dialog id="icdlg">
+  <header><strong>Icon sets</strong><span id="icmeta"></span><button id="icclose" type="button" aria-label="Close">Close</button></header>
+  <div class="dlgbody" id="icbody"></div>
 </dialog>
 
 <script>
@@ -215,7 +237,8 @@
     skin: 'buckholt', preset: 'Buckholt (default)',
     primary: '#1748d0', secondary: '#5731d6', tertiary: '#db1256', quaternary: '#0e80a4', danger: '#d7050c',
     nh: 0, ns: 0, font: '', root: 16, ts: 1, bw: 300, lh: 1.5,
-    rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: '', extra: '', logoSrc: 'ogi', logoData: '', logoName: '', logoRatio: 1, logoWord: 'Mobius', logoMode: 'original', logoH: 40
+    rad: 1, pill: false, bd: 1, sh: 1, sp: 1, pg: 1, raw: '', extra: '', logoSrc: 'ogi', logoData: '', logoName: '', logoRatio: 1, logoWord: 'Mobius', logoMode: 'original', logoH: 40,
+    icons: 'regular', iconAccent: 'primary', iconOp: 0.4, iconTint: 'none'
   };
 
   var FONTS = [
@@ -872,10 +895,95 @@
     } else out.push('.app-bar-logo .mob-logo-name { display: none; }');
     return out.join('\n');
   }
+  /* ---------- icon sets ----------
+     Buckholt marks icons with Font Awesome classes (fa-regular for line icons, fa-solid for the few deliberately filled
+     ones). Font Awesome 7 draws every style from two custom properties, --fa-family and --fa-style (the weight), so the
+     lab switches sets by redefining those two on .fa-regular / .fa-solid. The markup never changes.
+     The project kit bundles only Solid, Regular and Light; every other family loads from Font Awesome's release
+     stylesheet with the same kit token. Each set: key, label, group, family, line weight, weight for Buckholt's
+     fa-solid icons (null leaves them as they are), duotone layers. */
+  var FA_CLASSIC = 'Font Awesome 7 Pro';
+  var FA_RELEASE = 'https://ka-p.fontawesome.com/releases/v7.3.1/css/pro-plus.min.css?token=ca92816a31';
+  function iset(key, label, group, fam, w, sw, duo) { return { key: key, label: label, group: group, fam: fam, w: w, sw: sw, duo: !!duo }; }
+  var ICON_SETS = [
+    iset('regular', 'Regular (Buckholt)', 'Line weight', FA_CLASSIC, 400, null),
+    iset('thin', 'Thin', 'Line weight', FA_CLASSIC, 100, null),
+    iset('light', 'Light', 'Line weight', FA_CLASSIC, 300, null),
+    iset('solid', 'Solid', 'Line weight', FA_CLASSIC, 900, 900),
+    iset('sharp-thin', 'Sharp thin', 'Sharp (square corners)', 'Font Awesome 7 Sharp', 100, 900),
+    iset('sharp-light', 'Sharp light', 'Sharp (square corners)', 'Font Awesome 7 Sharp', 300, 900),
+    iset('sharp-regular', 'Sharp regular', 'Sharp (square corners)', 'Font Awesome 7 Sharp', 400, 900),
+    iset('sharp-solid', 'Sharp solid', 'Sharp (square corners)', 'Font Awesome 7 Sharp', 900, 900),
+    iset('duo-thin', 'Duotone thin', 'Duotone (two-colour)', 'Font Awesome 7 Duotone', 100, 900, true),
+    iset('duo-light', 'Duotone light', 'Duotone (two-colour)', 'Font Awesome 7 Duotone', 300, 900, true),
+    iset('duo-regular', 'Duotone regular', 'Duotone (two-colour)', 'Font Awesome 7 Duotone', 400, 900, true),
+    iset('duo-solid', 'Duotone solid', 'Duotone (two-colour)', 'Font Awesome 7 Duotone', 900, 900, true),
+    iset('sduo-light', 'Sharp duotone light', 'Duotone (two-colour)', 'Font Awesome 7 Sharp Duotone', 300, 900, true),
+    iset('sduo-solid', 'Sharp duotone solid', 'Duotone (two-colour)', 'Font Awesome 7 Sharp Duotone', 900, 900, true),
+    iset('thumbprint', 'Thumbprint', 'Expressive', 'Font Awesome 7 Thumbprint', 300, 300, true),
+    iset('vellum', 'Vellum', 'Expressive', 'Font Awesome 7 Vellum', 900, 900, true),
+    iset('slab', 'Slab', 'Expressive', 'Font Awesome 7 Slab', 400, 400),
+    iset('slab-press', 'Slab press', 'Expressive', 'Font Awesome 7 Slab Press', 400, 400),
+    iset('jelly', 'Jelly', 'Expressive', 'Font Awesome 7 Jelly', 400, 400),
+    iset('utility', 'Utility', 'Expressive', 'Font Awesome 7 Utility', 600, 600),
+    iset('chisel', 'Chisel', 'Expressive', 'Font Awesome 7 Chisel', 400, 400),
+    iset('whiteboard', 'Whiteboard', 'Expressive', 'Font Awesome 7 Whiteboard', 600, 600),
+    iset('graphite', 'Graphite', 'Expressive', 'Font Awesome 7 Graphite', 100, 100),
+    iset('notdog', 'Notdog', 'Expressive', 'Font Awesome 7 Notdog', 900, 900),
+    iset('etch', 'Etch', 'Expressive', 'Font Awesome 7 Etch', 900, 900),
+    iset('mosaic', 'Mosaic', 'Expressive', 'Font Awesome 7 Mosaic', 900, 900),
+    iset('pixel', 'Pixel', 'Expressive', 'Font Awesome 7 Pixel', 400, 400)
+  ];
+  function iconSet(key) { return ICON_SETS.filter(function (x) { return x.key === key; })[0] || ICON_SETS[0]; }
+  /* the kit already carries classic Solid, Regular and Light */
+  function needsRelease(set) { return !(set.fam === FA_CLASSIC && set.w !== 100); }
+  /* Brand colours as Buckholt tokens, so they follow the active preset and the Mobius skin */
+  var ICON_TOKEN = { primary: 'var(--action-01)', secondary: 'var(--expressive-secondary-deep)', tertiary: 'var(--expressive-tertiary-deep)', quaternary: 'var(--expressive-quaternary-deep)', text: 'currentColor' };
+  var FILLED = '.btn-primary, .btn-danger, .app-bar, .alert, .toast, .tag, [class*="expressive"], [class*="status"], [class*="danger"], [class*="error"], [class*="warning"], [class*="success"]';
+  /* scope prefixes every selector; accent is the duotone second-layer colour; filled adds the filled-button exceptions */
+  function iconRules(set, scope, accent, op, filled) {
+    var F = '"' + set.fam + '"' + (set.fam === FA_CLASSIC ? '' : ', "' + FA_CLASSIC + '"');
+    var line = scope + '.fa-regular', solid = scope + '.fa-solid', both = set.sw == null ? [line] : [line, solid], out = [];
+    out.push(line + ' { --fa-family: ' + F + '; --fa-style: ' + set.w + '; }');
+    if (set.sw != null) out.push(solid + ' { --fa-family: ' + F + '; --fa-style: ' + set.sw + '; }');
+    if (set.duo) {
+      var sel = both.join(', '), bef = both.map(function (x) { return x + '::before'; }).join(', '), aft = both.map(function (x) { return x + '::after'; }).join(', ');
+      /* Font Awesome stacks the two layers with position: absolute on ::before, which needs the icon to be positioned.
+         Overlaying them in a one-cell grid does the same without touching the icon's own positioning. */
+      out.push(sel + ' { --fa-display: inline-grid; justify-items: center; letter-spacing: normal; --fa-secondary-color: ' + accent + '; --fa-secondary-opacity: ' + op + '; }');
+      out.push(bef + ', ' + aft + ' { grid-area: 1 / 1; }');
+      out.push(bef + ' { color: var(--fa-primary-color, currentColor); opacity: var(--fa-primary-opacity, 1); }');
+      out.push(aft + ' { content: var(--fa) / ""; font-feature-settings: "ss01"; color: var(--fa-secondary-color, currentColor); opacity: var(--fa-secondary-opacity, .4); }');
+      if (filled) out.push(scope + ':is(' + FILLED + ') :is(.fa-regular, .fa-solid) { --fa-secondary-color: currentColor; }');
+    }
+    return out.join('\n');
+  }
+  function iconCss(s) {
+    var set = iconSet(s.icons), out = [], tint = s.iconTint && s.iconTint !== 'none' ? ICON_TOKEN[s.iconTint] : '';
+    if (set.key !== 'regular') {
+      out.push('/* Icon set: ' + set.label + '. Overrides the --fa-family and --fa-style that Font Awesome sets on .fa-regular and .fa-solid in the kit stylesheet (kit.fontawesome.com/ca92816a31.css).'
+        + (set.sw == null ? ' The fa-solid icons are left solid.' : '') + (set.duo ? ' The second layer is Font Awesome\'s own duotone ::after rule, restated here because it is keyed to classes the markup does not carry.' : '')
+        + (needsRelease(set) ? ' The font files come from Font Awesome\'s release stylesheet, loaded with @import (top of the downloaded CSS); the kit itself ships only Solid, Regular and Light. */' : ' */'));
+      out.push(iconRules(set, ':root ', ICON_TOKEN[s.iconAccent] || ICON_TOKEN.primary, s.iconOp, true));
+    }
+    if (tint) {
+      out.push('/* Icon colour: tints icons that sit on the page. Icons inside filled buttons, the app bar, alerts, toasts, tags and status or expressive colours keep their own colour. */');
+      out.push(':root :is(.fa-regular, .fa-solid):not(:is(' + FILLED + ') *) { color: ' + tint + '; }');
+    }
+    return out.join('\n');
+  }
+  function iconImport(s) { return needsRelease(iconSet(s.icons)) ? '/* Font Awesome release stylesheet: loads the families the project kit does not bundle (same kit token) */\n@import url("' + FA_RELEASE + '");\n\n' : ''; }
+  function loadIcons(doc) {
+    if (!needsRelease(iconSet(S.icons)) || doc.getElementById('lab-fa-release')) return;
+    var l = doc.createElement('link'); l.id = 'lab-fa-release'; l.rel = 'stylesheet'; l.href = FA_RELEASE; doc.head.appendChild(l);
+  }
+
   function extraCss(s) {
     var plain = literalRules(s, false), x = (s.extra || '').trim(), out = '', logo = logoCss(s);
     if (plain) out += '/* Overrides to rules in buckholt.css that hard-code Buckholt blue/red outside any token (focus rings, nested-input rule, tooltip underline) */\n' + plain + '\n';
     if (logo) out += (out ? '\n' : '') + logo + '\n';
+    var ic = iconCss(s);
+    if (ic) out += (out ? '\n' : '') + ic + '\n';
     if (x) out += (out ? '\n' : '') + x + '\n';
     return out;
   }
@@ -895,8 +1003,8 @@
   function skinRest(s) {
     return s.skin === 'mobius' && SKIN.rest ? '/* Rules in prototypes/Mobius-navigation-theming/mobius-skin.css, all scoped to html[data-skin="mobius"]. The prototype loads this file itself; the lab only switches the attribute on. */\n' + SKIN.rest + '\n' : '';
   }
-  function fullCss(s) {
-    var t = css(s), x = extraCss(s), out = '', st = skinTok(s), sr = skinRest(s);
+  function fullCss(s, exp) {
+    var t = css(s), x = extraCss(s), out = exp ? iconImport(s) : '', st = skinTok(s), sr = skinRest(s);
     t = (st ? st + (t ? '\n' : '') : '') + t; x = (sr ? sr + (x ? '\n' : '') : '') + x;
     if (t) out += '/* Design tokens: overrides to custom properties declared on :root in buckholt.css, or on html[data-skin="mobius"] where noted */\n' + t;
     if (x) out += (out ? '\n' : '') + '/* CSS outside the tokens: each block below says which file it overrides */\n' + x;
@@ -908,15 +1016,27 @@
   var $ = function (id) { return document.getElementById(id); };
   var frame = $('f');
   var COLOURS = ['primary', 'secondary', 'tertiary', 'quaternary', 'danger'];
-  var RANGES = { logoH: ['px', 0], nh: ['', 0], ns: ['%', 0], root: ['px', 1], ts: ['×', 2], bw: ['', 0], lh: ['', 2], rad: ['×', 2], bd: ['px', 1], sh: ['×', 1], sp: ['×', 2], pg: ['×', 2] };
+  var RANGES = { iconOp: ['', 2], logoH: ['px', 0], nh: ['', 0], ns: ['%', 0], root: ['px', 1], ts: ['×', 2], bw: ['', 0], lh: ['', 2], rad: ['×', 2], bd: ['px', 1], sh: ['×', 1], sp: ['×', 2], pg: ['×', 2] };
 
   FONTS.forEach(function (f, i) { var o = document.createElement('option'); o.value = i; o.textContent = f[1]; $('font').appendChild(o); });
+  (function () {
+    var cur = '', g;
+    ICON_SETS.forEach(function (x) {
+      if (x.group !== cur) { cur = x.group; g = document.createElement('optgroup'); g.label = cur; $('iconSet').appendChild(g); }
+      var o = document.createElement('option'); o.value = x.key; o.textContent = x.label; g.appendChild(o);
+    });
+  })();
   Object.keys(PRESETS).forEach(function (k) { var o = document.createElement('option'); o.textContent = k; $('preset').appendChild(o); });
 
   function sync() {
     COLOURS.forEach(function (c) { $(c).value = S[c]; $(c + '_t').value = S[c]; });
     Object.keys(RANGES).forEach(function (r) { $(r).value = S[r]; $('o_' + (r === 'nh' ? 'nh' : r === 'ns' ? 'ns' : r === 'root' ? 'root' : r)).textContent = (+S[r]).toFixed(RANGES[r][1]) + RANGES[r][0]; });
     $('pill').checked = S.pill; $('preset').value = S.preset; $('raw').value = S.raw; $('extra').value = S.extra; $('logoSrc').value = S.logoSrc; $('logoWord').value = S.logoWord; $('logoMode').value = S.logoMode; $('logoName').textContent = S.logoSrc === 'custom' ? (S.logoName || 'No file chosen') : '';
+    var is = iconSet(S.icons);
+    $('iconSet').value = S.icons; $('iconAccent').value = S.iconAccent; $('iconTint').value = S.iconTint;
+    $('iconAccent').disabled = $('iconOp').disabled = !is.duo;
+    $('iconNote').textContent = is.key === 'regular' ? 'Buckholt documents the Regular style for most icons and Solid for a few deliberate ones.'
+      : (is.duo ? 'Two-colour icons: the text colour plus the accent above. ' : '') + (is.sw == null ? 'The solid icons stay solid. ' : '') + (needsRelease(is) ? 'Font files load from the Font Awesome release stylesheet.' : '');
     var fi = FONTS.findIndex(function (f) { return f[0] === S.font; }); $('font').value = fi < 0 ? 0 : fi;
     var p = ramp(S.primary), n = neutrals(S.nh, S.ns);
     $('sw_primary').innerHTML = Object.keys(p).map(function (k) { return '<i style="background:' + p[k] + '" title="primary-' + k + ' ' + p[k] + '"></i>'; }).join('');
@@ -937,7 +1057,7 @@
       var el = doc.getElementById('brand-lab-style');
       if (!el) { el = doc.createElement('style'); el.id = 'brand-lab-style'; }
       doc.head.appendChild(el);                       /* keep it last so it wins */
-      el.textContent = text; loadFont(doc);
+      el.textContent = text; loadFont(doc); loadIcons(doc);
       if (S.skin === 'mobius') doc.documentElement.setAttribute('data-skin', 'mobius'); else doc.documentElement.removeAttribute('data-skin');
     } catch (e) { console.error('Cannot reach the frame. Serve this folder over http (not file://).', e); }
     try { localStorage.setItem('brand-lab', JSON.stringify(S)); } catch (e) {}
@@ -971,15 +1091,17 @@
     function end(e) { if (!on) return; on = false; bar.classList.remove('dragging'); try { bar.releasePointerCapture(e.pointerId); } catch (x) {} }
     bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
     var dock = $('dock'), dockx = $('dockx'), sel = $('preset');
-    function setMin(m) {
+    function setMin(m, silent) {
       panel.classList.toggle('min', m); dock.classList.toggle('on', m);
       (m ? $('dockslot') : $('presetslot')).appendChild(sel);
       minBtn.setAttribute('aria-expanded', m ? 'false' : 'true');
+      if (silent) return;
       if (m) dockx.focus(); else { clamp(); minBtn.focus(); }
     }
     minBtn.addEventListener('click', function () { setMin(true); });
     dockx.addEventListener('click', function () { setMin(false); });
     window.addEventListener('resize', clamp);
+    setMin(true, true); // start minimised in the footer dock
   })();
 
   $('logoSrc').addEventListener('change', function () { set('logoSrc', this.value); });
@@ -1003,7 +1125,45 @@
   });
   $('extra').addEventListener('input', function () { S.extra = this.value; apply(); });
   $('raw').addEventListener('input', function () { S.raw = this.value; apply(); });
-  $('preset').addEventListener('change', function () { S = Object.assign({}, DEFAULTS, PRESETS[this.value], { preset: this.value }); sync(); apply(); });
+  $('preset').addEventListener('change', function () {
+    var keep = { icons: S.icons, iconAccent: S.iconAccent, iconOp: S.iconOp, iconTint: S.iconTint };   /* icon choices survive a preset change */
+    S = Object.assign({}, DEFAULTS, PRESETS[this.value], { preset: this.value }, keep); sync(); apply();
+  });
+  $('iconSet').addEventListener('change', function () { set('icons', this.value); });
+  $('iconAccent').addEventListener('change', function () { set('iconAccent', this.value); });
+  $('iconTint').addEventListener('change', function () { set('iconTint', this.value); });
+  /* ---------- compare icon sets: every set, side by side, using real Buckholt catalogue icons ---------- */
+  var CMP_LINE = ['magnifying-glass', 'user-plus', 'chevron-right', 'bars', 'xmark', 'circle-info', 'gear', 'trash-can', 'calendar-day', 'house', 'envelope', 'bell'];
+  var CMP_SOLID = ['circle-check', 'triangle-exclamation'];
+  var cmpReady = false;
+  function cmpHex(key) { return key === 'text' ? 'currentColor' : S[key] || S.primary; }
+  function cmpBuild() {
+    var body = $('icbody'), html = '', cur = '', css = '';
+    ICON_SETS.forEach(function (x) {
+      if (x.group !== cur) { cur = x.group; html += '<div class="icgrp">' + cur + '</div>'; }
+      html += '<button type="button" class="icrow" data-set="' + x.key + '" aria-pressed="' + (x.key === S.icons) + '"><span class="icn">' + x.label + '<small>' + (x.duo ? 'two-colour' : x.sw == null ? 'line, solid kept' : 'all icons') + '</small></span><span class="icg">'
+        + CMP_LINE.map(function (n) { return '<i class="fa-regular fa-' + n + '" aria-hidden="true"></i>'; }).join('')
+        + CMP_SOLID.map(function (n) { return '<i class="fa-solid fa-' + n + '" aria-hidden="true"></i>'; }).join('') + '</span></button>';
+      css += iconRules(x, '.icrow[data-set="' + x.key + '"] ', cmpHex(S.iconAccent), S.iconOp, false) + '\n';
+    });
+    body.innerHTML = '<style id="icstyle">' + css + '</style>' + html;
+    $('icmeta').textContent = 'Click a set to apply it to the prototype. Every icon shown is in the Buckholt catalogue; the last two in each row are Buckholt\'s deliberate solid icons.';
+  }
+  function cmpMark() {
+    Array.prototype.forEach.call(document.querySelectorAll('.icrow'), function (r) { r.setAttribute('aria-pressed', r.getAttribute('data-set') === S.icons ? 'true' : 'false'); });
+  }
+  $('iconCmp').addEventListener('click', function () {
+    if (!cmpReady) {
+      cmpReady = true;                                              /* the lab page does not load Font Awesome itself */
+      var k = document.createElement('script'); k.src = 'https://kit.fontawesome.com/ca92816a31.js'; k.crossOrigin = 'anonymous'; document.head.appendChild(k);
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = FA_RELEASE; document.head.appendChild(l);
+    }
+    cmpBuild(); $('icdlg').showModal();
+  });
+  $('icbody').addEventListener('click', function (e) { var r = e.target.closest('.icrow'); if (r) { set('icons', r.getAttribute('data-set')); cmpMark(); } });
+  $('icclose').addEventListener('click', function () { $('icdlg').close(); });
+  $('icdlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+
   $('reset').addEventListener('click', function () { S = Object.assign({}, DEFAULTS); sync(); apply(); });
   function countRules(t) { return (t.match(/{/g) || []).length; }
   function openCss() {
@@ -1022,14 +1182,14 @@
   $('cssclose').addEventListener('click', function () { $('cssdlg').close(); });
   $('cssdlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });
   $('csscopy').addEventListener('click', function () {
-    var b = this; navigator.clipboard.writeText(fullCss(S) || '/* plain Buckholt */');
+    var b = this; navigator.clipboard.writeText(fullCss(S, true) || '/* plain Buckholt */');
     b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy CSS'; }, 1200);
   });
   $('cssdl').addEventListener('click', function () {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullCss(S)], { type: 'text/css' })); a.download = 'brand.css'; a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullCss(S, true)], { type: 'text/css' })); a.download = 'brand.css'; a.click();
   });
   $('dl').addEventListener('click', function () {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullCss(S)], { type: 'text/css' })); a.download = 'brand.css'; a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([fullCss(S, true)], { type: 'text/css' })); a.download = 'brand.css'; a.click();
   });
   $('width').addEventListener('change', function () { frame.style.width = this.value; });
 
