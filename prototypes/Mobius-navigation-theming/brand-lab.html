@@ -115,7 +115,7 @@
   </div></details>
 
   <details open><summary>Logo</summary><div class="grp">
-    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="custom">Uploaded logo</option></select></div>
+    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="gocompare">Go Compare logo</option><option value="custom">Uploaded logo</option></select></div>
     <div class="ctl"><label>Upload SVG or PNG</label><input type="file" id="logoFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"><span class="note" id="logoName"></span></div>
     <div class="ctl"><label>Wordmark (blank for logo only)</label><input type="text" id="logoWord" style="padding:4px 6px;border:1px solid var(--line);border-radius:4px"></div>
     <div class="ctl"><label>Logo colour</label><select id="logoMode"><option value="original">Original colours</option><option value="white">White</option><option value="dark">Dark</option></select></div>
@@ -348,6 +348,32 @@
 }
 .btn-sm { --button-height: 2.25rem; }
 .btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
+    },
+    /* Measured from gocompare.com (computed styles, 4 Dec 2026): dark green #143c14 for text and primary Buttons
+       (white 700 labels, 12px corners), lime #c5e47d accent, pale yellow #ffef94, cream surface #fff7ee. Body type
+       is the proprietary Gellix and headings GT Ultra in capitals; neither is available, so DM Sans stands in.
+       Logo is the site's current 20th-anniversary SVG (animated confetti). Not token-reachable: the capitalised
+       GT Ultra headings, the logo, photography. */
+    'Go Compare (gocompare.com)': { skin: 'buckholt', logoSrc: 'gocompare', logoWord: 'Mobius', logoH: 28, primary: '#143c14', secondary: '#c5e47d', tertiary: '#ffef94', quaternary: '#6b7a62',
+      nh: 0, ns: 0, font: '"DM Sans", sans-serif', bw: 400, lh: 1.5, rad: 0.75, sh: 1, pg: 0.8,
+      raw: '--text-primary: #143c14;\n--body-color: #143c14;\n--font-weight-sb: 700;\n--font-weight-bd: 700;\n--ui-background-03: #fff7ee;',
+      extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1).
+   Go Compare's white bar in dark green; the logo itself is added by the Logo setting. */
+.app-bar { --app-brand-blue: #143c14; }
+
+/* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
+.blade, :root { --blade-header-background: #143c14; }
+
+/* Overrides to rules in buckholt.css: .btn declares its radius, height and bottom border on itself, so a :root token
+   cannot reach them. 12px corners, 1px border, bold labels, as measured on gocompare.com. */
+.btn {
+  --button-radius: 0.75rem;
+  --button-height: 2.75rem;
+  --button-border-bottom-width: 1px;
+  font-weight: 700;
+}
+.btn-sm { --button-height: 2.25rem; }
+.app-bar .avatar { --avatar-background: #c5e47d; --avatar-label: #143c14; background-color: #c5e47d; color: #143c14; }`
     },
     /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
@@ -610,7 +636,8 @@
   var LOGOS = { canaries: { url: 'brand-assets/canaries-crest.svg', ratio: 50 / 56, name: 'Canaries crest' },
     aviva: { url: 'brand-assets/aviva-logo.svg', ratio: 226.772 / 40.64, name: 'Aviva logo' },
     somerset: { url: 'brand-assets/somerset-bridge-logo.svg', ratio: 85 / 43, name: 'Somerset Bridge logo' },
-    adrianflux: { url: 'brand-assets/adrian-flux-logo.svg', ratio: 283.899 / 66.738, name: 'Adrian Flux logo' } };
+    adrianflux: { url: 'brand-assets/adrian-flux-logo.svg', ratio: 283.899 / 66.738, name: 'Adrian Flux logo' },
+    gocompare: { url: 'brand-assets/gocompare-logo.svg', ratio: 2642 / 770, name: 'Go Compare logo' } };
   function logoCss(s) {
     if (s.logoSrc === 'ogi') return '';
     var url, ratio;
