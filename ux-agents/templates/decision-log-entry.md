@@ -1,0 +1,6 @@
+## [Date] · [Work item] · [Shortlist gate or Design sign-off gate]
+People: [designers, PM, engineer, by name and role]
+Decision: [what was decided]
+Evidence: [links to the critique, directions, frames]
+Status set to: [Shortlist agreed or Design signed off]
+Logged by: Archive, from [who] on [date]

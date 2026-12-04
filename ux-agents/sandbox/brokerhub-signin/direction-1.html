@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 1: Reset by email · BrokerHub sign-in · Exploration</title>
+<link rel="stylesheet" href="../greybox.css">
+</head>
+<body>
+<div class="gb-banner">Exploration, not for build <span>Range · BrokerHub sign-in · greybox only</span></div>
+<header class="gb-head">
+  <a class="gb-back gb-link" href="index.html">All directions</a>
+  <h1>Direction 1: Reset by email</h1>
+  <p><strong>Idea:</strong> the route people expect. A "forgotten password" link, an email, a new password.</p>
+  <p>Covers W1, W2, W3, W5, W6. Leaves W4 (no email access) unsolved on purpose, as the baseline to compare against.</p>
+</header>
+<main class="gb-canvas">
+  <section class="gb-frame" id="f1">
+    <span class="gb-label">1 · Sign in</span>
+    <h2>Sign in to BrokerHub</h2>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-link" href="#f2">Forgotten your password?</a>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f6">Sign in</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f2">
+    <span class="gb-label">2 · Ask for a reset</span>
+    <h2>Reset your password</h2>
+    <p>Enter your work email address. If it's registered, we'll email a reset link.</p>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f3">Send reset link</a>
+    <a class="gb-link" href="#f1">Back to sign in</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f3">
+    <span class="gb-label">3 · Same message for everyone</span>
+    <h2>Check your email</h2>
+    <p class="gb-msg">If name@firm.example is registered, a reset link is on its way.</p>
+    <div class="gb-box">What if it doesn't arrive? (not solved in this direction)</div>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f4">Open the email (simulated)</a>
+    <a class="gb-link" href="#f1">Back to sign in</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f4">
+    <span class="gb-label">4 · From the email</span>
+    <h2>Choose a new password</h2>
+    <label class="gb-field"><span>New password</span><span class="gb-input">••••••••</span></label>
+    <div class="gb-box">Password rules shown here</div>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f5">Save and sign in</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f5">
+    <span class="gb-label">5 · Done</span>
+    <h2>Password changed</h2>
+    <p>You're signed in.</p>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f6">Go to BrokerHub</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f6">
+    <span class="gb-label">6 · Back to work</span>
+    <h2>BrokerHub home</h2>
+    <div class="gb-box">Where the broker was going</div>
+    <a class="gb-link" href="#f1">Start again</a>
+  </section>
+  <aside class="gb-note">Familiar and cheap. But a broker who can't reach their inbox (T2) is as stuck as today.</aside>
+</main>
+</body>
+</html>

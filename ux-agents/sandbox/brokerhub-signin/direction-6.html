@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 6: Help appears only when needed · BrokerHub sign-in · Exploration</title>
+<link rel="stylesheet" href="../greybox.css">
+</head>
+<body>
+<div class="gb-banner">Exploration, not for build <span>Range · BrokerHub sign-in · greybox only</span></div>
+<header class="gb-head">
+  <a class="gb-back gb-link" href="index.html">All directions</a>
+  <h1>Direction 6: Help appears only when needed (minimal)</h1>
+  <p><strong>Idea:</strong> a bare sign-in screen with nothing else on it. Recovery appears only after something goes wrong, and offers more as attempts fail.</p>
+  <p>Covers W1, W2, W3, W5, W6. Opposite of direction 4 (dense).</p>
+</header>
+<main class="gb-canvas">
+  <section class="gb-frame" id="f1">
+    <span class="gb-label">1 · Bare sign in</span>
+    <h2>Sign in to BrokerHub</h2>
+    <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+    <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+    <div class="gb-spacer"></div>
+    <a class="gb-btn" href="#f2">Sign in (wrong password)</a>
+    <a class="gb-link" href="#f5">Sign in (works)</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f2">
+    <span class="gb-label">2 · After one failed attempt</span>
+    <h2>Sign in to BrokerHub</h2>
+    <p class="gb-msg">That email and password don't match. Try again, or reset your password.</p>
+    <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+    <a class="gb-btn" href="#f3">Try again (wrong again)</a>
+    <a class="gb-link" href="#f4">Reset my password</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f3">
+    <span class="gb-label">3 · After several attempts</span>
+    <h2>Still can't get in?</h2>
+    <div class="gb-stack">
+      <a class="gb-choice" href="#f4">Reset my password by email</a>
+      <a class="gb-choice" href="#f3">I can't reach my email (route to decide)</a>
+    </div>
+    <div class="gb-box">What counts as "several"? Lockout rules (Q4) are open</div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f4">
+    <span class="gb-label">4 · Reset</span>
+    <h2>Check your email</h2>
+    <p class="gb-msg">If the address is registered, a reset link is on its way.</p>
+    <a class="gb-btn" href="#f5">Open the email and reset (simulated)</a>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f5">
+    <span class="gb-label">5 · Back to work</span>
+    <h2>BrokerHub home</h2>
+    <div class="gb-box">Where the broker was going</div>
+    <a class="gb-link" href="#f1">Start again</a>
+  </section>
+  <aside class="gb-note">Calm for the many who sign in fine. A broker who knows they've forgotten has to fail first to find help.</aside>
+</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction 4: Everything on one screen · BrokerHub sign-in · Exploration</title>
+<link rel="stylesheet" href="../greybox.css">
+</head>
+<body>
+<div class="gb-banner">Exploration, not for build <span>Range · BrokerHub sign-in · greybox only</span></div>
+<header class="gb-head">
+  <a class="gb-back gb-link" href="index.html">All directions</a>
+  <h1>Direction 4: Everything on one screen (expert, dense)</h1>
+  <p><strong>Idea:</strong> no journey. Sign-in and every way back in sit side by side on one screen, so an experienced broker picks their route at a glance. Results appear in place.</p>
+  <p>Covers W1 to W5. Opposite of direction 3 (guided) and direction 6 (minimal).</p>
+</header>
+<main class="gb-canvas">
+  <section class="gb-frame gb-frame-wide" id="f1">
+    <span class="gb-label">1 · One screen</span>
+    <h2>Sign in to BrokerHub</h2>
+    <div class="gb-row">
+      <div class="gb-stack gb-col">
+        <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+        <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+        <a class="gb-btn" href="#f3">Sign in</a>
+      </div>
+      <div class="gb-stack gb-col">
+        <strong>Can't get in?</strong>
+        <a class="gb-choice" href="#f2">Email me a reset link</a>
+        <a class="gb-choice" href="#f2">Email me a sign-in link</a>
+        <a class="gb-choice" href="#f2">Ask my firm's administrator</a>
+        <a class="gb-choice" href="#f2">Contact support</a>
+      </div>
+    </div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame gb-frame-wide" id="f2">
+    <span class="gb-label">2 · Same screen, result in place</span>
+    <h2>Sign in to BrokerHub</h2>
+    <div class="gb-row">
+      <div class="gb-stack gb-col">
+        <label class="gb-field"><span>Work email address</span><span class="gb-input">name@firm.example</span></label>
+        <label class="gb-field"><span>Password</span><span class="gb-input">••••••••</span></label>
+        <a class="gb-btn" href="#f3">Sign in</a>
+      </div>
+      <div class="gb-stack gb-col">
+        <p class="gb-msg">If name@firm.example is registered, it's on its way. Nothing arrived? Pick another route.</p>
+        <a class="gb-link" href="#f1">Choose another route</a>
+      </div>
+    </div>
+  </section>
+  <span class="gb-arrow" aria-hidden="true">→</span>
+  <section class="gb-frame" id="f3">
+    <span class="gb-label">3 · Back to work</span>
+    <h2>BrokerHub home</h2>
+    <div class="gb-box">Where the broker was going</div>
+    <a class="gb-link" href="#f1">Start again</a>
+  </section>
+  <aside class="gb-note">Fast for people who know what they need. Four routes at once may confuse a broker who's already stressed (T3).</aside>
+</main>
+</body>
+</html>

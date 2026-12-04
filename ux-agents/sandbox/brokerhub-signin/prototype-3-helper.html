@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: "Trouble signing in?" helper · BrokerHub sign-in · Exploration</title>
+<style>
+  /* Self-contained and deliberately unbranded: no design system, no brand
+     colours, no web fonts. */
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1a1a1a; background: #ececec; }
+  .banner { position: sticky; top: 0; z-index: 5; padding: 8px 16px; background: #1a1a1a; color: #fff; font-size: 14px; }
+  .banner strong { margin-right: 8px; }
+  .layout { display: flex; gap: 24px; align-items: flex-start; justify-content: center; padding: 32px 16px; flex-wrap: wrap; }
+  .device { width: 420px; max-width: 100%; min-height: 560px; background: #fff; border: 1px solid #bbb; border-radius: 12px; padding: 32px 28px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .product { font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: #555; margin-bottom: 24px; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 12px; }
+  p { margin: 0 0 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .hint { display: block; font-weight: 400; color: #555; font-size: 14px; }
+  input[type=email], input[type=password], input[type=text] { width: 100%; padding: 10px 12px; font: inherit; border: 1.5px solid #777; border-radius: 6px; margin-bottom: 16px; }
+  input[aria-invalid=true] { border-color: #1a1a1a; border-width: 3px; }
+  .error { font-weight: 600; margin: -10px 0 16px; }
+  .error::before { content: "! "; }
+  .alert { border-left: 6px solid #1a1a1a; background: #f2f2f2; padding: 12px 14px; margin-bottom: 16px; }
+  button, .btn { display: inline-block; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 6px; border: 2px solid #1a1a1a; background: #1a1a1a; color: #fff; cursor: pointer; text-decoration: none; }
+  button.secondary { background: #fff; color: #1a1a1a; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .link { background: none; border: 0; padding: 0; color: #1a1a1a; text-decoration: underline; font-weight: 400; cursor: pointer; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 600; margin-bottom: 8px; }
+  .choice { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1.5px solid #999; border-radius: 6px; margin-bottom: 8px; font-weight: 400; cursor: pointer; }
+  .choice:has(input:checked) { border-color: #1a1a1a; border-width: 3px; padding: 10.5px; }
+  ul.check { padding-left: 20px; margin: 0 0 16px; }
+  .muted { color: #555; font-size: 14px; }
+  .home-box { border: 1.5px dashed #999; border-radius: 6px; padding: 24px; color: #555; margin-bottom: 16px; }
+  .panel { width: 300px; max-width: 100%; background: #fffbe0; border: 1px solid #d9cf8a; border-radius: 8px; padding: 16px; font-size: 14px; }
+  .panel h2 { font-size: 15px; margin: 0 0 8px; }
+  .panel label { font-weight: 400; display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .panel .note { border-top: 1px solid #d9cf8a; margin-top: 12px; padding-top: 12px; }
+  .panel .note p { margin-bottom: 8px; }
+  :focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="banner"><strong>Exploration prototype, not for build.</strong> Not on brand, no design system. BrokerHub is fictional; nothing is sent or stored.</div>
+
+<div class="layout">
+  <main class="device" id="screen" tabindex="-1" aria-live="polite"></main>
+
+  <aside class="panel" aria-label="Prototype controls">
+    <h2>Try a scenario</h2>
+    <label><input type="checkbox" id="s-password"> The broker's password is correct</label>
+    <label><input type="checkbox" id="s-email" checked> Reset emails arrive</label>
+    <div class="actions"><button class="secondary" type="button" id="restart">Start again</button></div>
+    <div class="note">
+      <p><strong>Direction 3</strong> from Range, with two fixes from Critic:</p>
+      <p>"I'm not sure" now asks one question to work out the problem, instead of going straight to the firm.</p>
+      <p>"Ask your firm" now has a way forward when there's no administrator (contact support, wording to decide).</p>
+      <p class="muted">Every message is the same whether or not the address is registered.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+const screen = document.getElementById('screen');
+const state = { email: '' };
+const scenario = {
+  passwordOk: () => document.getElementById('s-password').checked,
+  emailArrives: () => document.getElementById('s-email').checked,
+};
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const product = '<div class="product">BrokerHub</div>';
+
+function emailField(id, error) {
+  return `<label for="${id}">Work email address</label>
+    ${error ? `<p class="error" id="${id}-err">${error}</p>` : ''}
+    <input type="email" id="${id}" autocomplete="email" value="${esc(state.email)}" ${error ? `aria-invalid="true" aria-describedby="${id}-err"` : ''}>`;
+}
+
+const screens = {
+  signin(err = {}) {
+    return `${product}<h1>Sign in</h1>
+      ${err.mismatch ? '<div class="alert" role="alert">That email address and password don\'t match. Try again, or use "Trouble signing in?".</div>' : ''}
+      <form data-action="signin" novalidate>
+        ${emailField('email', err.email)}
+        <label for="pw">Password</label>
+        ${err.pw ? `<p class="error" id="pw-err">${err.pw}</p>` : ''}
+        <input type="password" id="pw" autocomplete="current-password" ${err.pw ? 'aria-invalid="true" aria-describedby="pw-err"' : ''}>
+        <div class="actions"><button type="submit">Sign in</button>
+        <button type="button" class="link" data-go="trouble">Trouble signing in?</button></div>
+      </form>`;
+  },
+  trouble(err = {}) {
+    const opt = (v, t) => `<label class="choice"><input type="radio" name="why" value="${v}"> ${t}</label>`;
+    return `${product}<h1>What's stopping you?</h1>
+      <form data-action="trouble" novalidate>
+        <fieldset><legend>Choose the one that fits best</legend>
+          ${err.why ? `<p class="error">${err.why}</p>` : ''}
+          ${opt('forgot', "I've forgotten my password")}
+          ${opt('noemail', "The reset email isn't arriving")}
+          ${opt('changed', 'My work email address has changed')}
+          ${opt('unsure', "I'm not sure")}
+        </fieldset>
+        <div class="actions"><button type="submit">Continue</button>
+        <button type="button" class="link" data-go="signin">Back to sign in</button></div>
+      </form>`;
+  },
+  unsure(err = {}) {
+    return `${product}<h1>Let's work out what's wrong</h1>
+      <form data-action="unsure" novalidate>
+        <fieldset><legend>Can you open emails sent to your work address?</legend>
+          ${err.q ? `<p class="error">${err.q}</p>` : ''}
+          <label class="choice"><input type="radio" name="q" value="yes"> Yes, I can open my work email</label>
+          <label class="choice"><input type="radio" name="q" value="no"> No, or I'm not sure which address I use</label>
+        </fieldset>
+        <div class="actions"><button type="submit">Continue</button>
+        <button type="button" class="link" data-go="trouble">Back</button></div>
+      </form>`;
+  },
+  forgot(err = {}) {
+    return `${product}<h1>Reset your password</h1>
+      <p>Enter your work email address and we'll send you a link to choose a new password.</p>
+      <form data-action="forgot" novalidate>
+        ${emailField('remail', err.email)}
+        <div class="actions"><button type="submit">Send reset link</button>
+        <button type="button" class="link" data-go="trouble">Back</button></div>
+      </form>`;
+  },
+  sent(again) {
+    return `${product}<h1>Check your email</h1>
+      ${again ? '<div class="alert">We\'ve sent it again.</div>' : ''}
+      <p>If <strong>${esc(state.email)}</strong> is registered with BrokerHub, a reset link is on its way. It usually arrives within a few minutes <span class="muted">(timing to confirm)</span>.</p>
+      <div class="actions">
+        ${scenario.emailArrives() ? '<button type="button" data-go="newpw">Open the email (simulated)</button>' : ''}
+        <button type="button" class="secondary" data-go="noemail">It hasn't arrived</button>
+      </div>`;
+  },
+  noemail() {
+    return `${product}<h1>Still waiting for the email?</h1>
+      <p>Before you try again, check:</p>
+      <ul class="check"><li>your junk or spam folder</li><li>any shared mailbox your firm uses</li><li>that you used the address BrokerHub knows you by</li></ul>
+      <div class="actions"><button type="button" data-action-btn="resend">Send it again</button>
+      <button type="button" class="secondary" data-go="firm">I still can't get it</button></div>`;
+  },
+  changed() {
+    return `${product}<h1>Your email address has changed</h1>
+      <p>For your security we can't change the address you sign in with from this screen.</p>
+      <p>Your firm's BrokerHub administrator can update it for you.</p>
+      <div class="actions"><button type="button" data-go="firm">How to ask your firm</button>
+      <button type="button" class="link" data-go="trouble">Back</button></div>`;
+  },
+  firm() {
+    return `${product}<h1>Ask your firm to help</h1>
+      <p>Your firm's BrokerHub administrator can check your details and send you a new invitation.</p>
+      <p class="muted">Usually the person who manages systems or IT at your firm (wording to research).</p>
+      <div class="actions"><button type="button" class="secondary" data-go="noadmin">My firm doesn't have an administrator</button>
+      <button type="button" class="link" data-go="signin">Back to sign in</button></div>`;
+  },
+  noadmin() {
+    return `${product}<h1>Contact BrokerHub support</h1>
+      <p>If nobody at your firm can help, our support team can. Have your firm's name ready.</p>
+      <div class="alert">Last resort only. How support is reached is still to decide (question 4 for the shortlist gate).</div>
+      <div class="actions"><button type="button" class="link" data-go="signin">Back to sign in</button></div>`;
+  },
+  newpw(err = {}) {
+    return `${product}<h1>Choose a new password</h1>
+      <form data-action="newpw" novalidate>
+        <label for="np">New password <span class="hint">At least 8 characters</span></label>
+        ${err.np ? `<p class="error" id="np-err">${err.np}</p>` : ''}
+        <input type="password" id="np" autocomplete="new-password" ${err.np ? 'aria-invalid="true" aria-describedby="np-err"' : ''}>
+        <div class="actions"><button type="submit">Save and sign in</button></div>
+      </form>`;
+  },
+  home(changed) {
+    return `${product}<h1>Welcome back</h1>
+      ${changed ? '<div class="alert">Your password has been changed.</div>' : ''}
+      <div class="home-box">BrokerHub home: the broker carries on where they were going.</div>
+      <div class="actions"><button type="button" class="secondary" data-restart>Start again</button></div>`;
+  },
+};
+
+function show(name, arg) {
+  screen.innerHTML = screens[name](arg);
+  if (location.hash !== '#' + name) history.pushState(null, '', '#' + name);
+  const target = screen.querySelector('[aria-invalid=true]') || screen.querySelector('h1');
+  if (target.tagName === 'H1') target.setAttribute('tabindex', '-1');
+  target.focus();
+}
+
+screen.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) return show(go.dataset.go);
+  if (e.target.closest('[data-restart]')) return restart();
+  if (e.target.closest('[data-action-btn=resend]')) return show('sent', true);
+});
+
+screen.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, action = f.dataset.action;
+  if (action === 'signin') {
+    state.email = f.querySelector('#email').value.trim();
+    const pw = f.querySelector('#pw').value;
+    const err = {};
+    if (!state.email) err.email = 'Enter your work email address';
+    else if (!emailOk(state.email)) err.email = 'Enter an email address like name@firm.example';
+    if (!pw) err.pw = 'Enter your password';
+    if (Object.keys(err).length) return show('signin', err);
+    return scenario.passwordOk() ? show('home') : show('signin', { mismatch: true });
+  }
+  if (action === 'trouble') {
+    const v = f.querySelector('input[name=why]:checked')?.value;
+    if (!v) return show('trouble', { why: 'Choose one option' });
+    return show({ forgot: 'forgot', noemail: 'noemail', changed: 'changed', unsure: 'unsure' }[v]);
+  }
+  if (action === 'unsure') {
+    const v = f.querySelector('input[name=q]:checked')?.value;
+    if (!v) return show('unsure', { q: 'Choose one option' });
+    return show(v === 'yes' ? 'forgot' : 'firm');
+  }
+  if (action === 'forgot') {
+    state.email = f.querySelector('#remail').value.trim();
+    if (!state.email) return show('forgot', { email: 'Enter your work email address' });
+    if (!emailOk(state.email)) return show('forgot', { email: 'Enter an email address like name@firm.example' });
+    return show('sent');
+  }
+  if (action === 'newpw') {
+    const v = f.querySelector('#np').value;
+    if (v.length < 8) return show('newpw', { np: 'Use at least 8 characters' });
+    return show('home', true);
+  }
+});
+
+function restart() { state.email = ''; show('signin'); }
+document.getElementById('restart').addEventListener('click', restart);
+window.addEventListener('popstate', () => {
+  const name = location.hash.slice(1);
+  screen.innerHTML = screens[screens[name] ? name : 'signin']();
+});
+screen.innerHTML = screens[screens[location.hash.slice(1)] ? location.hash.slice(1) : 'signin']();
+</script>
+</body>
+</html>
