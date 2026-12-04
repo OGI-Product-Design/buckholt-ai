@@ -266,7 +266,6 @@
     'Ink and ember': { skin: 'buckholt', icons: 'duo-regular', iconAccent: 'primary', primary: '#d4501e', secondary: '#7a3b1d', tertiary: '#b8860b', quaternary: '#2b6f77', nh: 30, ns: 6, font: '"DM Sans", sans-serif', rad: 0.5, bw: 400 },
     'Forest and saffron': { skin: 'buckholt', icons: 'duo-light', iconAccent: 'secondary', primary: '#1f6b4a', secondary: '#c98a00', tertiary: '#b04a2f', quaternary: '#2a6f8f', nh: 120, ns: 5, font: '"Nunito", sans-serif', rad: 1.4, pill: true, bw: 400 },
     'Sharp corporate': { skin: 'buckholt', icons: 'sharp-regular', primary: '#0b3d91', secondary: '#555f6e', tertiary: '#a3262a', quaternary: '#0b7a75', nh: 215, ns: 8, font: '"IBM Plex Sans", sans-serif', rad: 0, bd: 1, sh: 0.4, sp: 0.9, bw: 400 },
-    'Editorial serif': { skin: 'buckholt', icons: 'light', primary: '#8c2f39', secondary: '#4a4e69', tertiary: '#9a6a00', quaternary: '#35675f', nh: 35, ns: 9, font: '"Lora", serif', rad: 0.25, ts: 1.03, lh: 1.6, bw: 400 },
     'Soft and playful': { skin: 'buckholt', icons: 'jelly', primary: '#7b3fe4', secondary: '#ff6b9a', tertiary: '#ffb020', quaternary: '#18b7a0', nh: 270, ns: 7, font: '"Poppins", sans-serif', rad: 2, pill: true, sh: 1.6, sp: 1.1, bw: 400 },
     /* Measured from aviva.co.uk (computed styles, 4 Dec 2026): Source Sans Pro body (here Source Sans 3), headings in
        the proprietary AvivaCurve (not available), yellow #ffd900 pill buttons (160px radius) with navy #191d64 labels,
@@ -1026,7 +1025,10 @@
       var o = document.createElement('option'); o.value = x.key; o.textContent = x.label; g.appendChild(o);
     });
   })();
-  Object.keys(PRESETS).forEach(function (k) { var o = document.createElement('option'); o.textContent = k; $('preset').appendChild(o); });
+  var PRESET_ORDER = ['Buckholt (default)', 'Mobius web ui', 'Aviva (aviva.co.uk)', 'Somerset Bridge (somersetbridgegroup.com)', 'Adrian Flux (adrianflux.co.uk)',
+    'Go Compare (gocompare.com)', 'NFU Mutual (nfumutual.co.uk)', 'AutoRek (autorek.com)', 'Canaries (canaries.co.uk)', 'Aston Villa (avfc.co.uk)',
+    'Ink and ember', 'Forest and saffron', 'Sharp corporate', 'Soft and playful', 'Dense utility'];
+  PRESET_ORDER.concat(Object.keys(PRESETS).filter(function (k) { return PRESET_ORDER.indexOf(k) < 0; })).forEach(function (k) { var o = document.createElement('option'); o.textContent = k; $('preset').appendChild(o); });
 
   function sync() {
     COLOURS.forEach(function (c) { $(c).value = S[c]; $(c + '_t').value = S[c]; });
