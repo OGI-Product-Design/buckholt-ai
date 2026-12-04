@@ -59,7 +59,7 @@ ux-agents/
 ├── agents/                the agent definitions (the instructions)
 │   ├── shared-rules.md    rules every agent follows
 │   ├── next.md                            /next: runs whichever agent comes next
-│   ├── range.md  critic.md                exploration (greybox, no design system)
+│   ├── range.md  critic.md  sketch.md     exploration (greybox, no design system)
 │   ├── extend.md  align.md                design in Figma, from your anchor screens
 │   ├── build.md  audit.md  relay.md       prototype and handoff (Buckholt)
 │   ├── archive.md                         the bridge from Copilot, and gate logging
@@ -107,7 +107,7 @@ ux-agents/
    if you want to run Audit. The other agents don't need it.
 5. **Check the agents are there.** Open the Agent chat (`Ctrl+L`, or the chat
    icon at the top right) and type `/`. You should see `next`, `range`,
-   `critic`, `extend`, `align`, `build`, `audit`, `archive` and `relay` in
+   `sketch`, `critic`, `extend`, `align`, `build`, `audit`, `archive` and `relay` in
    the list.
 6. **Connect Figma** (for Extend and Align only). See *Connecting Figma*
    below.
@@ -190,6 +190,23 @@ You can still run any agent by name, as below.
   `/range brokerhub-signin add a direction for brokers on a phone`.
 - **Expect:** every page has an "Exploration, not for build" banner. No
   colours, no Buckholt, nothing polished. **That's correct.**
+
+### Sketch: a fully clickable prototype (exploration)
+
+**Type:** `/sketch brokerhub-signin direction 3, with Critic's fixes`, or
+describe any idea in plain words, for example
+`/sketch brokerhub-signin a version where the firm gets a text message`.
+Anyone can ask for one, including product managers.
+
+- **Does:** makes one prototype you can really use: type into fields, pick
+  options, see errors, go back. A "Try a scenario" panel switches between
+  cases, such as "the reset email doesn't arrive". No design system, no brand.
+- **Produces:** one file, such as
+  `ux-agents/sandbox/brokerhub-signin/prototype-3-helper.html`. It opens with
+  a double-click, even straight from a zip. Ask for "a canvas too" and it
+  also opens beside the chat in Cursor.
+- **You check:** click through it. It's for trying ideas, not for deciding:
+  the shortlist gate still decides.
 
 ### Critic: stress-test the directions (exploration)
 
@@ -392,5 +409,5 @@ yourself.
 
 | File | Why |
 |---|---|
-| `.cursor/skills/<agent>/SKILL.md` (nine files) | So you can type `/next`, `/range` and the rest. Cursor only finds skills in `.cursor/skills/`. Each is a short pointer to the definition in `ux-agents/agents/`, set to run only when you type it |
+| `.cursor/skills/<agent>/SKILL.md` (ten files) | So you can type `/next`, `/range`, `/sketch` and the rest. Cursor only finds skills in `.cursor/skills/`. Each is a short pointer to the definition in `ux-agents/agents/`, set to run only when you type it |
 | `AGENTS.md`, three lines | `AGENTS.md` tells every task to use Buckholt, and lists which folders aren't Buckholt. The change adds `ux-agents/` and `.cursor/` to that list, and makes one exception: the greybox sandbox must not use Buckholt |

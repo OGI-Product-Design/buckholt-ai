@@ -80,6 +80,10 @@ Six greybox directions, with no design system. Open
 | 5 | Your firm lets you back in | The firm's administrator approves access. No inbox needed. |
 | 6 | Help appears only when needed | A calm sign-in screen; help shows up after a failed attempt. |
 
+**Clickable prototypes (Sketch):** direction 3 with Critic's fixes,
+`ux-agents/sandbox/brokerhub-signin/prototype-3-helper.html`. Type, choose,
+see errors, and switch scenarios. No design system.
+
 ## 4. Critique (Critic)
 
 A recommendation only. **The shortlist gate decides.** Updated 4 December 2026.
@@ -161,4 +165,5 @@ Not started.
 
 - 4 December 2026: work item created; Range and Critic test runs.
 - 4 December 2026: Critic re-run by Laurence; findings corrected, same recommendation.
+- 4 December 2026: Sketch made a clickable prototype of direction 3, with Critic's fixes for "I'm not sure" and "no administrator".
 - 4 December 2026: this spec created; it replaces `status.md` as the place to see where the work item is.
