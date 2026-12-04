@@ -25,6 +25,10 @@ on Thursday 10 December.
 - [ ] When you're happy, merge pull request #196 ("Squash & Merge").
 - [ ] Dry run on Thursday: follow "Running the full demo" below.
 
+**You only need to remember one command: `/next brokerhub-signin`.** It reads
+the spec, works out what comes next, runs it, and stops whenever people need
+to decide something.
+
 To see where the sample work item is up to at any time, open
 `work-items/brokerhub-signin/spec.md`. It's the one living document for the
 work item: context, design asks, directions, critique and every later stage,
@@ -54,6 +58,7 @@ ux-agents/
 ├── README.md              this guide
 ├── agents/                the agent definitions (the instructions)
 │   ├── shared-rules.md    rules every agent follows
+│   ├── next.md                            /next: runs whichever agent comes next
 │   ├── range.md  critic.md                exploration (greybox, no design system)
 │   ├── extend.md  align.md                design in Figma, from your anchor screens
 │   ├── build.md  audit.md  relay.md       prototype and handoff (Buckholt)
@@ -101,8 +106,9 @@ ux-agents/
 4. **Install Node.js** (the LTS version from [nodejs.org](https://nodejs.org))
    if you want to run Audit. The other agents don't need it.
 5. **Check the agents are there.** Open the Agent chat (`Ctrl+L`, or the chat
-   icon at the top right) and type `/`. You should see `range`, `critic`,
-   `extend`, `align`, `build`, `audit`, `archive` and `relay` in the list.
+   icon at the top right) and type `/`. You should see `next`, `range`,
+   `critic`, `extend`, `align`, `build`, `audit`, `archive` and `relay` in
+   the list.
 6. **Connect Figma** (for Extend and Align only). See *Connecting Figma*
    below.
 
@@ -154,6 +160,19 @@ browser.
 Every prompt below is exactly what to type. Swap `brokerhub-signin` for
 another work item's folder name when you have one.
 
+### Next: let it work out what comes next
+
+**Type:** `/next brokerhub-signin`
+
+- **Reads:** the "At a glance" box in `spec.md`.
+- **Does:** says which agent comes next and why, then runs it.
+- **After a gate**, say what was decided in the same message, for example:
+  `/next brokerhub-signin shortlist gate today with Laurence, Jon, [PM] and [engineer]: we chose direction 3 with direction 5 as a branch`.
+  It logs the decision and moves on. Without a decision it stops and tells
+  you what the gate needs to decide.
+
+You can still run any agent by name, as below.
+
 ### Range: rough directions (exploration)
 
 **Type:** `/range brokerhub-signin`
@@ -196,7 +215,7 @@ another work item's folder name when you have one.
 
 ### Archive: log the gate decision
 
-**Type, straight after the gate:**
+**Type, straight after the gate** (or use `/next` with the decision, which does the same):
 `/archive brokerhub-signin log the gate: shortlist gate today with Laurence (lead designer), Jon (reviewing designer), [name] (PM) and [name] (engineer). We chose direction 3 with direction 5 as a branch.`
 
 - **Produces:** a new entry in `work-items/brokerhub-signin/decision-log.md`
@@ -373,5 +392,5 @@ yourself.
 
 | File | Why |
 |---|---|
-| `.cursor/skills/<agent>/SKILL.md` (eight files) | So you can type `/range` and the rest. Cursor only finds skills in `.cursor/skills/`. Each is a short pointer to the definition in `ux-agents/agents/`, set to run only when you type it |
+| `.cursor/skills/<agent>/SKILL.md` (nine files) | So you can type `/next`, `/range` and the rest. Cursor only finds skills in `.cursor/skills/`. Each is a short pointer to the definition in `ux-agents/agents/`, set to run only when you type it |
 | `AGENTS.md`, three lines | `AGENTS.md` tells every task to use Buckholt, and lists which folders aren't Buckholt. The change adds `ux-agents/` and `.cursor/` to that list, and makes one exception: the greybox sandbox must not use Buckholt |
