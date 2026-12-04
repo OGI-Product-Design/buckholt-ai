@@ -115,7 +115,7 @@
   </div></details>
 
   <details open><summary>Logo</summary><div class="grp">
-    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="gocompare">Go Compare logo</option><option value="nfu">NFU Mutual logo</option><option value="autorek">AutoRek logo</option><option value="custom">Uploaded logo</option></select></div>
+    <div class="ctl"><label>Logo</label><select id="logoSrc"><option value="ogi">OGI (default)</option><option value="canaries">Canaries crest</option><option value="aviva">Aviva logo</option><option value="somerset">Somerset Bridge logo</option><option value="adrianflux">Adrian Flux logo</option><option value="gocompare">Go Compare logo</option><option value="nfu">NFU Mutual logo</option><option value="autorek">AutoRek logo</option><option value="avfc">Aston Villa crest</option><option value="custom">Uploaded logo</option></select></div>
     <div class="ctl"><label>Upload SVG or PNG</label><input type="file" id="logoFile" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"><span class="note" id="logoName"></span></div>
     <div class="ctl"><label>Wordmark (blank for logo only)</label><input type="text" id="logoWord" style="padding:4px 6px;border:1px solid var(--line);border-radius:4px"></div>
     <div class="ctl"><label>Logo colour</label><select id="logoMode"><option value="original">Original colours</option><option value="white">White</option><option value="dark">Dark</option></select></div>
@@ -212,6 +212,7 @@
     ['"DM Sans", sans-serif', 'DM Sans', 'DM+Sans:wght@300;400;500;600;700'],
     ['"Outfit", sans-serif', 'Outfit', 'Outfit:wght@300;400;500;600;700'],
     ['"Lato", sans-serif', 'Lato', 'Lato:wght@300;400;700;900'],
+    ['"Roboto", sans-serif', 'Roboto', 'Roboto:wght@300;400;500;700'],
     ['"Source Sans 3", sans-serif', 'Source Sans 3', 'Source+Sans+3:wght@300;400;500;600;700'],
     ['"Nunito", sans-serif', 'Nunito (rounded)', 'Nunito:wght@300;400;500;600;700'],
     ['"Poppins", sans-serif', 'Poppins', 'Poppins:wght@300;400;500;600;700'],
@@ -480,6 +481,61 @@
 }
 .btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
     },
+    /* Measured from avfc.co.uk (computed styles, 4 Dec 2026): claret #480024 for the header, text accents and
+       Buttons (pill-shaped primary, 9999px radius, white 700 labels; outlined variant with 8px corners), sky blue
+       #94bee5 from the crest, off-white page #fafafa, Roboto body. Headings use Medula One in capitals (a Google
+       font, but one family only here, so Roboto throughout). The crest is a 350px PNG from the club's image
+       service, saved with its transparent background. Not token-reachable: the capitalised Medula One headings,
+       the crest, photography. */
+    'Aston Villa (avfc.co.uk)': { skin: 'buckholt', logoSrc: 'avfc', logoWord: 'Mobius', logoH: 44, primary: '#480024', secondary: '#94bee5', tertiary: '#8a0045', quaternary: '#346e4a',
+      nh: 330, ns: 2, font: '"Roboto", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
+      raw: '--font-weight-sb: 500;\n--font-weight-bd: 700;\n--ui-background-03: #fafafa;',
+      extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar and its children, which hard-code white,
+   blue and black). Aston Villa's claret bar with white type and icons; the crest is added by the Logo setting. */
+.app-bar {
+  --app-brand-blue: #ffffff;
+  --app-chrome-border: rgba(255, 255, 255, 0.25);
+  background-color: #480024;
+  border-bottom: 0;
+  color: #ffffff;
+}
+.app-bar .btn-ghost,
+.app-bar .menu-toggle {
+  --button-label: #ffffff;
+  --button-label-hover: #94bee5;
+  --button-background-hover: rgba(255, 255, 255, 0.12);
+  --button-label-active: #94bee5;
+  --button-label-focus: #ffffff;
+  --button-background-focus: transparent;
+  color: #ffffff;
+}
+.app-bar .btn-secondary {
+  --button-label: #480024;
+  --button-label-hover: #480024;
+  --button-background: #94bee5;
+  --button-background-hover: #b5d2ed;
+  --button-border: #94bee5;
+  --button-border-hover: #b5d2ed;
+}
+.app-bar-time { color: #ffffff; }
+.app-bar-date { color: rgba(255, 255, 255, 0.8); }
+.app-bar .avatar { --avatar-background: #94bee5; --avatar-label: #480024; background-color: #94bee5; color: #480024; }
+.app-bar .form-check-label { color: #ffffff; }
+
+/* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
+.blade, :root { --blade-header-background: #480024; }
+
+/* Overrides to rules in buckholt.css: .btn declares its radius, height and bottom border on itself, so a :root token
+   cannot reach them. Pill-shaped, 1px border, bold labels, as measured on avfc.co.uk. */
+.btn {
+  --button-radius: 10rem;
+  --button-height: 2.5rem;
+  --button-border-bottom-width: 1px;
+  font-weight: 700;
+}
+.btn-sm { --button-height: 2.125rem; }
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }`
+    },
     /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
        hairline #e6e6e6, square buttons, 3-6px small corners. Not token-reachable:
@@ -744,7 +800,8 @@
     adrianflux: { url: 'brand-assets/adrian-flux-logo.svg', ratio: 283.899 / 66.738, name: 'Adrian Flux logo' },
     gocompare: { url: 'brand-assets/gocompare-logo.svg', ratio: 2642 / 770, name: 'Go Compare logo' },
     nfu: { url: 'brand-assets/nfu-mutual-logo.svg', ratio: 220 / 104, name: 'NFU Mutual logo' },
-    autorek: { url: 'brand-assets/autorek-logo.svg', ratio: 215.58 / 32.62, name: 'AutoRek logo' } };
+    autorek: { url: 'brand-assets/autorek-logo.svg', ratio: 215.58 / 32.62, name: 'AutoRek logo' },
+    avfc: { url: 'brand-assets/avfc-crest.png', ratio: 1, name: 'Aston Villa crest' } };
   function logoCss(s) {
     if (s.logoSrc === 'ogi') return '';
     var url, ratio;
