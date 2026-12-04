@@ -272,23 +272,42 @@
 /* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
 .blade, :root { --blade-header-background: #038c40; }
 
-/* Overrides to rules in buckholt.css: .btn declares --button-radius, --button-height and --button-padding-x on
-   itself, so a :root token cannot reach them. Square, 42px tall, DM Sans 500. */
+/* Overrides to rules in buckholt.css: .btn declares --button-radius, --button-height, --button-padding-x and
+   --button-border-bottom-width (a 3px base) on itself, so a :root token cannot reach them. Square, 42px tall,
+   uniform 1px border, DM Sans 500, as measured on canaries.co.uk. */
 .btn {
   --button-radius: 0;
   --button-height: 2.625rem;
   --button-padding-x: 1rem;
+  --button-border-bottom-width: 1px;
   font-weight: 500;
 }
 .btn-sm { --button-height: 2rem; }
-/* New rule, not overriding any existing file: the chamfered top-right corner (clip-path) on every solid and
-   outlined Button. Buckholt has no token for it. */
+/* Overrides to rules in buckholt.css: Canaries primary has a transparent border, so the green fill runs to the edge. */
+.btn-primary, .btn-primary:hover, .btn-primary:focus, .btn-primary:active { border-color: transparent; }
+/* New rules, not overriding any existing file: the 15px chamfered top-right corner (clip-path) on every solid and
+   outlined Button. Buckholt has no token for it. clip-path removes the border at the cut, so outlined buttons
+   redraw it as a 2px diagonal line (::after), as canaries.co.uk does. */
 .btn:not(.btn-ghost):not(.btn-icon-only) {
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+  position: relative;
 }
 .btn-sm:not(.btn-ghost) {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
-}`,
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+.btn-secondary::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  width: 2px;
+  height: 40px;
+  background: #038c40;
+  transform-origin: 1px 20px;
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+.btn-sm.btn-secondary::after { top: -9px; height: 32px; transform-origin: 1px 16px; }`,
       raw: '--text-primary: #2c2c2c;\n--body-color: #2c2c2c;\n--text-secondary: #2c2c2c;\n--text-tertiary: #757575;\n--ui-border-02: #e6e6e6;\n--border-color: #e6e6e6;\n--ui-background-02: #ffffff;\n--ui-background-03: #f5f5f5;\n--body-background: #ffffff;\n--button-radius: 0;\n--font-weight-sb: 500;\n--font-weight-bd: 500;\n--typescale-04: 1.2rem;\n--typescale-05: 1.44rem;\n--typescale-06: 1.728rem;\n--typescale-07: 2.074rem;\n--typescale-08: 2.488rem;\n--typescale-09: 2.986rem;\n--typescale-10: 3.583rem;' },
     'Dense utility': { skin: 'buckholt', primary: '#2b59d6', nh: 210, ns: 4, font: '"Inter", sans-serif', root: 14, rad: 0.5, sp: 0.75, pg: 0.6, bw: 400, lh: 1.35 }
   };
