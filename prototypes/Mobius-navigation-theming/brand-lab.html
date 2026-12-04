@@ -210,6 +210,7 @@
     ['', 'Buckholt default (Proxima Soft)', ''],
     ['"Inter", sans-serif', 'Inter', 'Inter:wght@300;400;500;600;700'],
     ['"DM Sans", sans-serif', 'DM Sans', 'DM+Sans:wght@300;400;500;600;700'],
+    ['"Source Sans 3", sans-serif', 'Source Sans 3', 'Source+Sans+3:wght@300;400;500;600;700'],
     ['"Nunito", sans-serif', 'Nunito (rounded)', 'Nunito:wght@300;400;500;600;700'],
     ['"Poppins", sans-serif', 'Poppins', 'Poppins:wght@300;400;500;600;700'],
     ['"IBM Plex Sans", sans-serif', 'IBM Plex Sans', 'IBM+Plex+Sans:wght@300;400;500;600;700'],
@@ -229,6 +230,45 @@
     'Sharp corporate': { skin: 'buckholt', primary: '#0b3d91', secondary: '#555f6e', tertiary: '#a3262a', quaternary: '#0b7a75', nh: 215, ns: 8, font: '"IBM Plex Sans", sans-serif', rad: 0, bd: 1, sh: 0.4, sp: 0.9, bw: 400 },
     'Editorial serif': { skin: 'buckholt', primary: '#8c2f39', secondary: '#4a4e69', tertiary: '#9a6a00', quaternary: '#35675f', nh: 35, ns: 9, font: '"Lora", serif', rad: 0.25, ts: 1.03, lh: 1.6, bw: 400 },
     'Soft and playful': { skin: 'buckholt', primary: '#7b3fe4', secondary: '#ff6b9a', tertiary: '#ffb020', quaternary: '#18b7a0', nh: 270, ns: 7, font: '"Poppins", sans-serif', rad: 2, pill: true, sh: 1.6, sp: 1.1, bw: 400 },
+    /* Measured from aviva.co.uk (computed styles, 4 Dec 2026): Source Sans Pro body (here Source Sans 3), headings in
+       the proprietary AvivaCurve (not available), yellow #ffd900 pill buttons (160px radius) with navy #191d64 labels,
+       links #1034bf, text #191919, white header. Not token-reachable: the pill-shaped primary Button recolour,
+       the Aviva logo, the AvivaCurve headings, photography. */
+    'Aviva (aviva.co.uk)': { skin: 'buckholt', primary: '#1034bf', secondary: '#191d64', tertiary: '#ffd900', quaternary: '#6b6b6b',
+      nh: 0, ns: 0, font: '"Source Sans 3", sans-serif', bw: 400, lh: 1.5, rad: 0.5, sh: 1, pg: 0.8,
+      raw: '--text-primary: #191919;\n--body-color: #191919;\n--font-weight-sb: 600;\n--font-weight-bd: 700;',
+      extra: `/* Overrides to rules in prototypes/shared/app-shell.css (.app-bar hard-codes --app-brand-blue: #2249b1) and to
+   the OGI mark's fill="#2249B1" attribute in index.html. Aviva's white bar with a navy mark. */
+.app-bar { --app-brand-blue: #191d64; }
+.app-bar-logo path { fill: #191d64; }
+
+/* Overrides to a variable declared in prototypes/shared/blade.css (--blade-header-background: #2249b1) */
+.blade, :root { --blade-header-background: #191d64; }
+
+/* Overrides to rules in buckholt.css: .btn declares its radius, height and bottom border on itself, so a :root token
+   cannot reach them. Pill-shaped, 1px border, bold labels. */
+.btn {
+  --button-radius: 10rem;
+  --button-height: 2.75rem;
+  --button-border-bottom-width: 1px;
+  font-weight: 700;
+}
+.btn-sm { --button-height: 2.25rem; }
+/* Overrides to rules in buckholt.css: Aviva's primary Button is yellow with a navy label, not the brand blue. */
+.btn-primary {
+  --button-background: #ffd900;
+  --button-border: #ffd900;
+  --button-label: #191d64;
+  --button-background-hover: #ffe74d;
+  --button-border-hover: #ffe74d;
+  --button-label-hover: #191d64;
+  --button-background-active: #f2cc00;
+  --button-border-active: #f2cc00;
+  --button-label-active: #191d64;
+}
+.btn-primary, .btn-primary:hover, .btn-primary:active { border-color: transparent; }
+.app-bar .avatar { --avatar-background: #ffd900; --avatar-label: #191d64; background-color: #ffd900; color: #191d64; }`
+    },
     /* Measured from canaries.co.uk (computed styles, 2 Dec 2026): DM Sans 400/500,
        1.2 type scale, green #038c40, dark green #003e14, yellow #fff200, text #2c2c2c,
        hairline #e6e6e6, square buttons, 3-6px small corners. Not token-reachable:
